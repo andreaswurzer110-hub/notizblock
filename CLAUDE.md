@@ -111,7 +111,7 @@ Vollständige alte Fassung dieser Datei: `docs/archiv/CLAUDE.md.vollstaendig-202
   Ausgeliefert 2026-11-29: Windows hier lokal installiert (alle 4 Notizzettel wieder da,
   Gegentest mit fremd gehaltener Sperre: 25 s kein Abgleich, danach sofort weiter),
   Store-MSIX `E:\Notizblock-1.34.1.0-Store.msix` reicht Andi ein. Snap
-  `notizblock-aw_1.34.1.0_amd64.snap` in WSL gebaut, Upload nach edge wartet auf Andis OK.
+  1.34.1.0 auf Andis OK nach **edge** (Rev. 55); stable (noch Rev. 54 = 1.33.2) erst auf Andis Wort.
   Vor dem Bau musste `build/windows/x64/CMakeCache.txt` + `CMakeFiles/` weg (Cache zeigte
   noch auf MSVC 14.51).
 
