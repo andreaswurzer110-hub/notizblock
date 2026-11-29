@@ -15,6 +15,7 @@ import 'google_drive_config.dart';
 import 'settings_store.dart';
 import 'conflict_store.dart';
 import 'device_info_service.dart';
+import 'sync_lock.dart';
 
 /// Maximale Dauer eines einzelnen Drive-HTTP-Requests (Verbindung + Senden +
 /// Antwort-Header) bzw. einer Stillstands-Pause im Download-Stream. Schutz gegen
@@ -515,7 +516,18 @@ class GoogleDriveService {
   }
 
   // Voll-Backup: alle Notizen als per-Notiz-Dateien + eine Gesamt-JSON.
+  // Schreibt wie der Abgleich die Basis fort -> auf Desktop unter der
+  // Sync-Sperre (siehe SyncLock).
   Future<bool> createBackup({bool allowAuthRetry = true}) async {
+    if (_isDesktop) {
+      return await SyncLock.run(
+              () => _createBackup(allowAuthRetry: allowAuthRetry)) ??
+          false;
+    }
+    return _createBackup(allowAuthRetry: allowAuthRetry);
+  }
+
+  Future<bool> _createBackup({required bool allowAuthRetry}) async {
     if (_driveApi == null) {
       debugPrint('Nicht angemeldet');
       return false;
@@ -572,7 +584,17 @@ class GoogleDriveService {
   }
 
   // Voll-Wiederherstellung: alle per-Notiz-Dateien (und ggf. Alt-Backup) laden.
+  // Auf Desktop unter der Sync-Sperre, siehe createBackup.
   Future<bool> restoreBackup({bool allowAuthRetry = true}) async {
+    if (_isDesktop) {
+      return await SyncLock.run(
+              () => _restoreBackup(allowAuthRetry: allowAuthRetry)) ??
+          false;
+    }
+    return _restoreBackup(allowAuthRetry: allowAuthRetry);
+  }
+
+  Future<bool> _restoreBackup({required bool allowAuthRetry}) async {
     if (_driveApi == null) {
       debugPrint('Nicht angemeldet');
       return false;
@@ -624,13 +646,23 @@ class GoogleDriveService {
     // mitbenutzen statt mit "läuft bereits" fehlzuschlagen.
     final inFlight = _inFlight;
     if (inFlight != null) return inFlight;
-    final future = _doSynchronize();
+    // Desktop: Hauptfenster und jedes Notizzettel-Fenster sind eigene Prozesse
+    // – nie zwei gleichzeitig abgleichen lassen (siehe SyncLock).
+    final future = _isDesktop ? _lockedSynchronize() : _doSynchronize();
     _inFlight = future;
     try {
       return await future;
     } finally {
       _inFlight = null;
     }
+  }
+
+  Future<SyncResult> _lockedSynchronize() async {
+    final result = await SyncLock.run(() => _doSynchronize());
+    return result ??
+        SyncResult(
+            success: false,
+            message: 'Abgleich läuft gerade in einem anderen Fenster');
   }
 
   Future<SyncResult> _doSynchronize({bool allowAuthRetry = true}) async {

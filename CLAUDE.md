@@ -102,6 +102,13 @@ Vollständige alte Fassung dieser Datei: `docs/archiv/CLAUDE.md.vollstaendig-202
 
 ## Offen fürs nächste Release
 
+- **1.34.1 (2026-11-29) – Windows + Linux: kein falscher Konflikt mehr am PC.** Andi tippte am
+  PC in „Plan“ (beide Geräte vorher auf demselben Stand) und bekam am PC die rote
+  Konfliktwarnung. Ursache: die Notizzettel-Fenster syncen als eigene Prozesse gleichzeitig.
+  Fix: Dateisperre `SyncLock` (`lib/services/sync_lock.dart`), Details in
+  `docs/archiv/stolpersteine.md`, Eintrag „Nie zwei Abgleiche gleichzeitig“. Android ist
+  nicht betroffen und bleibt auf 1.34.0.
+
 - **1.34.0 (2026-11-06) – nur Android, mit Andis OK im internen Test (Tag `v1.34.0.0`):** Autopool-Scanner
   liest kleine und hell auf dunkel gelaserte Codes („Foto“/„Galerie“ + `CodeFinder.kt`), bietet bei
   Codes mit mehreren Angaben die Teile zur Auswahl an (Seriennummer aus dem Data-Matrix-Code einer
