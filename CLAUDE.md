@@ -118,9 +118,9 @@ Vollständige alte Fassung dieser Datei: `docs/archiv/CLAUDE.md.vollstaendig-202
   Notiz-Widget auf den Startbildschirm gelegt → zeigt beides formatiert. **Ausgeliefert
   2026-12-01 auf Andis Wort („Ja, ausliefern“):** Play **interner Test** (`+13700`, Tag
   `v1.37.0.0`, Store-Upload-Lauf grün), Windows hier installiert (alle 4 Notizzettel wieder da),
-  Store-MSIX `E:\Notizblock-1.37.0.0-Store.msix` reicht Andi ein, Snap Rev. **58** in **edge**.
-  Offen: Andis Blick auf die Leiste im echten Notizzettel; Snap stable und Play-Produktion auf
-  sein Wort.
+  Store-MSIX `E:\Notizblock-1.37.0.0-Store.msix` reicht Andi ein, Snap Rev. **58** in **edge**,
+  auf Andis Wort am selben Tag nach **stable** (Store-API zeigt stable 58 = 1.37.0.0).
+  Offen: Andis Blick auf die Leiste im echten Notizzettel; Play-Produktion auf sein Wort.
 
 - **1.36.0 (2026-12-01) – Textformatierung als Testfunktion, alle Plattformen.** Anlass: Mail einer
   Nutzerin („wie kann ich Schriftfarbe/Größe/Dicke verändern?“, Desktop + Handy). Andis Wunsch:
