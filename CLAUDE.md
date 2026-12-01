@@ -115,9 +115,12 @@ Vollständige alte Fassung dieser Datei: `docs/archiv/CLAUDE.md.vollstaendig-202
   neu: Überschrift, notes.json, Notizzettel-Leiste, Editor-Überschrift), Leiste bei großer Schrift
   auch in 320 px, alle 366 Tests grün, Bildschirmfoto Notizzettel mit Leiste. **Emulator**
   (Profil-x64, read-only): Überschrift markiert → B gesperrt, kursiv + blau; „Milch“ fett + rot;
-  Notiz-Widget auf den Startbildschirm gelegt → zeigt beides formatiert. Am echten Windows-PC
-  noch nicht angesehen (Leiste nur im aktiven Fenster). **Noch nicht ausgeliefert** – wartet auf
-  Andis OK.
+  Notiz-Widget auf den Startbildschirm gelegt → zeigt beides formatiert. **Ausgeliefert
+  2026-12-01 auf Andis Wort („Ja, ausliefern“):** Play **interner Test** (`+13700`, Tag
+  `v1.37.0.0`, Store-Upload-Lauf grün), Windows hier installiert (alle 4 Notizzettel wieder da),
+  Store-MSIX `E:\Notizblock-1.37.0.0-Store.msix` reicht Andi ein, Snap Rev. **58** in **edge**.
+  Offen: Andis Blick auf die Leiste im echten Notizzettel; Snap stable und Play-Produktion auf
+  sein Wort.
 
 - **1.36.0 (2026-12-01) – Textformatierung als Testfunktion, alle Plattformen.** Anlass: Mail einer
   Nutzerin („wie kann ich Schriftfarbe/Größe/Dicke verändern?“, Desktop + Handy). Andis Wunsch:
