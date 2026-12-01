@@ -212,5 +212,17 @@
   "syncBusyOtherWindow": "Sinkronizacija je već u tijeku u drugom prozoru",
   "syncFolderFailed": "Mapu na Google disku nije moguće stvoriti",
   "syncSignInExpired": "Prijava je istekla – prijavite se ponovno u postavkama",
-  "desktopSection": "Računalo"
+  "desktopSection": "Računalo",
+  "textFormatting": "Oblikovanje teksta (test)",
+  "textFormattingSubtitle": "Podebljano, kurziv, podcrtano, boja i veličina za označeni tekst. Probna funkcija: pregled na popisu, Android widgeti, ispis i starije verzije aplikacije prikazuju samo običan tekst.",
+  "formatBold": "Podebljano",
+  "formatItalic": "Kurziv",
+  "formatUnderline": "Podcrtano",
+  "formatColor": "Boja teksta",
+  "formatColorAuto": "Automatski",
+  "formatSizeSmall": "Malo",
+  "formatSizeNormal": "Normalno",
+  "formatSizeLarge": "Veliko",
+  "formatSizeHuge": "Vrlo veliko",
+  "formatClear": "Ukloni oblikovanje"
 }

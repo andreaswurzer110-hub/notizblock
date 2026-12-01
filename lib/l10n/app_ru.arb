@@ -212,5 +212,17 @@
   "syncBusyOtherWindow": "Синхронизация уже идёт в другом окне",
   "syncFolderFailed": "Не удалось создать папку на Google Диске",
   "syncSignInExpired": "Срок входа истёк — войдите снова в настройках",
-  "desktopSection": "Компьютер"
+  "desktopSection": "Компьютер",
+  "textFormatting": "Форматирование текста (тест)",
+  "textFormattingSubtitle": "Жирный, курсив, подчёркивание, цвет и размер для выделенного текста. Тестовая функция: предпросмотр в списке, виджеты Android, печать и старые версии приложения показывают только простой текст.",
+  "formatBold": "Жирный",
+  "formatItalic": "Курсив",
+  "formatUnderline": "Подчёркнутый",
+  "formatColor": "Цвет текста",
+  "formatColorAuto": "Автоматически",
+  "formatSizeSmall": "Мелкий",
+  "formatSizeNormal": "Обычный",
+  "formatSizeLarge": "Крупный",
+  "formatSizeHuge": "Очень крупный",
+  "formatClear": "Очистить форматирование"
 }

@@ -212,5 +212,17 @@
   "syncBusyOtherWindow": "O sincronizare rulează deja în altă fereastră",
   "syncFolderFailed": "Dosarul din Google Drive nu a putut fi creat",
   "syncSignInExpired": "Conectarea a expirat – conectează-te din nou din setări",
-  "desktopSection": "Computer"
+  "desktopSection": "Computer",
+  "textFormatting": "Formatare text (test)",
+  "textFormattingSubtitle": "Aldin, cursiv, subliniat, culoare și mărime pentru textul selectat. Funcție de test: previzualizarea din listă, widgeturile Android, tipărirea și versiunile mai vechi ale aplicației afișează doar textul simplu.",
+  "formatBold": "Aldin",
+  "formatItalic": "Cursiv",
+  "formatUnderline": "Subliniat",
+  "formatColor": "Culoarea textului",
+  "formatColorAuto": "Automat",
+  "formatSizeSmall": "Mic",
+  "formatSizeNormal": "Normal",
+  "formatSizeLarge": "Mare",
+  "formatSizeHuge": "Foarte mare",
+  "formatClear": "Șterge formatarea"
 }

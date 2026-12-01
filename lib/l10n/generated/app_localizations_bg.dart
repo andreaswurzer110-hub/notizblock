@@ -720,4 +720,41 @@ class AppLocalizationsBg extends AppLocalizations {
 
   @override
   String get desktopSection => 'Компютър';
+
+  @override
+  String get textFormatting => 'Форматиране на текста (тест)';
+
+  @override
+  String get textFormattingSubtitle =>
+      'Удебелен, курсив, подчертан, цвят и размер за маркирания текст. Тестова функция: прегледът в списъка, джаджите на Android, печатът и по-старите версии на приложението показват само обикновен текст.';
+
+  @override
+  String get formatBold => 'Удебелен';
+
+  @override
+  String get formatItalic => 'Курсив';
+
+  @override
+  String get formatUnderline => 'Подчертан';
+
+  @override
+  String get formatColor => 'Цвят на текста';
+
+  @override
+  String get formatColorAuto => 'Автоматично';
+
+  @override
+  String get formatSizeSmall => 'Малък';
+
+  @override
+  String get formatSizeNormal => 'Нормален';
+
+  @override
+  String get formatSizeLarge => 'Голям';
+
+  @override
+  String get formatSizeHuge => 'Много голям';
+
+  @override
+  String get formatClear => 'Изчисти форматирането';
 }

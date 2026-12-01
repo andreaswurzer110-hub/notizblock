@@ -12,6 +12,7 @@ Notizblock AW – eine schlichte, mehrsprachige Notiz-App mit Home-Screen-Widget
 ## Features
 
 - ✏️ **Notizen erstellen, bearbeiten, löschen** - Einfache Textnotizen
+- 🅱️ **Textformatierung (Testfunktion, seit 1.36.0)** - fett, kursiv, unterstrichen, Farbe und Größe; in den Einstellungen unter „Design“ einschalten
 - 📌 **Anheften** - Wichtige Notizen oben fixieren
 - 🎨 **Farbauswahl** - 8 verschiedene Post-it Farben
 - 🔍 **Suche** - Notizen schnell finden
@@ -147,6 +148,37 @@ Die Daten werden als JSON-Datei im Ordner "Notizblock Backup" in Google Drive ge
 1. Installiere die App auf allen Geräten (Android, Windows, Linux)
 2. Melde dich auf jedem Gerät mit demselben Google-Konto an
 3. Nutze "Synchronisieren" um Notizen zwischen Geräten zu teilen
+
+## Textformatierung (Testfunktion, seit 1.36.0)
+
+Angefragt von einer Nutzerin (Schriftfarbe/-größe/-dicke). Einschalten unter
+Einstellungen → Design → „Textformatierung (Test)“; dann erscheint im Editor
+für Textnotizen unten eine Leiste: Fett, Kursiv, Unterstrichen, Textfarbe
+(automatisch + 6 Farben), Größe (klein/normal/groß/sehr groß), Formatierung
+entfernen. Wirkt auf die Markierung; ohne Markierung auf das, was als Nächstes
+getippt wird. Am PC zusätzlich Strg+B/I/U.
+
+- **Speicherung:** Der reine Text bleibt in `content` (Liste, Suche,
+  Android-Widget, Druck, ältere Versionen sehen ihn wie bisher). Die
+  Formatierung steht im Struktur-Feld `autopoolData` (bei Textnotizen sonst
+  leer) als `{"fmt":1,"text":…,"runs":[{"n":5,"b":1,"c":"#D32F2F","s":1},…]}`
+  – lauflängen-kodiert, samt dem Text, zu dem sie gehört. Ohne Formatierung
+  bleibt das Feld leer, unformatierte Notizen ändern sich also nicht.
+- **Ältere Versionen** behalten `autopoolData` beim Abgleich (`copyWith`),
+  auch wenn sie den Text ändern. Passt der mitgespeicherte Text nicht mehr zu
+  `content`, passt `TextFormat.realign` die Formatierung an (gleiche Zeilen
+  zuordnen, dann gemeinsamer Anfang/Ende). Text geht nie verloren, im
+  schlimmsten Fall verrutscht eine Markierung.
+- **Wo sie angezeigt wird:** Editor, Notizzettel am PC (zeigen und beim Tippen
+  mitführen, formatiert wird nur im Editor), Nur-Lesen-Ansicht (Archiv).
+  **Nicht:** Kartenvorschau in der Liste, Android-Widget, Drucken/PDF – das
+  sagt der Hinweis unter dem Schalter. Formatierte Notizen bleiben auch mit
+  ausgeschaltetem Schalter formatiert; er blendet nur die Leiste ein.
+- **Code:** `lib/models/text_format.dart` (Stil je Zeichen, Laden/Speichern,
+  `realign`), `lib/widgets/formatted_text_controller.dart` (zeichnet die
+  Formatierung im normalen `TextField`), `lib/widgets/format_bar.dart`.
+  Tests: `test/text_format_test.dart`, Leiste bei großer Schrift in
+  `test/text_scale_test.dart`.
 
 ## Sprachen
 

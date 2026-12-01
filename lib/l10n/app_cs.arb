@@ -212,5 +212,17 @@
   "syncBusyOtherWindow": "V jiném okně právě probíhá synchronizace",
   "syncFolderFailed": "Složku na Disku Google se nepodařilo vytvořit",
   "syncSignInExpired": "Přihlášení vypršelo – přihlaste se prosím znovu v nastavení",
-  "desktopSection": "Počítač"
+  "desktopSection": "Počítač",
+  "textFormatting": "Formátování textu (test)",
+  "textFormattingSubtitle": "Tučné, kurzíva, podtržení, barva a velikost pro označený text. Testovací funkce: náhled v seznamu, widgety Androidu, tisk a starší verze aplikace zobrazují jen prostý text.",
+  "formatBold": "Tučné",
+  "formatItalic": "Kurzíva",
+  "formatUnderline": "Podtržené",
+  "formatColor": "Barva textu",
+  "formatColorAuto": "Automaticky",
+  "formatSizeSmall": "Malé",
+  "formatSizeNormal": "Normální",
+  "formatSizeLarge": "Velké",
+  "formatSizeHuge": "Velmi velké",
+  "formatClear": "Odstranit formátování"
 }

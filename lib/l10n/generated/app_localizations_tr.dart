@@ -716,4 +716,41 @@ class AppLocalizationsTr extends AppLocalizations {
 
   @override
   String get desktopSection => 'Bilgisayar';
+
+  @override
+  String get textFormatting => 'Metin biçimlendirme (test)';
+
+  @override
+  String get textFormattingSubtitle =>
+      'Seçili metin için kalın, italik, altı çizili, renk ve boyut. Test özelliği: listedeki önizleme, Android widget’ları, yazdırma ve eski uygulama sürümleri yalnızca düz metin gösterir.';
+
+  @override
+  String get formatBold => 'Kalın';
+
+  @override
+  String get formatItalic => 'İtalik';
+
+  @override
+  String get formatUnderline => 'Altı çizili';
+
+  @override
+  String get formatColor => 'Metin rengi';
+
+  @override
+  String get formatColorAuto => 'Otomatik';
+
+  @override
+  String get formatSizeSmall => 'Küçük';
+
+  @override
+  String get formatSizeNormal => 'Normal';
+
+  @override
+  String get formatSizeLarge => 'Büyük';
+
+  @override
+  String get formatSizeHuge => 'Çok büyük';
+
+  @override
+  String get formatClear => 'Biçimlendirmeyi temizle';
 }

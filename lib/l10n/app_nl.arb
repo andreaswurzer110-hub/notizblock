@@ -212,5 +212,17 @@
   "syncBusyOtherWindow": "Er wordt al gesynchroniseerd in een ander venster",
   "syncFolderFailed": "Kan de map in Google Drive niet aanmaken",
   "syncSignInExpired": "Aanmelding verlopen – meld je opnieuw aan in de instellingen",
-  "desktopSection": "Computer"
+  "desktopSection": "Computer",
+  "textFormatting": "Tekstopmaak (test)",
+  "textFormattingSubtitle": "Vet, cursief, onderstreept, kleur en grootte voor geselecteerde tekst. Testfunctie: de voorvertoning in de lijst, Android-widgets, afdrukken en oudere appversies tonen alleen platte tekst.",
+  "formatBold": "Vet",
+  "formatItalic": "Cursief",
+  "formatUnderline": "Onderstreept",
+  "formatColor": "Tekstkleur",
+  "formatColorAuto": "Automatisch",
+  "formatSizeSmall": "Klein",
+  "formatSizeNormal": "Normaal",
+  "formatSizeLarge": "Groot",
+  "formatSizeHuge": "Zeer groot",
+  "formatClear": "Opmaak wissen"
 }

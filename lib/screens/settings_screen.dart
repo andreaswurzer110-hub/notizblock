@@ -163,6 +163,19 @@ class _SettingsScreenState extends State<SettingsScreen> {
             ),
           ),
 
+          // Textformatierung (Testfunktion): blendet im Editor die
+          // Formatleiste ein. Der Hinweis sagt ehrlich, wo die Formatierung
+          // (noch) nicht ankommt.
+          SwitchListTile(
+            secondary: const Icon(Icons.format_color_text),
+            title: Text(l10n.textFormatting),
+            subtitle: Text(l10n.textFormattingSubtitle),
+            isThreeLine: true,
+            value: settings.textFormatting,
+            onChanged: (v) =>
+                context.read<SettingsProvider>().setTextFormatting(v),
+          ),
+
           const Divider(),
 
           // Archiv & Wiederherstellen (archivierte + gelöschte Notizen)

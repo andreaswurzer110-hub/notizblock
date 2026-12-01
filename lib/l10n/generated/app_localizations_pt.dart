@@ -720,4 +720,41 @@ class AppLocalizationsPt extends AppLocalizations {
 
   @override
   String get desktopSection => 'Computador';
+
+  @override
+  String get textFormatting => 'Formatação de texto (teste)';
+
+  @override
+  String get textFormattingSubtitle =>
+      'Negrito, itálico, sublinhado, cor e tamanho para o texto selecionado. Função de teste: a pré-visualização na lista, os widgets Android, a impressão e versões anteriores da app mostram apenas texto simples.';
+
+  @override
+  String get formatBold => 'Negrito';
+
+  @override
+  String get formatItalic => 'Itálico';
+
+  @override
+  String get formatUnderline => 'Sublinhado';
+
+  @override
+  String get formatColor => 'Cor do texto';
+
+  @override
+  String get formatColorAuto => 'Automático';
+
+  @override
+  String get formatSizeSmall => 'Pequeno';
+
+  @override
+  String get formatSizeNormal => 'Normal';
+
+  @override
+  String get formatSizeLarge => 'Grande';
+
+  @override
+  String get formatSizeHuge => 'Muito grande';
+
+  @override
+  String get formatClear => 'Limpar formatação';
 }

@@ -226,5 +226,17 @@
   "syncBusyOtherWindow": "Sincronizzazione già in corso in un’altra finestra",
   "syncFolderFailed": "Impossibile creare la cartella in Google Drive",
   "syncSignInExpired": "Accesso scaduto – accedi di nuovo nelle impostazioni",
-  "desktopSection": "Computer"
+  "desktopSection": "Computer",
+  "textFormatting": "Formattazione del testo (test)",
+  "textFormattingSubtitle": "Grassetto, corsivo, sottolineato, colore e dimensione per il testo selezionato. Funzione di prova: l’anteprima nell’elenco, i widget Android, la stampa e le versioni precedenti dell’app mostrano solo il testo semplice.",
+  "formatBold": "Grassetto",
+  "formatItalic": "Corsivo",
+  "formatUnderline": "Sottolineato",
+  "formatColor": "Colore del testo",
+  "formatColorAuto": "Automatico",
+  "formatSizeSmall": "Piccolo",
+  "formatSizeNormal": "Normale",
+  "formatSizeLarge": "Grande",
+  "formatSizeHuge": "Molto grande",
+  "formatClear": "Rimuovi formattazione"
 }

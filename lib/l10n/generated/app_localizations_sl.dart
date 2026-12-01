@@ -717,4 +717,41 @@ class AppLocalizationsSl extends AppLocalizations {
 
   @override
   String get desktopSection => 'Računalnik';
+
+  @override
+  String get textFormatting => 'Oblikovanje besedila (preizkus)';
+
+  @override
+  String get textFormattingSubtitle =>
+      'Krepko, ležeče, podčrtano, barva in velikost za označeno besedilo. Preizkusna funkcija: predogled na seznamu, gradniki za Android, tiskanje in starejše različice aplikacije prikazujejo le navadno besedilo.';
+
+  @override
+  String get formatBold => 'Krepko';
+
+  @override
+  String get formatItalic => 'Ležeče';
+
+  @override
+  String get formatUnderline => 'Podčrtano';
+
+  @override
+  String get formatColor => 'Barva besedila';
+
+  @override
+  String get formatColorAuto => 'Samodejno';
+
+  @override
+  String get formatSizeSmall => 'Majhno';
+
+  @override
+  String get formatSizeNormal => 'Običajno';
+
+  @override
+  String get formatSizeLarge => 'Veliko';
+
+  @override
+  String get formatSizeHuge => 'Zelo veliko';
+
+  @override
+  String get formatClear => 'Počisti oblikovanje';
 }

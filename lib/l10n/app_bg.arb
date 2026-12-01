@@ -212,5 +212,17 @@
   "syncBusyOtherWindow": "В друг прозорец вече тече синхронизиране",
   "syncFolderFailed": "Папката в Google Диск не можа да бъде създадена",
   "syncSignInExpired": "Входът е изтекъл – влезте отново от настройките",
-  "desktopSection": "Компютър"
+  "desktopSection": "Компютър",
+  "textFormatting": "Форматиране на текста (тест)",
+  "textFormattingSubtitle": "Удебелен, курсив, подчертан, цвят и размер за маркирания текст. Тестова функция: прегледът в списъка, джаджите на Android, печатът и по-старите версии на приложението показват само обикновен текст.",
+  "formatBold": "Удебелен",
+  "formatItalic": "Курсив",
+  "formatUnderline": "Подчертан",
+  "formatColor": "Цвят на текста",
+  "formatColorAuto": "Автоматично",
+  "formatSizeSmall": "Малък",
+  "formatSizeNormal": "Нормален",
+  "formatSizeLarge": "Голям",
+  "formatSizeHuge": "Много голям",
+  "formatClear": "Изчисти форматирането"
 }

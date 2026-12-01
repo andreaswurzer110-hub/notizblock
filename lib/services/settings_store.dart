@@ -42,6 +42,11 @@ class SettingsStore {
     'auto_sync',
     'show_main_window_on_start',
     'note_font_scale',
+    // Neue Einstellung = hier eintragen! Am Handy liest der Store NUR diese
+    // Keys (war real ein Bug in der Entwicklung von 1.36.0: der Schalter
+    // „Textformatierung“ war nach jedem App-Neustart wieder aus). Abgesichert
+    // durch test/settings_store_keys_test.dart.
+    'text_formatting',
   ];
 
   static Map<String, dynamic>? _cache;

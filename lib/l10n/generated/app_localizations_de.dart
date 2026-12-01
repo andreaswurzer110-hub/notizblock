@@ -721,4 +721,41 @@ class AppLocalizationsDe extends AppLocalizations {
 
   @override
   String get desktopSection => 'Desktop';
+
+  @override
+  String get textFormatting => 'Textformatierung (Test)';
+
+  @override
+  String get textFormattingSubtitle =>
+      'Fett, kursiv, unterstrichen, Farbe und Größe für markierten Text. Testfunktion: Die Vorschau in der Liste, Android-Widgets, Drucken und ältere App-Versionen zeigen nur den reinen Text.';
+
+  @override
+  String get formatBold => 'Fett';
+
+  @override
+  String get formatItalic => 'Kursiv';
+
+  @override
+  String get formatUnderline => 'Unterstrichen';
+
+  @override
+  String get formatColor => 'Textfarbe';
+
+  @override
+  String get formatColorAuto => 'Automatisch';
+
+  @override
+  String get formatSizeSmall => 'Klein';
+
+  @override
+  String get formatSizeNormal => 'Normal';
+
+  @override
+  String get formatSizeLarge => 'Groß';
+
+  @override
+  String get formatSizeHuge => 'Sehr groß';
+
+  @override
+  String get formatClear => 'Formatierung entfernen';
 }

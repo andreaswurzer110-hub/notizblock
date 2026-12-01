@@ -715,4 +715,41 @@ class AppLocalizationsUk extends AppLocalizations {
 
   @override
   String get desktopSection => 'Комп’ютер';
+
+  @override
+  String get textFormatting => 'Форматування тексту (тест)';
+
+  @override
+  String get textFormattingSubtitle =>
+      'Жирний, курсив, підкреслення, колір і розмір для виділеного тексту. Тестова функція: попередній перегляд у списку, віджети Android, друк і старіші версії застосунку показують лише простий текст.';
+
+  @override
+  String get formatBold => 'Жирний';
+
+  @override
+  String get formatItalic => 'Курсив';
+
+  @override
+  String get formatUnderline => 'Підкреслений';
+
+  @override
+  String get formatColor => 'Колір тексту';
+
+  @override
+  String get formatColorAuto => 'Автоматично';
+
+  @override
+  String get formatSizeSmall => 'Малий';
+
+  @override
+  String get formatSizeNormal => 'Звичайний';
+
+  @override
+  String get formatSizeLarge => 'Великий';
+
+  @override
+  String get formatSizeHuge => 'Дуже великий';
+
+  @override
+  String get formatClear => 'Очистити форматування';
 }

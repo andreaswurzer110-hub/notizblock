@@ -212,5 +212,17 @@
   "syncBusyOtherWindow": "Një sinkronizim po kryhet tashmë në një dritare tjetër",
   "syncFolderFailed": "Dosja në Google Drive nuk mund të krijohej",
   "syncSignInExpired": "Hyrja ka skaduar – hyr përsëri te cilësimet",
-  "desktopSection": "Kompjuteri"
+  "desktopSection": "Kompjuteri",
+  "textFormatting": "Formatimi i tekstit (provë)",
+  "textFormattingSubtitle": "Të trasha, të pjerrëta, të nënvizuara, ngjyrë dhe madhësi për tekstin e përzgjedhur. Funksion prove: pamja paraprake në listë, widget-et e Android, printimi dhe versionet e vjetra të aplikacionit shfaqin vetëm tekst të thjeshtë.",
+  "formatBold": "Të trasha",
+  "formatItalic": "Të pjerrëta",
+  "formatUnderline": "Të nënvizuara",
+  "formatColor": "Ngjyra e tekstit",
+  "formatColorAuto": "Automatike",
+  "formatSizeSmall": "E vogël",
+  "formatSizeNormal": "Normale",
+  "formatSizeLarge": "E madhe",
+  "formatSizeHuge": "Shumë e madhe",
+  "formatClear": "Hiq formatimin"
 }

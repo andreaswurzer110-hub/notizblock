@@ -724,4 +724,41 @@ class AppLocalizationsFr extends AppLocalizations {
 
   @override
   String get desktopSection => 'Ordinateur';
+
+  @override
+  String get textFormatting => 'Mise en forme du texte (test)';
+
+  @override
+  String get textFormattingSubtitle =>
+      'Gras, italique, souligné, couleur et taille pour le texte sélectionné. Fonction de test : l’aperçu dans la liste, les widgets Android, l’impression et les anciennes versions de l’app n’affichent que le texte brut.';
+
+  @override
+  String get formatBold => 'Gras';
+
+  @override
+  String get formatItalic => 'Italique';
+
+  @override
+  String get formatUnderline => 'Souligné';
+
+  @override
+  String get formatColor => 'Couleur du texte';
+
+  @override
+  String get formatColorAuto => 'Automatique';
+
+  @override
+  String get formatSizeSmall => 'Petit';
+
+  @override
+  String get formatSizeNormal => 'Normal';
+
+  @override
+  String get formatSizeLarge => 'Grand';
+
+  @override
+  String get formatSizeHuge => 'Très grand';
+
+  @override
+  String get formatClear => 'Effacer la mise en forme';
 }

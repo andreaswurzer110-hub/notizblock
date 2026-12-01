@@ -721,4 +721,41 @@ class AppLocalizationsNl extends AppLocalizations {
 
   @override
   String get desktopSection => 'Computer';
+
+  @override
+  String get textFormatting => 'Tekstopmaak (test)';
+
+  @override
+  String get textFormattingSubtitle =>
+      'Vet, cursief, onderstreept, kleur en grootte voor geselecteerde tekst. Testfunctie: de voorvertoning in de lijst, Android-widgets, afdrukken en oudere appversies tonen alleen platte tekst.';
+
+  @override
+  String get formatBold => 'Vet';
+
+  @override
+  String get formatItalic => 'Cursief';
+
+  @override
+  String get formatUnderline => 'Onderstreept';
+
+  @override
+  String get formatColor => 'Tekstkleur';
+
+  @override
+  String get formatColorAuto => 'Automatisch';
+
+  @override
+  String get formatSizeSmall => 'Klein';
+
+  @override
+  String get formatSizeNormal => 'Normaal';
+
+  @override
+  String get formatSizeLarge => 'Groot';
+
+  @override
+  String get formatSizeHuge => 'Zeer groot';
+
+  @override
+  String get formatClear => 'Opmaak wissen';
 }

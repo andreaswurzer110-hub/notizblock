@@ -700,4 +700,41 @@ class AppLocalizationsZh extends AppLocalizations {
 
   @override
   String get desktopSection => '电脑';
+
+  @override
+  String get textFormatting => '文本格式（测试）';
+
+  @override
+  String get textFormattingSubtitle =>
+      '为选中的文本设置粗体、斜体、下划线、颜色和大小。测试功能：列表预览、Android 小部件、打印和旧版应用只显示纯文本。';
+
+  @override
+  String get formatBold => '粗体';
+
+  @override
+  String get formatItalic => '斜体';
+
+  @override
+  String get formatUnderline => '下划线';
+
+  @override
+  String get formatColor => '文字颜色';
+
+  @override
+  String get formatColorAuto => '自动';
+
+  @override
+  String get formatSizeSmall => '小';
+
+  @override
+  String get formatSizeNormal => '正常';
+
+  @override
+  String get formatSizeLarge => '大';
+
+  @override
+  String get formatSizeHuge => '特大';
+
+  @override
+  String get formatClear => '清除格式';
 }

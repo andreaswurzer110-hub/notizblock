@@ -717,4 +717,41 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get desktopSection => 'Desktop';
+
+  @override
+  String get textFormatting => 'Text formatting (test)';
+
+  @override
+  String get textFormattingSubtitle =>
+      'Bold, italic, underline, color and size for selected text. Test feature: the list preview, Android widgets, printing and older app versions show plain text only.';
+
+  @override
+  String get formatBold => 'Bold';
+
+  @override
+  String get formatItalic => 'Italic';
+
+  @override
+  String get formatUnderline => 'Underline';
+
+  @override
+  String get formatColor => 'Text color';
+
+  @override
+  String get formatColorAuto => 'Automatic';
+
+  @override
+  String get formatSizeSmall => 'Small';
+
+  @override
+  String get formatSizeNormal => 'Normal';
+
+  @override
+  String get formatSizeLarge => 'Large';
+
+  @override
+  String get formatSizeHuge => 'Extra large';
+
+  @override
+  String get formatClear => 'Clear formatting';
 }

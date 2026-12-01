@@ -724,4 +724,41 @@ class AppLocalizationsEl extends AppLocalizations {
 
   @override
   String get desktopSection => 'Υπολογιστής';
+
+  @override
+  String get textFormatting => 'Μορφοποίηση κειμένου (δοκιμή)';
+
+  @override
+  String get textFormattingSubtitle =>
+      'Έντονα, πλάγια, υπογράμμιση, χρώμα και μέγεθος για το επιλεγμένο κείμενο. Δοκιμαστική λειτουργία: η προεπισκόπηση στη λίστα, τα widget του Android, η εκτύπωση και παλαιότερες εκδόσεις της εφαρμογής δείχνουν μόνο απλό κείμενο.';
+
+  @override
+  String get formatBold => 'Έντονα';
+
+  @override
+  String get formatItalic => 'Πλάγια';
+
+  @override
+  String get formatUnderline => 'Υπογράμμιση';
+
+  @override
+  String get formatColor => 'Χρώμα κειμένου';
+
+  @override
+  String get formatColorAuto => 'Αυτόματο';
+
+  @override
+  String get formatSizeSmall => 'Μικρό';
+
+  @override
+  String get formatSizeNormal => 'Κανονικό';
+
+  @override
+  String get formatSizeLarge => 'Μεγάλο';
+
+  @override
+  String get formatSizeHuge => 'Πολύ μεγάλο';
+
+  @override
+  String get formatClear => 'Απαλοιφή μορφοποίησης';
 }

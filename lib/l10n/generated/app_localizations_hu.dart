@@ -720,4 +720,41 @@ class AppLocalizationsHu extends AppLocalizations {
 
   @override
   String get desktopSection => 'Számítógép';
+
+  @override
+  String get textFormatting => 'Szövegformázás (teszt)';
+
+  @override
+  String get textFormattingSubtitle =>
+      'Félkövér, dőlt, aláhúzott, szín és méret a kijelölt szöveghez. Tesztfunkció: a lista előnézete, az Android-widgetek, a nyomtatás és a régebbi alkalmazásverziók csak egyszerű szöveget mutatnak.';
+
+  @override
+  String get formatBold => 'Félkövér';
+
+  @override
+  String get formatItalic => 'Dőlt';
+
+  @override
+  String get formatUnderline => 'Aláhúzott';
+
+  @override
+  String get formatColor => 'Szövegszín';
+
+  @override
+  String get formatColorAuto => 'Automatikus';
+
+  @override
+  String get formatSizeSmall => 'Kicsi';
+
+  @override
+  String get formatSizeNormal => 'Normál';
+
+  @override
+  String get formatSizeLarge => 'Nagy';
+
+  @override
+  String get formatSizeHuge => 'Nagyon nagy';
+
+  @override
+  String get formatClear => 'Formázás törlése';
 }

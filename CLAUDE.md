@@ -9,7 +9,7 @@ Plattformübergreifende Notizblock-App in **Flutter (Dart)**.
 Eine Codebasis für **Android, Windows und Linux**.
 
 Kernfunktionen:
-- Notiz-Typen: Text (kein Markdown/keine Bilder), Autopool-Tabelle (Geräteliste), Einkaufsliste (Artikel mit Menge + Abhaken)
+- Notiz-Typen: Text (kein Markdown/keine Bilder; seit 1.36.0 optional formatiert – Testfunktion, README „Textformatierung“), Autopool-Tabelle (Geräteliste), Einkaufsliste (Artikel mit Menge + Abhaken)
 - Notizen in Ordner sortieren (Seitenmenü/Drawer-Filter); optionales Android-Ordner-Widget öffnet die App direkt im Ordner
 - Post-it-Style Widgets: auf Android Homescreen-Widgets (Notiz + Ordner), auf Windows „Sticky Notes"-Fenster
 - Schlichtes Design, abgerundete Ecken
@@ -39,7 +39,7 @@ lib/
   l10n/        # Lokalisierung (de = Standard)
 ```
 
-**Note-Model:** id (uuid), title, content, createdAt, modifiedAt, color (Default `#FFFDE7`), isPinned, isArchived, `type` (`text`/`autopool`/`shopping`), `autopoolData` (generisches Struktur-JSON, von autopool UND shopping genutzt), `folder` (Ordnername, leer = keiner; wird mit der Notiz synchronisiert).
+**Note-Model:** id (uuid), title, content, createdAt, modifiedAt, color (Default `#FFFDE7`), isPinned, isArchived, `type` (`text`/`autopool`/`shopping`), `autopoolData` (generisches Struktur-JSON, von autopool UND shopping genutzt; bei Textnotizen seit 1.36.0 die Formatierung, sonst leer), `folder` (Ordnername, leer = keiner; wird mit der Notiz synchronisiert).
 **DatabaseService:** Singleton; auf Windows/Linux `sqfliteFfiInit()` + `databaseFactoryFfi`; Tabelle `notes` mit Indizes auf `modifiedAt` und `isPinned`. DB-Version aktuell **5** → Schema-Änderungen über `_onUpgrade` migrieren, nicht hart neu anlegen (v2 = `deletions`-Tabelle; v3 = Spalten `type`+`autopoolData`; v4 = Spalte `folder`; v5 = `sync_base`-Tabelle für die Konflikt-Erkennung). **DB-Speicherort:** Desktop (Windows/Linux) = `getApplicationSupportDirectory()` (`%APPDATA%\com.example\notizblock\` bzw. `~/.local/share/…`, neben `sticky_state/`); Android/iOS = `getApplicationDocumentsDirectory()` (dort liest das Home-Widget `notes.json`). Früher lag die DB auf Desktop im Dokumente-Ordner → einmalige Migration via `_migrateDbFromDocuments` (kopiert DB + WAL/SHM/Journal, falls am neuen Ort noch keine existiert).
 
 ## App-Icon
@@ -96,11 +96,31 @@ nachschlagen, nicht neu ausprobieren:**
 - **Packaging & Release** – Inno-Installer, Snap (**lokal in WSL**, `scripts/snap_bauen.sh`,
   Tag baut keinen Snap mehr; Start-Performance im Snap), Flatpak, `store-upload.yml`,
   Workflow-Änderungen greifen erst für **spätere** Tags, GitHub-Release ≠ Store-Upload
+- **Textformatierung** – Formatierung in `autopoolData` mit Text, `TextFormat.realign` für
+  ältere Versionen, Text-Editor fasst `autopoolData` anderer Typen nie an (README „Textformatierung“)
 - **Sprachen & Datum** – 25 Sprachen (README „Sprachen“), `utils/date_display.dart` statt `DateFormat(…,'de')`
 
 Vollständige alte Fassung dieser Datei: `docs/archiv/CLAUDE.md.vollstaendig-2026-08-23.md`
 
 ## Offen fürs nächste Release
+
+- **1.36.0 (2026-12-01) – Textformatierung als Testfunktion, alle Plattformen.** Anlass: Mail einer
+  Nutzerin („wie kann ich Schriftfarbe/Größe/Dicke verändern?“, Desktop + Handy). Andis Wunsch:
+  zuerst nur als Schalter in den Einstellungen mit Warnung, weil nicht garantiert ist, dass es überall
+  gleich aussieht. Einstellungen → Design → „Textformatierung (Test)“ blendet im Editor eine Leiste
+  ein (fett, kursiv, unterstrichen, 6 Farben, 4 Größen, entfernen; am PC Strg+B/I/U). Speicherung und
+  Verhalten: README „Textformatierung“. Dazu randlose Anzeige im Editor: ohne Leiste endet die Notiz
+  über der Navigationsleiste. Geprüft: `test/text_format_test.dart` (18 Fälle: Speicherformat,
+  Mitführen beim Tippen und beim Abgleich mit alter Version, Editor speichert/Rückgängig, fasst
+  Einkaufsliste nicht an, Notizzettel führt mit, Nur-Lesen-Ansicht), Leiste bei großer Schrift auf
+  360 dp (`text_scale_test.dart`), Strg+B und Fokus am Desktop, alle 357 Tests grün,
+  Bildschirmfotos hell/dunkel angesehen (dabei gefunden: Unterstreichung im Dunkelmodus fast
+  unsichtbar → Strichfarbe = Textfarbe). **Emulator** (Profil-x64, read-only): mit Gboard fett
+  weitertippen, Wort markieren → rot + sehr groß, Zeile wächst mit; Leiste über 3-Tasten- und
+  Gestennavigation, `font_scale 2.0` passt. Dabei gefunden: Schalter war nach App-Neustart aus –
+  `SettingsStore` liest am Handy nur `_managedKeys` → Key eingetragen, neu
+  `test/settings_store_keys_test.dart` prüft alle Keys. **Noch nicht ausgeliefert** – wartet auf
+  Andis OK.
 
 - **1.35.0 (2026-11-30) – 25 Sprachen, alle Plattformen (Andis Wunsch: alle öffentlichen
   Apps mit denselben Sprachen, `Apps/Sprachen-Vorgabe.md`).** Neu: cs, da, hr, hu, ro, sq,

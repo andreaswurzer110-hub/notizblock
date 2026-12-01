@@ -718,4 +718,41 @@ class AppLocalizationsPl extends AppLocalizations {
 
   @override
   String get desktopSection => 'Komputer';
+
+  @override
+  String get textFormatting => 'Formatowanie tekstu (test)';
+
+  @override
+  String get textFormattingSubtitle =>
+      'Pogrubienie, kursywa, podkreślenie, kolor i rozmiar zaznaczonego tekstu. Funkcja testowa: podgląd na liście, widżety Androida, drukowanie i starsze wersje aplikacji pokazują tylko zwykły tekst.';
+
+  @override
+  String get formatBold => 'Pogrubienie';
+
+  @override
+  String get formatItalic => 'Kursywa';
+
+  @override
+  String get formatUnderline => 'Podkreślenie';
+
+  @override
+  String get formatColor => 'Kolor tekstu';
+
+  @override
+  String get formatColorAuto => 'Automatyczny';
+
+  @override
+  String get formatSizeSmall => 'Mały';
+
+  @override
+  String get formatSizeNormal => 'Normalny';
+
+  @override
+  String get formatSizeLarge => 'Duży';
+
+  @override
+  String get formatSizeHuge => 'Bardzo duży';
+
+  @override
+  String get formatClear => 'Wyczyść formatowanie';
 }

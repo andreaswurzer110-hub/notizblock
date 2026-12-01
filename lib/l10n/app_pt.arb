@@ -212,5 +212,17 @@
   "syncBusyOtherWindow": "Já há uma sincronização em andamento em outra janela",
   "syncFolderFailed": "Não foi possível criar a pasta no Google Drive",
   "syncSignInExpired": "O login expirou – entre novamente nas configurações",
-  "desktopSection": "Computador"
+  "desktopSection": "Computador",
+  "textFormatting": "Formatação de texto (teste)",
+  "textFormattingSubtitle": "Negrito, itálico, sublinhado, cor e tamanho para o texto selecionado. Função de teste: a pré-visualização na lista, os widgets Android, a impressão e versões anteriores da app mostram apenas texto simples.",
+  "formatBold": "Negrito",
+  "formatItalic": "Itálico",
+  "formatUnderline": "Sublinhado",
+  "formatColor": "Cor do texto",
+  "formatColorAuto": "Automático",
+  "formatSizeSmall": "Pequeno",
+  "formatSizeNormal": "Normal",
+  "formatSizeLarge": "Grande",
+  "formatSizeHuge": "Muito grande",
+  "formatClear": "Limpar formatação"
 }

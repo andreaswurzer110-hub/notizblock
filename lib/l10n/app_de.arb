@@ -397,5 +397,17 @@
   "syncBusyOtherWindow": "Abgleich läuft gerade in einem anderen Fenster",
   "syncFolderFailed": "Ordner in Google Drive konnte nicht angelegt werden",
   "syncSignInExpired": "Anmeldung abgelaufen – bitte in den Einstellungen neu anmelden",
-  "desktopSection": "Desktop"
+  "desktopSection": "Desktop",
+  "textFormatting": "Textformatierung (Test)",
+  "textFormattingSubtitle": "Fett, kursiv, unterstrichen, Farbe und Größe für markierten Text. Testfunktion: Die Vorschau in der Liste, Android-Widgets, Drucken und ältere App-Versionen zeigen nur den reinen Text.",
+  "formatBold": "Fett",
+  "formatItalic": "Kursiv",
+  "formatUnderline": "Unterstrichen",
+  "formatColor": "Textfarbe",
+  "formatColorAuto": "Automatisch",
+  "formatSizeSmall": "Klein",
+  "formatSizeNormal": "Normal",
+  "formatSizeLarge": "Groß",
+  "formatSizeHuge": "Sehr groß",
+  "formatClear": "Formatierung entfernen"
 }

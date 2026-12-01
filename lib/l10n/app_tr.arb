@@ -212,5 +212,17 @@
   "syncBusyOtherWindow": "Başka bir pencerede zaten eşitleme yapılıyor",
   "syncFolderFailed": "Google Drive’da klasör oluşturulamadı",
   "syncSignInExpired": "Oturumun süresi doldu – lütfen ayarlardan yeniden oturum açın",
-  "desktopSection": "Bilgisayar"
+  "desktopSection": "Bilgisayar",
+  "textFormatting": "Metin biçimlendirme (test)",
+  "textFormattingSubtitle": "Seçili metin için kalın, italik, altı çizili, renk ve boyut. Test özelliği: listedeki önizleme, Android widget’ları, yazdırma ve eski uygulama sürümleri yalnızca düz metin gösterir.",
+  "formatBold": "Kalın",
+  "formatItalic": "İtalik",
+  "formatUnderline": "Altı çizili",
+  "formatColor": "Metin rengi",
+  "formatColorAuto": "Otomatik",
+  "formatSizeSmall": "Küçük",
+  "formatSizeNormal": "Normal",
+  "formatSizeLarge": "Büyük",
+  "formatSizeHuge": "Çok büyük",
+  "formatClear": "Biçimlendirmeyi temizle"
 }

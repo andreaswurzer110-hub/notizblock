@@ -15,6 +15,10 @@ class SettingsProvider with ChangeNotifier {
   static const String showMainWindowOnStartKey = 'show_main_window_on_start';
   // Skalierungsfaktor für die Schriftgröße der Notiztexte (Editor + Sticky).
   static const String noteFontScaleKey = 'note_font_scale';
+  // Textformatierung (Testfunktion seit 1.36.0): blendet im Editor die
+  // Formatleiste ein. Bereits formatierte Notizen werden unabhängig davon
+  // immer formatiert angezeigt.
+  static const String textFormattingKey = 'text_formatting';
 
   // null = Gerätesprache (seit 1.35.0 Standard, vorher fest Deutsch).
   Locale? _locale;
@@ -24,6 +28,7 @@ class SettingsProvider with ChangeNotifier {
   bool _autoSync = false;
   bool _showMainWindowOnStart = false;
   double _noteFontScale = 1.0;
+  bool _textFormatting = false;
 
   // Getters
   /// Gewählte Sprache; null = Gerätesprache (MaterialApp löst sie dann über
@@ -35,6 +40,7 @@ class SettingsProvider with ChangeNotifier {
   bool get autoSync => _autoSync;
   bool get showMainWindowOnStart => _showMainWindowOnStart;
   double get noteFontScale => _noteFontScale;
+  bool get textFormatting => _textFormatting;
 
   // Unterstützte Sprachen (25, gemeinsame Vorgabe aller öffentlichen Apps:
   // Apps/Sprachen-Vorgabe.md).
@@ -225,6 +231,9 @@ class SettingsProvider with ChangeNotifier {
     // Schriftgröße der Notizen
     _noteFontScale = SettingsStore.getDouble(noteFontScaleKey) ?? 1.0;
 
+    // Textformatierung (Testfunktion)
+    _textFormatting = SettingsStore.getBool(textFormattingKey) ?? false;
+
     notifyListeners();
   }
 
@@ -283,6 +292,13 @@ class SettingsProvider with ChangeNotifier {
   Future<void> setNoteFontScale(double value) async {
     _noteFontScale = value.clamp(0.8, 1.8);
     await SettingsStore.setDouble(noteFontScaleKey, _noteFontScale);
+    notifyListeners();
+  }
+
+  // Textformatierung (Testfunktion) ein-/ausschalten
+  Future<void> setTextFormatting(bool value) async {
+    _textFormatting = value;
+    await SettingsStore.setBool(textFormattingKey, value);
     notifyListeners();
   }
 }

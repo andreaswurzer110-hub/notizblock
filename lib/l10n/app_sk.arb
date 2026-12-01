@@ -212,5 +212,17 @@
   "syncBusyOtherWindow": "V inom okne už prebieha synchronizácia",
   "syncFolderFailed": "Priečinok na Disku Google sa nepodarilo vytvoriť",
   "syncSignInExpired": "Prihlásenie vypršalo – prihláste sa znova v nastaveniach",
-  "desktopSection": "Počítač"
+  "desktopSection": "Počítač",
+  "textFormatting": "Formátovanie textu (test)",
+  "textFormattingSubtitle": "Tučné, kurzíva, podčiarknutie, farba a veľkosť pre označený text. Testovacia funkcia: náhľad v zozname, widgety Androidu, tlač a staršie verzie aplikácie zobrazujú len obyčajný text.",
+  "formatBold": "Tučné",
+  "formatItalic": "Kurzíva",
+  "formatUnderline": "Podčiarknuté",
+  "formatColor": "Farba textu",
+  "formatColorAuto": "Automaticky",
+  "formatSizeSmall": "Malé",
+  "formatSizeNormal": "Normálne",
+  "formatSizeLarge": "Veľké",
+  "formatSizeHuge": "Veľmi veľké",
+  "formatClear": "Odstrániť formátovanie"
 }

@@ -718,4 +718,41 @@ class AppLocalizationsSk extends AppLocalizations {
 
   @override
   String get desktopSection => 'Počítač';
+
+  @override
+  String get textFormatting => 'Formátovanie textu (test)';
+
+  @override
+  String get textFormattingSubtitle =>
+      'Tučné, kurzíva, podčiarknutie, farba a veľkosť pre označený text. Testovacia funkcia: náhľad v zozname, widgety Androidu, tlač a staršie verzie aplikácie zobrazujú len obyčajný text.';
+
+  @override
+  String get formatBold => 'Tučné';
+
+  @override
+  String get formatItalic => 'Kurzíva';
+
+  @override
+  String get formatUnderline => 'Podčiarknuté';
+
+  @override
+  String get formatColor => 'Farba textu';
+
+  @override
+  String get formatColorAuto => 'Automaticky';
+
+  @override
+  String get formatSizeSmall => 'Malé';
+
+  @override
+  String get formatSizeNormal => 'Normálne';
+
+  @override
+  String get formatSizeLarge => 'Veľké';
+
+  @override
+  String get formatSizeHuge => 'Veľmi veľké';
+
+  @override
+  String get formatClear => 'Odstrániť formátovanie';
 }

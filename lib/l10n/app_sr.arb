@@ -212,5 +212,17 @@
   "syncBusyOtherWindow": "Синхронизација је већ у току у другом прозору",
   "syncFolderFailed": "Фасциклу на Google диску није могуће направити",
   "syncSignInExpired": "Пријава је истекла – пријавите се поново у подешавањима",
-  "desktopSection": "Рачунар"
+  "desktopSection": "Рачунар",
+  "textFormatting": "Форматирање текста (тест)",
+  "textFormattingSubtitle": "Подебљано, курзив, подвучено, боја и величина за означени текст. Пробна функција: преглед на листи, Android виџети, штампање и старије верзије апликације приказују само обичан текст.",
+  "formatBold": "Подебљано",
+  "formatItalic": "Курзив",
+  "formatUnderline": "Подвучено",
+  "formatColor": "Боја текста",
+  "formatColorAuto": "Аутоматски",
+  "formatSizeSmall": "Мало",
+  "formatSizeNormal": "Нормално",
+  "formatSizeLarge": "Велико",
+  "formatSizeHuge": "Веома велико",
+  "formatClear": "Уклони форматирање"
 }

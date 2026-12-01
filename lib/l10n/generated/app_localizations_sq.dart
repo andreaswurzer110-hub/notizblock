@@ -717,4 +717,41 @@ class AppLocalizationsSq extends AppLocalizations {
 
   @override
   String get desktopSection => 'Kompjuteri';
+
+  @override
+  String get textFormatting => 'Formatimi i tekstit (provë)';
+
+  @override
+  String get textFormattingSubtitle =>
+      'Të trasha, të pjerrëta, të nënvizuara, ngjyrë dhe madhësi për tekstin e përzgjedhur. Funksion prove: pamja paraprake në listë, widget-et e Android, printimi dhe versionet e vjetra të aplikacionit shfaqin vetëm tekst të thjeshtë.';
+
+  @override
+  String get formatBold => 'Të trasha';
+
+  @override
+  String get formatItalic => 'Të pjerrëta';
+
+  @override
+  String get formatUnderline => 'Të nënvizuara';
+
+  @override
+  String get formatColor => 'Ngjyra e tekstit';
+
+  @override
+  String get formatColorAuto => 'Automatike';
+
+  @override
+  String get formatSizeSmall => 'E vogël';
+
+  @override
+  String get formatSizeNormal => 'Normale';
+
+  @override
+  String get formatSizeLarge => 'E madhe';
+
+  @override
+  String get formatSizeHuge => 'Shumë e madhe';
+
+  @override
+  String get formatClear => 'Hiq formatimin';
 }

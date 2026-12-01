@@ -212,5 +212,17 @@
   "syncBusyOtherWindow": "Ήδη γίνεται συγχρονισμός σε άλλο παράθυρο",
   "syncFolderFailed": "Δεν ήταν δυνατή η δημιουργία του φακέλου στο Google Drive",
   "syncSignInExpired": "Η σύνδεση έληξε – συνδεθείτε ξανά από τις ρυθμίσεις",
-  "desktopSection": "Υπολογιστής"
+  "desktopSection": "Υπολογιστής",
+  "textFormatting": "Μορφοποίηση κειμένου (δοκιμή)",
+  "textFormattingSubtitle": "Έντονα, πλάγια, υπογράμμιση, χρώμα και μέγεθος για το επιλεγμένο κείμενο. Δοκιμαστική λειτουργία: η προεπισκόπηση στη λίστα, τα widget του Android, η εκτύπωση και παλαιότερες εκδόσεις της εφαρμογής δείχνουν μόνο απλό κείμενο.",
+  "formatBold": "Έντονα",
+  "formatItalic": "Πλάγια",
+  "formatUnderline": "Υπογράμμιση",
+  "formatColor": "Χρώμα κειμένου",
+  "formatColorAuto": "Αυτόματο",
+  "formatSizeSmall": "Μικρό",
+  "formatSizeNormal": "Κανονικό",
+  "formatSizeLarge": "Μεγάλο",
+  "formatSizeHuge": "Πολύ μεγάλο",
+  "formatClear": "Απαλοιφή μορφοποίησης"
 }

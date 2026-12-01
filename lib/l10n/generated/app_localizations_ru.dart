@@ -716,4 +716,41 @@ class AppLocalizationsRu extends AppLocalizations {
 
   @override
   String get desktopSection => 'Компьютер';
+
+  @override
+  String get textFormatting => 'Форматирование текста (тест)';
+
+  @override
+  String get textFormattingSubtitle =>
+      'Жирный, курсив, подчёркивание, цвет и размер для выделенного текста. Тестовая функция: предпросмотр в списке, виджеты Android, печать и старые версии приложения показывают только простой текст.';
+
+  @override
+  String get formatBold => 'Жирный';
+
+  @override
+  String get formatItalic => 'Курсив';
+
+  @override
+  String get formatUnderline => 'Подчёркнутый';
+
+  @override
+  String get formatColor => 'Цвет текста';
+
+  @override
+  String get formatColorAuto => 'Автоматически';
+
+  @override
+  String get formatSizeSmall => 'Мелкий';
+
+  @override
+  String get formatSizeNormal => 'Обычный';
+
+  @override
+  String get formatSizeLarge => 'Крупный';
+
+  @override
+  String get formatSizeHuge => 'Очень крупный';
+
+  @override
+  String get formatClear => 'Очистить форматирование';
 }

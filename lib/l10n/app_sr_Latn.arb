@@ -212,5 +212,17 @@
   "syncBusyOtherWindow": "Sinhronizacija je već u toku u drugom prozoru",
   "syncFolderFailed": "Fasciklu na Google disku nije moguće napraviti",
   "syncSignInExpired": "Prijava je istekla – prijavite se ponovo u podešavanjima",
-  "desktopSection": "Računar"
+  "desktopSection": "Računar",
+  "textFormatting": "Formatiranje teksta (test)",
+  "textFormattingSubtitle": "Podebljano, kurziv, podvučeno, boja i veličina za označeni tekst. Probna funkcija: pregled na listi, Android vidžeti, štampanje i starije verzije aplikacije prikazuju samo običan tekst.",
+  "formatBold": "Podebljano",
+  "formatItalic": "Kurziv",
+  "formatUnderline": "Podvučeno",
+  "formatColor": "Boja teksta",
+  "formatColorAuto": "Automatski",
+  "formatSizeSmall": "Malo",
+  "formatSizeNormal": "Normalno",
+  "formatSizeLarge": "Veliko",
+  "formatSizeHuge": "Veoma veliko",
+  "formatClear": "Ukloni formatiranje"
 }

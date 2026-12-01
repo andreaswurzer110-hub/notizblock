@@ -212,5 +212,17 @@
   "syncBusyOtherWindow": "Der synkroniseres allerede i et andet vindue",
   "syncFolderFailed": "Mappen på Google Drev kunne ikke oprettes",
   "syncSignInExpired": "Login udløbet – log ind igen i indstillingerne",
-  "desktopSection": "Computer"
+  "desktopSection": "Computer",
+  "textFormatting": "Tekstformatering (test)",
+  "textFormattingSubtitle": "Fed, kursiv, understreget, farve og størrelse for markeret tekst. Testfunktion: forhåndsvisningen i listen, Android-widgets, udskrivning og ældre appversioner viser kun ren tekst.",
+  "formatBold": "Fed",
+  "formatItalic": "Kursiv",
+  "formatUnderline": "Understreget",
+  "formatColor": "Tekstfarve",
+  "formatColorAuto": "Automatisk",
+  "formatSizeSmall": "Lille",
+  "formatSizeNormal": "Normal",
+  "formatSizeLarge": "Stor",
+  "formatSizeHuge": "Meget stor",
+  "formatClear": "Fjern formatering"
 }

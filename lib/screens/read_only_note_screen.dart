@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
 import '../models/note.dart';
+import '../models/text_format.dart';
 import '../providers/settings_provider.dart';
 import '../widgets/autopool_table.dart';
 import '../widgets/shopping_list_view.dart';
@@ -21,6 +22,32 @@ class ReadOnlyNoteScreen extends StatelessWidget {
   Color _parseColor(String hexColor) {
     final hex = hexColor.replaceFirst('#', '');
     return Color(int.parse('FF$hex', radix: 16));
+  }
+
+  /// Textnotiz lesbar + kopierbar, mit Formatierung (seit 1.36.0).
+  Widget _formattedContent(double fontScale, Color noteTextColor) {
+    final baseSize = 16 * fontScale;
+    final styles = TextFormat.load(note.content, note.autopoolData);
+    final hasSizes = styles.any((s) => s.size != FormatSize.normal);
+    return SelectableText.rich(
+      TextSpan(
+        children: TextFormat.spans(note.content, styles, baseSize,
+            baseColor: noteTextColor),
+      ),
+      style: TextStyle(
+        fontSize: baseSize,
+        height: 1.6,
+        color: noteTextColor,
+      ),
+      // Zeilenhöhe an der eingestellten Schriftgröße festnageln (wie im
+      // Editor), damit Zeichen mit Fallback-Schrift die Zeilen nicht höher
+      // machen – außer bei Größenstufen, sonst überlappen große Zeilen.
+      strutStyle: StrutStyle(
+        fontSize: baseSize,
+        height: 1.6,
+        forceStrutHeight: !hasSizes,
+      ),
+    );
   }
 
   @override
@@ -107,22 +134,7 @@ class ReadOnlyNoteScreen extends StatelessWidget {
                   ),
                 )
               else
-                SelectableText(
-                  note.content,
-                  style: TextStyle(
-                    fontSize: 16 * fontScale,
-                    height: 1.6,
-                    color: noteTextColor,
-                  ),
-                  // Zeilenhöhe an der eingestellten Schriftgröße festnageln (wie
-                  // im Editor), damit Zeichen mit Fallback-Schrift die Zeilen
-                  // nicht höher machen.
-                  strutStyle: StrutStyle(
-                    fontSize: 16 * fontScale,
-                    height: 1.6,
-                    forceStrutHeight: true,
-                  ),
-                ),
+                _formattedContent(fontScale, noteTextColor),
             ],
           ),
         ),

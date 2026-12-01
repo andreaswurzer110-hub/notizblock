@@ -704,4 +704,41 @@ class AppLocalizationsJa extends AppLocalizations {
 
   @override
   String get desktopSection => 'パソコン';
+
+  @override
+  String get textFormatting => 'テキストの書式（テスト）';
+
+  @override
+  String get textFormattingSubtitle =>
+      '選択したテキストに太字、斜体、下線、色、サイズを設定します。テスト機能：リストのプレビュー、Android ウィジェット、印刷、古いバージョンのアプリではプレーンテキストのみ表示されます。';
+
+  @override
+  String get formatBold => '太字';
+
+  @override
+  String get formatItalic => '斜体';
+
+  @override
+  String get formatUnderline => '下線';
+
+  @override
+  String get formatColor => '文字の色';
+
+  @override
+  String get formatColorAuto => '自動';
+
+  @override
+  String get formatSizeSmall => '小';
+
+  @override
+  String get formatSizeNormal => '標準';
+
+  @override
+  String get formatSizeLarge => '大';
+
+  @override
+  String get formatSizeHuge => '特大';
+
+  @override
+  String get formatClear => '書式をクリア';
 }

@@ -718,4 +718,41 @@ class AppLocalizationsHr extends AppLocalizations {
 
   @override
   String get desktopSection => 'Računalo';
+
+  @override
+  String get textFormatting => 'Oblikovanje teksta (test)';
+
+  @override
+  String get textFormattingSubtitle =>
+      'Podebljano, kurziv, podcrtano, boja i veličina za označeni tekst. Probna funkcija: pregled na popisu, Android widgeti, ispis i starije verzije aplikacije prikazuju samo običan tekst.';
+
+  @override
+  String get formatBold => 'Podebljano';
+
+  @override
+  String get formatItalic => 'Kurziv';
+
+  @override
+  String get formatUnderline => 'Podcrtano';
+
+  @override
+  String get formatColor => 'Boja teksta';
+
+  @override
+  String get formatColorAuto => 'Automatski';
+
+  @override
+  String get formatSizeSmall => 'Malo';
+
+  @override
+  String get formatSizeNormal => 'Normalno';
+
+  @override
+  String get formatSizeLarge => 'Veliko';
+
+  @override
+  String get formatSizeHuge => 'Vrlo veliko';
+
+  @override
+  String get formatClear => 'Ukloni oblikovanje';
 }

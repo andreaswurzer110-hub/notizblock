@@ -717,4 +717,41 @@ class AppLocalizationsEs extends AppLocalizations {
 
   @override
   String get desktopSection => 'Escritorio';
+
+  @override
+  String get textFormatting => 'Formato de texto (prueba)';
+
+  @override
+  String get textFormattingSubtitle =>
+      'Negrita, cursiva, subrayado, color y tamaño para el texto seleccionado. Función de prueba: la vista previa de la lista, los widgets de Android, la impresión y las versiones anteriores de la app solo muestran texto sin formato.';
+
+  @override
+  String get formatBold => 'Negrita';
+
+  @override
+  String get formatItalic => 'Cursiva';
+
+  @override
+  String get formatUnderline => 'Subrayado';
+
+  @override
+  String get formatColor => 'Color del texto';
+
+  @override
+  String get formatColorAuto => 'Automático';
+
+  @override
+  String get formatSizeSmall => 'Pequeño';
+
+  @override
+  String get formatSizeNormal => 'Normal';
+
+  @override
+  String get formatSizeLarge => 'Grande';
+
+  @override
+  String get formatSizeHuge => 'Muy grande';
+
+  @override
+  String get formatClear => 'Quitar formato';
 }

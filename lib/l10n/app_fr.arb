@@ -226,5 +226,17 @@
   "syncBusyOtherWindow": "Une synchronisation est déjà en cours dans une autre fenêtre",
   "syncFolderFailed": "Impossible de créer le dossier dans Google Drive",
   "syncSignInExpired": "Connexion expirée – veuillez vous reconnecter dans les paramètres",
-  "desktopSection": "Ordinateur"
+  "desktopSection": "Ordinateur",
+  "textFormatting": "Mise en forme du texte (test)",
+  "textFormattingSubtitle": "Gras, italique, souligné, couleur et taille pour le texte sélectionné. Fonction de test : l’aperçu dans la liste, les widgets Android, l’impression et les anciennes versions de l’app n’affichent que le texte brut.",
+  "formatBold": "Gras",
+  "formatItalic": "Italique",
+  "formatUnderline": "Souligné",
+  "formatColor": "Couleur du texte",
+  "formatColorAuto": "Automatique",
+  "formatSizeSmall": "Petit",
+  "formatSizeNormal": "Normal",
+  "formatSizeLarge": "Grand",
+  "formatSizeHuge": "Très grand",
+  "formatClear": "Effacer la mise en forme"
 }

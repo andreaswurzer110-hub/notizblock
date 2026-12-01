@@ -12,6 +12,8 @@ import 'package:notizblock/screens/autopool_scan_screen.dart';
 import 'package:notizblock/screens/sticky_note_screen.dart';
 import 'package:notizblock/services/database_service.dart';
 import 'package:notizblock/widgets/autopool_table.dart';
+import 'package:notizblock/widgets/format_bar.dart';
+import 'package:notizblock/widgets/formatted_text_controller.dart';
 import 'package:notizblock/widgets/note_card.dart';
 import 'package:notizblock/widgets/shopping_list_view.dart';
 import 'package:notizblock/widgets/text_scale.dart';
@@ -273,6 +275,54 @@ void main() {
       expect(tester.takeException(), isNull);
       expect(find.text('5CG302RL6X'), findsOneWidget);
       expect(find.textContaining('Was soll in'), findsOneWidget);
+    });
+
+    testWidgets('$name: Formatleiste mit Farbe und Größe passt aufs Handy',
+        (tester) async {
+      await loadFonts(tester);
+      phone(tester);
+      final controller = FormattedTextController(text: 'Hallo Welt');
+      addTearDown(controller.dispose);
+      await tester.pumpWidget(app(Scaffold(
+        body: Column(children: [
+          Expanded(child: TextField(controller: controller, maxLines: null)),
+          FormatBar(
+            controller: controller,
+            background: const Color(0xFFF0EED8),
+            foreground: Colors.black87,
+          ),
+        ]),
+      )));
+      void allInside(String what) {
+        expect(tester.takeException(), isNull, reason: what);
+        for (final icon in [
+          Icons.format_bold,
+          Icons.format_italic,
+          Icons.format_underlined,
+          Icons.format_color_text,
+          Icons.format_size,
+          Icons.format_clear,
+        ]) {
+          final r = tester.getRect(find.byIcon(icon));
+          expect(r.left, greaterThanOrEqualTo(0), reason: '$what: $icon');
+          expect(r.right, lessThanOrEqualTo(360), reason: '$what: $icon');
+        }
+      }
+
+      allInside('Leiste');
+      await tester.tap(find.byIcon(Icons.format_color_text));
+      await tester.pump();
+      allInside('Farben');
+      expect(tester.getRect(find.byIcon(Icons.format_color_reset)).left,
+          greaterThanOrEqualTo(0));
+      await tester.tap(find.byIcon(Icons.format_size));
+      await tester.pump();
+      allInside('Größen');
+      final sizes = find.text('A');
+      expect(sizes, findsNWidgets(4));
+      for (var i = 0; i < 4; i++) {
+        expect(tester.getRect(sizes.at(i)).right, lessThanOrEqualTo(360));
+      }
     });
 
     testWidgets('$name: Notizzettel-Leiste passt ins Fenster', (tester) async {

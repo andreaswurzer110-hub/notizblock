@@ -212,5 +212,17 @@
   "syncBusyOtherWindow": "Egy másik ablakban már folyik a szinkronizálás",
   "syncFolderFailed": "Nem sikerült létrehozni a mappát a Google Drive-on",
   "syncSignInExpired": "A bejelentkezés lejárt – jelentkezz be újra a beállításokban",
-  "desktopSection": "Számítógép"
+  "desktopSection": "Számítógép",
+  "textFormatting": "Szövegformázás (teszt)",
+  "textFormattingSubtitle": "Félkövér, dőlt, aláhúzott, szín és méret a kijelölt szöveghez. Tesztfunkció: a lista előnézete, az Android-widgetek, a nyomtatás és a régebbi alkalmazásverziók csak egyszerű szöveget mutatnak.",
+  "formatBold": "Félkövér",
+  "formatItalic": "Dőlt",
+  "formatUnderline": "Aláhúzott",
+  "formatColor": "Szövegszín",
+  "formatColorAuto": "Automatikus",
+  "formatSizeSmall": "Kicsi",
+  "formatSizeNormal": "Normál",
+  "formatSizeLarge": "Nagy",
+  "formatSizeHuge": "Nagyon nagy",
+  "formatClear": "Formázás törlése"
 }

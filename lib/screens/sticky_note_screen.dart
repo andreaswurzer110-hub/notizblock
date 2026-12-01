@@ -6,6 +6,7 @@ import 'package:flutter/material.dart';
 import 'package:window_manager/window_manager.dart';
 import 'package:notizblock/l10n/generated/app_localizations.dart';
 import '../models/note.dart';
+import '../models/text_format.dart';
 import '../models/autopool.dart';
 import '../models/shopping_list.dart';
 import '../services/database_service.dart';
@@ -18,6 +19,7 @@ import '../widgets/autopool_table.dart';
 import '../widgets/shopping_list_view.dart';
 import '../widgets/color_picker.dart';
 import '../widgets/conflict_banner.dart';
+import '../widgets/formatted_text_controller.dart';
 import '../widgets/note_context_menu.dart';
 import '../widgets/print_menu.dart';
 import '../widgets/sheet_body.dart';
@@ -45,7 +47,16 @@ class StickyNoteScreen extends StatefulWidget {
 class _StickyNoteScreenState extends State<StickyNoteScreen>
     with WindowListener {
   late TextEditingController _titleController;
-  late TextEditingController _contentController;
+  // Textnotizen: zeigt die Formatierung (seit 1.36.0) und führt sie beim
+  // Tippen mit. Formatiert wird nur im Editor des Hauptfensters.
+  late FormattedTextController _contentController;
+  // Formatierung beim Laden/letzten Speichern – nur bei echter Änderung
+  // speichern (kein modifiedAt-Bump).
+  String _formatBaseline = '';
+  // Kennzeichen eines Undo-Schnappschusses MIT Formatierung (Zeichen 0 kommt
+  // in Notiztext nicht vor). Ohne Formatierung ist der Schnappschuss wie bisher
+  // der reine Text.
+  static final String _fmtMark = String.fromCharCode(0);
   final FocusNode _contentFocus = FocusNode();
   // Autopool-Tabelle (nur bei type=='autopool'). Über den Key liest/setzt das
   // Fenster den Tabellenstand (z.B. externe Sync-Änderungen einspielen).
@@ -108,7 +119,7 @@ class _StickyNoteScreenState extends State<StickyNoteScreen>
   void initState() {
     super.initState();
     _titleController = TextEditingController();
-    _contentController = TextEditingController();
+    _contentController = FormattedTextController();
     _isSignedIn = GoogleDriveService.instance.isSignedIn;
     if (_isDesktop) {
       windowManager.addListener(this);
@@ -229,20 +240,26 @@ class _StickyNoteScreenState extends State<StickyNoteScreen>
     }
 
     final contentChanged = note.content != _contentController.text;
+    final formatChanged = note.autopoolData != _note?.autopoolData;
     final colorChanged = note.color != _note?.color;
     final titleChanged = note.title != _note?.title;
-    if (!contentChanged && !colorChanged && !titleChanged) return;
+    if (!contentChanged && !formatChanged && !colorChanged && !titleChanged) {
+      return;
+    }
 
     // Inhalt nur ersetzen, wenn nicht gerade getippt wird.
-    if (contentChanged && !_isTypingNow) {
-      _contentController.value = TextEditingValue(
-        text: note.content,
+    if ((contentChanged || formatChanged) && !_isTypingNow) {
+      // Text und Formatierung gemeinsam übernehmen.
+      _contentController.setTextAndFormat(
+        note.content,
+        note.autopoolData,
         // Schreibmarke NICHT ans Ende setzen – sonst scrollt eine lange Notiz
         // bei jeder Fremdänderung nach unten (siehe NoteEditorScreen).
         selection: _keptSelection(_contentController, note.content),
       );
+      _formatBaseline = _contentController.formatData;
       // Undo-Basis an externen Stand angleichen (kein Rückspringen auf Vor-Sync).
-      _lastCheckpoint = note.content;
+      _lastCheckpoint = _textSnapshot();
     }
     // Titel-Controller (nicht sichtbar) für korrektes Speichern aktuell halten.
     if (titleChanged) _titleController.text = note.title;
@@ -258,15 +275,18 @@ class _StickyNoteScreenState extends State<StickyNoteScreen>
       _note = await DatabaseService.instance.getNoteById(widget.noteId);
       if (_note != null) {
         _titleController.text = _note!.title;
-        _contentController.text = _note!.content;
-        // Schreibmarke an den Anfang (siehe _keptSelection): sonst setzt Flutter
-        // sie beim Fokussieren ans Textende und scrollt dorthin.
-        _contentController.selection = const TextSelection.collapsed(offset: 0);
+        final isText = !_note!.isAutopool && !_note!.isShopping;
+        _contentController.setTextAndFormat(
+          _note!.content,
+          isText ? _note!.autopoolData : '',
+          // Schreibmarke an den Anfang (siehe _keptSelection): sonst setzt
+          // Flutter sie beim Fokussieren ans Textende und scrollt dorthin.
+          selection: const TextSelection.collapsed(offset: 0),
+        );
+        _formatBaseline = _contentController.formatData;
         _autopoolJson = _note!.autopoolData;
         _shoppingJson = _note!.autopoolData;
-        _lastCheckpoint = (_note!.isAutopool || _note!.isShopping)
-            ? _note!.autopoolData
-            : _note!.content;
+        _lastCheckpoint = isText ? _textSnapshot() : _note!.autopoolData;
         if (_isDesktop) {
           await windowManager.setTitle(_windowTitle(_note!));
         }
@@ -362,7 +382,24 @@ class _StickyNoteScreenState extends State<StickyNoteScreen>
     if (_note?.isShopping == true) {
       return _shoppingKey.currentState?.currentJson ?? _shoppingJson;
     }
-    return _contentController.text;
+    return _textSnapshot();
+  }
+
+  // Undo-Stand einer Textnotiz: der Text, bei Formatierung deren Daten (die
+  // den Text enthalten) mit vorangestelltem Kennzeichen.
+  String _textSnapshot() {
+    final data = _contentController.formatData;
+    return data.isEmpty ? _contentController.text : '$_fmtMark$data';
+  }
+
+  void _applyTextSnapshot(String target, TextSelection selection) {
+    if (target.startsWith(_fmtMark)) {
+      final data = target.substring(1);
+      _contentController.setTextAndFormat(TextFormat.textOf(data), data,
+          selection: selection);
+    } else {
+      _contentController.setTextAndFormat(target, '', selection: selection);
+    }
   }
 
   // Aktuellen Stand als Undo-Schritt ablegen (vorigen Checkpoint stapeln).
@@ -432,10 +469,9 @@ class _StickyNoteScreenState extends State<StickyNoteScreen>
       if (mounted) setState(() {});
       return;
     }
-    _contentController.value = TextEditingValue(
-      text: target,
-      selection: TextSelection.collapsed(offset: target.length),
-    );
+    final text =
+        target.startsWith(_fmtMark) ? TextFormat.textOf(target.substring(1)) : target;
+    _applyTextSnapshot(target, TextSelection.collapsed(offset: text.length));
     _onTextChanged();
     _restoringSnapshot = false;
   }
@@ -479,11 +515,24 @@ class _StickyNoteScreenState extends State<StickyNoteScreen>
       return;
     }
     final newContent = _contentController.text;
+    // Formatierung mitführen: Sie enthält den Text, zu dem sie gehört, ändert
+    // sich also bei Textänderungen in formatierten Notizen mit.
+    final newFormat = _contentController.formatData;
+    final formatChanged = newFormat != _formatBaseline;
     // Ohne echte Änderung NICHT speichern – sonst würde modifiedAt unnötig auf
     // "jetzt" gesetzt (verfälscht die Änderungszeit und gewinnt fälschlich beim
     // Sync gegen Änderungen anderer Geräte).
-    if (newTitle == _note!.title && newContent == _note!.content) return;
-    final updatedNote = _note!.copyWith(title: newTitle, content: newContent);
+    if (newTitle == _note!.title &&
+        newContent == _note!.content &&
+        !formatChanged) {
+      return;
+    }
+    final updatedNote = _note!.copyWith(
+      title: newTitle,
+      content: newContent,
+      autopoolData: formatChanged ? newFormat : null,
+    );
+    _formatBaseline = newFormat;
     await DatabaseService.instance.updateNote(updatedNote);
     _note = updatedNote;
   }
@@ -727,11 +776,13 @@ class _StickyNoteScreenState extends State<StickyNoteScreen>
           _shoppingJson = restored.autopoolData;
           _shoppingKey.currentState?.setData(restored.autopoolData);
         } else {
-          _contentController.text = restored.content;
+          _contentController.setTextAndFormat(
+              restored.content, restored.autopoolData);
+          _formatBaseline = _contentController.formatData;
         }
         _lastCheckpoint = (restored.isAutopool || restored.isShopping)
             ? restored.autopoolData
-            : restored.content;
+            : _textSnapshot();
       },
     );
   }
@@ -1035,10 +1086,12 @@ class _StickyNoteScreenState extends State<StickyNoteScreen>
                           // Zeilenhöhe an der eingestellten Schriftgröße festnageln
                           // (wie im Editor), damit eingefügter Text mit Fallback-
                           // Schrift-Zeichen die Zeilen nicht höher macht.
+                          // Mit Größenstufen (Formatierung) nur Mindesthöhe,
+                          // sonst überlappen große Zeilen.
                           strutStyle: StrutStyle(
                             fontSize: 14 * _fontScale,
                             height: 1.5,
-                            forceStrutHeight: true,
+                            forceStrutHeight: !_contentController.hasSizes,
                           ),
                           decoration: InputDecoration(
                             hintText:

@@ -715,4 +715,41 @@ class AppLocalizationsDa extends AppLocalizations {
 
   @override
   String get desktopSection => 'Computer';
+
+  @override
+  String get textFormatting => 'Tekstformatering (test)';
+
+  @override
+  String get textFormattingSubtitle =>
+      'Fed, kursiv, understreget, farve og størrelse for markeret tekst. Testfunktion: forhåndsvisningen i listen, Android-widgets, udskrivning og ældre appversioner viser kun ren tekst.';
+
+  @override
+  String get formatBold => 'Fed';
+
+  @override
+  String get formatItalic => 'Kursiv';
+
+  @override
+  String get formatUnderline => 'Understreget';
+
+  @override
+  String get formatColor => 'Tekstfarve';
+
+  @override
+  String get formatColorAuto => 'Automatisk';
+
+  @override
+  String get formatSizeSmall => 'Lille';
+
+  @override
+  String get formatSizeNormal => 'Normal';
+
+  @override
+  String get formatSizeLarge => 'Stor';
+
+  @override
+  String get formatSizeHuge => 'Meget stor';
+
+  @override
+  String get formatClear => 'Fjern formatering';
 }

@@ -719,6 +719,43 @@ class AppLocalizationsSr extends AppLocalizations {
 
   @override
   String get desktopSection => 'Рачунар';
+
+  @override
+  String get textFormatting => 'Форматирање текста (тест)';
+
+  @override
+  String get textFormattingSubtitle =>
+      'Подебљано, курзив, подвучено, боја и величина за означени текст. Пробна функција: преглед на листи, Android виџети, штампање и старије верзије апликације приказују само обичан текст.';
+
+  @override
+  String get formatBold => 'Подебљано';
+
+  @override
+  String get formatItalic => 'Курзив';
+
+  @override
+  String get formatUnderline => 'Подвучено';
+
+  @override
+  String get formatColor => 'Боја текста';
+
+  @override
+  String get formatColorAuto => 'Аутоматски';
+
+  @override
+  String get formatSizeSmall => 'Мало';
+
+  @override
+  String get formatSizeNormal => 'Нормално';
+
+  @override
+  String get formatSizeLarge => 'Велико';
+
+  @override
+  String get formatSizeHuge => 'Веома велико';
+
+  @override
+  String get formatClear => 'Уклони форматирање';
 }
 
 /// The translations for Serbian, using the Latin script (`sr_Latn`).
@@ -1436,4 +1473,41 @@ class AppLocalizationsSrLatn extends AppLocalizationsSr {
 
   @override
   String get desktopSection => 'Računar';
+
+  @override
+  String get textFormatting => 'Formatiranje teksta (test)';
+
+  @override
+  String get textFormattingSubtitle =>
+      'Podebljano, kurziv, podvučeno, boja i veličina za označeni tekst. Probna funkcija: pregled na listi, Android vidžeti, štampanje i starije verzije aplikacije prikazuju samo običan tekst.';
+
+  @override
+  String get formatBold => 'Podebljano';
+
+  @override
+  String get formatItalic => 'Kurziv';
+
+  @override
+  String get formatUnderline => 'Podvučeno';
+
+  @override
+  String get formatColor => 'Boja teksta';
+
+  @override
+  String get formatColorAuto => 'Automatski';
+
+  @override
+  String get formatSizeSmall => 'Malo';
+
+  @override
+  String get formatSizeNormal => 'Normalno';
+
+  @override
+  String get formatSizeLarge => 'Veliko';
+
+  @override
+  String get formatSizeHuge => 'Veoma veliko';
+
+  @override
+  String get formatClear => 'Ukloni formatiranje';
 }

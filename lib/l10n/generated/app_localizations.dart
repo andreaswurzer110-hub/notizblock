@@ -1422,6 +1422,78 @@ abstract class AppLocalizations {
   /// In de, this message translates to:
   /// **'Desktop'**
   String get desktopSection;
+
+  /// No description provided for @textFormatting.
+  ///
+  /// In de, this message translates to:
+  /// **'Textformatierung (Test)'**
+  String get textFormatting;
+
+  /// No description provided for @textFormattingSubtitle.
+  ///
+  /// In de, this message translates to:
+  /// **'Fett, kursiv, unterstrichen, Farbe und Größe für markierten Text. Testfunktion: Die Vorschau in der Liste, Android-Widgets, Drucken und ältere App-Versionen zeigen nur den reinen Text.'**
+  String get textFormattingSubtitle;
+
+  /// No description provided for @formatBold.
+  ///
+  /// In de, this message translates to:
+  /// **'Fett'**
+  String get formatBold;
+
+  /// No description provided for @formatItalic.
+  ///
+  /// In de, this message translates to:
+  /// **'Kursiv'**
+  String get formatItalic;
+
+  /// No description provided for @formatUnderline.
+  ///
+  /// In de, this message translates to:
+  /// **'Unterstrichen'**
+  String get formatUnderline;
+
+  /// No description provided for @formatColor.
+  ///
+  /// In de, this message translates to:
+  /// **'Textfarbe'**
+  String get formatColor;
+
+  /// No description provided for @formatColorAuto.
+  ///
+  /// In de, this message translates to:
+  /// **'Automatisch'**
+  String get formatColorAuto;
+
+  /// No description provided for @formatSizeSmall.
+  ///
+  /// In de, this message translates to:
+  /// **'Klein'**
+  String get formatSizeSmall;
+
+  /// No description provided for @formatSizeNormal.
+  ///
+  /// In de, this message translates to:
+  /// **'Normal'**
+  String get formatSizeNormal;
+
+  /// No description provided for @formatSizeLarge.
+  ///
+  /// In de, this message translates to:
+  /// **'Groß'**
+  String get formatSizeLarge;
+
+  /// No description provided for @formatSizeHuge.
+  ///
+  /// In de, this message translates to:
+  /// **'Sehr groß'**
+  String get formatSizeHuge;
+
+  /// No description provided for @formatClear.
+  ///
+  /// In de, this message translates to:
+  /// **'Formatierung entfernen'**
+  String get formatClear;
 }
 
 class _AppLocalizationsDelegate

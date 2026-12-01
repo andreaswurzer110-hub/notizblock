@@ -306,5 +306,17 @@
   "syncBusyOtherWindow": "A sync is already running in another window",
   "syncFolderFailed": "Could not create the folder in Google Drive",
   "syncSignInExpired": "Sign-in expired – please sign in again in the settings",
-  "desktopSection": "Desktop"
+  "desktopSection": "Desktop",
+  "textFormatting": "Text formatting (test)",
+  "textFormattingSubtitle": "Bold, italic, underline, color and size for selected text. Test feature: the list preview, Android widgets, printing and older app versions show plain text only.",
+  "formatBold": "Bold",
+  "formatItalic": "Italic",
+  "formatUnderline": "Underline",
+  "formatColor": "Text color",
+  "formatColorAuto": "Automatic",
+  "formatSizeSmall": "Small",
+  "formatSizeNormal": "Normal",
+  "formatSizeLarge": "Large",
+  "formatSizeHuge": "Extra large",
+  "formatClear": "Clear formatting"
 }

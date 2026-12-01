@@ -720,4 +720,41 @@ class AppLocalizationsIt extends AppLocalizations {
 
   @override
   String get desktopSection => 'Computer';
+
+  @override
+  String get textFormatting => 'Formattazione del testo (test)';
+
+  @override
+  String get textFormattingSubtitle =>
+      'Grassetto, corsivo, sottolineato, colore e dimensione per il testo selezionato. Funzione di prova: l’anteprima nell’elenco, i widget Android, la stampa e le versioni precedenti dell’app mostrano solo il testo semplice.';
+
+  @override
+  String get formatBold => 'Grassetto';
+
+  @override
+  String get formatItalic => 'Corsivo';
+
+  @override
+  String get formatUnderline => 'Sottolineato';
+
+  @override
+  String get formatColor => 'Colore del testo';
+
+  @override
+  String get formatColorAuto => 'Automatico';
+
+  @override
+  String get formatSizeSmall => 'Piccolo';
+
+  @override
+  String get formatSizeNormal => 'Normale';
+
+  @override
+  String get formatSizeLarge => 'Grande';
+
+  @override
+  String get formatSizeHuge => 'Molto grande';
+
+  @override
+  String get formatClear => 'Rimuovi formattazione';
 }

@@ -718,4 +718,41 @@ class AppLocalizationsRo extends AppLocalizations {
 
   @override
   String get desktopSection => 'Computer';
+
+  @override
+  String get textFormatting => 'Formatare text (test)';
+
+  @override
+  String get textFormattingSubtitle =>
+      'Aldin, cursiv, subliniat, culoare și mărime pentru textul selectat. Funcție de test: previzualizarea din listă, widgeturile Android, tipărirea și versiunile mai vechi ale aplicației afișează doar textul simplu.';
+
+  @override
+  String get formatBold => 'Aldin';
+
+  @override
+  String get formatItalic => 'Cursiv';
+
+  @override
+  String get formatUnderline => 'Subliniat';
+
+  @override
+  String get formatColor => 'Culoarea textului';
+
+  @override
+  String get formatColorAuto => 'Automat';
+
+  @override
+  String get formatSizeSmall => 'Mic';
+
+  @override
+  String get formatSizeNormal => 'Normal';
+
+  @override
+  String get formatSizeLarge => 'Mare';
+
+  @override
+  String get formatSizeHuge => 'Foarte mare';
+
+  @override
+  String get formatClear => 'Șterge formatarea';
 }
