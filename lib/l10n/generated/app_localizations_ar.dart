@@ -718,7 +718,7 @@ class AppLocalizationsAr extends AppLocalizations {
 
   @override
   String get textFormattingSubtitle =>
-      'غامق ومائل وتسطير ولون وحجم للنص المحدد. ميزة تجريبية: المعاينة في القائمة وأدوات Android والطباعة والإصدارات الأقدم من التطبيق تعرض النص العادي فقط.';
+      'غامق ومائل وتسطير ولون وحجم للنص المحدد. ميزة تجريبية: المعاينة في القائمة والطباعة والإصدارات الأقدم من التطبيق تعرض النص العادي فقط.';
 
   @override
   String get formatBold => 'غامق';

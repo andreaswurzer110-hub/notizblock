@@ -13,7 +13,12 @@ import android.os.Build
 import android.os.SystemClock
 import android.text.Spannable
 import android.text.SpannableString
+import android.graphics.Typeface
+import android.text.style.ForegroundColorSpan
+import android.text.style.RelativeSizeSpan
 import android.text.style.StrikethroughSpan
+import android.text.style.StyleSpan
+import android.text.style.UnderlineSpan
 import android.view.View
 import android.widget.RemoteViews
 import android.net.Uri
@@ -137,9 +142,12 @@ class NoteWidgetProvider : AppWidgetProvider() {
                     val title = note.optString("title", "")
                     val content = note.optString("content", "")
 
+                    val format = formatData(note)
                     views.setTextViewText(R.id.widget_title,
-                        if (title.isNotEmpty()) title else context.getString(R.string.empty_note))
-                    views.setTextViewText(R.id.widget_content, content)
+                        if (title.isNotEmpty()) formatted(format, "title", "titleRuns", title)
+                        else context.getString(R.string.empty_note))
+                    views.setTextViewText(R.id.widget_content,
+                        formatted(format, "text", "runs", content))
                     // Zeit/Datum durchstreichen, wenn nicht bei Drive angemeldet
                     // (Login-Status aus drive_state.json) – macht den abgemeldeten
                     // Zustand sichtbar, da der Sync-Klick sonst kein Feedback gibt.
@@ -267,6 +275,73 @@ class NoteWidgetProvider : AppWidgetProvider() {
                 else "${iso.substring(8, 10)}.${iso.substring(5, 7)}."
             } catch (e: Exception) {
                 ""
+            }
+        }
+
+        // Textformatierung (seit 1.37.0): Die App legt sie in "autopoolData" der
+        // Textnotiz ab – {"fmt":1,"text":…,"runs":[{"n":5,"b":1,"i":1,"u":1,
+        // "c":"#D32F2F","s":1},…],"title":…,"titleRuns":[…]}, Läufe in
+        // UTF-16-Einheiten wie Kotlin-Strings (lib/models/text_format.dart).
+        // Beim Schreiben von notes.json passt die App sie an Text und Titel an;
+        // stimmt der Text trotzdem nicht überein (oder fehlt/stört etwas), zeigt
+        // das Widget wie bisher den reinen Text. Die Spans sind alle
+        // Parcelable, RemoteViews überträgt sie.
+        private fun formatData(note: JSONObject): JSONObject? {
+            if (note.optString("type", "text") != "text") return null
+            // org.json liefert für null die Zeichenkette "null" – deshalb isNull.
+            val raw = if (note.isNull("autopoolData")) "" else note.optString("autopoolData", "")
+            if (!raw.startsWith("{")) return null
+            return try {
+                val data = JSONObject(raw)
+                if (data.has("fmt")) data else null
+            } catch (e: Exception) {
+                null
+            }
+        }
+
+        private fun formatted(
+            data: JSONObject?, textKey: String, runsKey: String, text: String
+        ): CharSequence {
+            if (data == null || data.isNull(textKey)) return text
+            if (data.optString(textKey, "") != text) return text
+            val runs = data.optJSONArray(runsKey) ?: return text
+            return try {
+                val styled = SpannableString(text)
+                val flags = Spannable.SPAN_EXCLUSIVE_EXCLUSIVE
+                var pos = 0
+                for (i in 0 until runs.length()) {
+                    val run = runs.optJSONObject(i) ?: continue
+                    val n = run.optInt("n", 0)
+                    if (n <= 0) continue
+                    val end = minOf(pos + n, text.length)
+                    if (pos >= end) break
+                    val bold = run.optInt("b", 0) == 1
+                    val italic = run.optInt("i", 0) == 1
+                    if (bold || italic) {
+                        val style = when {
+                            bold && italic -> Typeface.BOLD_ITALIC
+                            bold -> Typeface.BOLD
+                            else -> Typeface.ITALIC
+                        }
+                        styled.setSpan(StyleSpan(style), pos, end, flags)
+                    }
+                    if (run.optInt("u", 0) == 1) styled.setSpan(UnderlineSpan(), pos, end, flags)
+                    val color = if (run.isNull("c")) "" else run.optString("c", "")
+                    if (color.length == 7 && color.startsWith("#")) {
+                        styled.setSpan(ForegroundColorSpan(Color.parseColor(color)), pos, end, flags)
+                    }
+                    val factor = when (run.optInt("s", 0)) {
+                        -1 -> 0.85f
+                        1 -> 1.3f
+                        2 -> 1.7f
+                        else -> 1f
+                    }
+                    if (factor != 1f) styled.setSpan(RelativeSizeSpan(factor), pos, end, flags)
+                    pos = end
+                }
+                styled
+            } catch (e: Exception) {
+                text
             }
         }
 

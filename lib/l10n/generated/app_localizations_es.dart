@@ -723,7 +723,7 @@ class AppLocalizationsEs extends AppLocalizations {
 
   @override
   String get textFormattingSubtitle =>
-      'Negrita, cursiva, subrayado, color y tamaño para el texto seleccionado. Función de prueba: la vista previa de la lista, los widgets de Android, la impresión y las versiones anteriores de la app solo muestran texto sin formato.';
+      'Negrita, cursiva, subrayado, color y tamaño para el texto seleccionado. Función de prueba: la vista previa de la lista, la impresión y las versiones anteriores de la app solo muestran texto sin formato.';
 
   @override
   String get formatBold => 'Negrita';

@@ -14,10 +14,33 @@ import '../models/text_format.dart';
 /// Ohne Formatierung zeichnet der Controller genau wie ein normaler
 /// TextEditingController.
 class FormattedTextController extends TextEditingController {
-  FormattedTextController({super.text, String formatData = ''}) {
+  /// [isTitle]: Controller der Überschrift – liest/schreibt deren Teil der
+  /// gespeicherten Formatierung (`title`/`titleRuns`).
+  FormattedTextController({
+    super.text,
+    String formatData = '',
+    this.isTitle = false,
+  }) {
     _styledText = value.text;
-    _styles = TextFormat.load(_styledText, formatData);
+    _styles = _load(_styledText, formatData);
   }
+
+  final bool isTitle;
+
+  List<CharStyle> _load(String text, String data) => isTitle
+      ? TextFormat.loadTitle(text, data)
+      : TextFormat.load(text, data);
+
+  /// Wert für `Note.autopoolData` aus Überschrift und Notiztext ('' ohne
+  /// jede Formatierung).
+  static String noteFormatData(
+          FormattedTextController title, FormattedTextController content) =>
+      TextFormat.encodeNote(
+        text: content.text,
+        styles: content._styles,
+        title: title.text,
+        titleStyles: title._styles,
+      );
 
   late String _styledText;
   late List<CharStyle> _styles;
@@ -51,7 +74,8 @@ class FormattedTextController extends TextEditingController {
   /// nicht fest vorgeben (sonst überlappen große Zeilen).
   bool get hasSizes => _styles.any((s) => s.size != FormatSize.normal);
 
-  /// Wert für `Note.autopoolData` ('' ohne Formatierung).
+  /// Formatierung NUR dieses Feldes als `autopoolData`-Wert ('' ohne
+  /// Formatierung). Für die ganze Notiz [noteFormatData] nehmen.
   String get formatData => TextFormat.encode(_styledText, _styles);
 
   /// Kompakter Vergleichswert der Formatierung (ohne Text), z.B. für Undo.
@@ -60,7 +84,7 @@ class FormattedTextController extends TextEditingController {
   /// Text und Formatierung gemeinsam ersetzen (Laden, Fremdänderung, Undo).
   void setTextAndFormat(String text, String formatData,
       {TextSelection? selection}) {
-    _applyStyles(text, TextFormat.load(text, formatData), selection);
+    _applyStyles(text, _load(text, formatData), selection);
   }
 
   /// Wie [setTextAndFormat], aber mit fertigen Stilen (Undo-Schnappschuss).

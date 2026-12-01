@@ -724,7 +724,7 @@ class AppLocalizationsRo extends AppLocalizations {
 
   @override
   String get textFormattingSubtitle =>
-      'Aldin, cursiv, subliniat, culoare și mărime pentru textul selectat. Funcție de test: previzualizarea din listă, widgeturile Android, tipărirea și versiunile mai vechi ale aplicației afișează doar textul simplu.';
+      'Aldin, cursiv, subliniat, culoare și mărime pentru textul selectat. Funcție de test: previzualizarea din listă, tipărirea și versiunile mai vechi ale aplicației afișează doar textul simplu.';
 
   @override
   String get formatBold => 'Aldin';

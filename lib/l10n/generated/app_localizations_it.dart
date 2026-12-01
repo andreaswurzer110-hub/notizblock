@@ -726,7 +726,7 @@ class AppLocalizationsIt extends AppLocalizations {
 
   @override
   String get textFormattingSubtitle =>
-      'Grassetto, corsivo, sottolineato, colore e dimensione per il testo selezionato. Funzione di prova: l’anteprima nell’elenco, i widget Android, la stampa e le versioni precedenti dell’app mostrano solo il testo semplice.';
+      'Grassetto, corsivo, sottolineato, colore e dimensione per il testo selezionato. Funzione di prova: l’anteprima nell’elenco, la stampa e le versioni precedenti dell’app mostrano solo il testo semplice.';
 
   @override
   String get formatBold => 'Grassetto';

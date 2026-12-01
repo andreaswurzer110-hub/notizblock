@@ -214,7 +214,7 @@
   "syncSignInExpired": "ログインの有効期限が切れました。設定から再度ログインしてください",
   "desktopSection": "パソコン",
   "textFormatting": "テキストの書式（テスト）",
-  "textFormattingSubtitle": "選択したテキストに太字、斜体、下線、色、サイズを設定します。テスト機能：リストのプレビュー、Android ウィジェット、印刷、古いバージョンのアプリではプレーンテキストのみ表示されます。",
+  "textFormattingSubtitle": "選択したテキストに太字、斜体、下線、色、サイズを設定します。テスト機能：リストのプレビュー、印刷、古いバージョンのアプリではプレーンテキストのみ表示されます。",
   "formatBold": "太字",
   "formatItalic": "斜体",
   "formatUnderline": "下線",

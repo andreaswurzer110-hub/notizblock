@@ -101,8 +101,19 @@ class ReadOnlyNoteScreen extends StatelessWidget {
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
               if (note.title.isNotEmpty) ...[
-                SelectableText(
-                  note.title,
+                // Überschrift mit Formatierung (seit 1.37.0); bei
+                // Autopool/Einkaufsliste ist autopoolData deren Struktur.
+                SelectableText.rich(
+                  TextSpan(
+                    children: TextFormat.spans(
+                      note.title,
+                      note.type == 'text'
+                          ? TextFormat.loadTitle(note.title, note.autopoolData)
+                          : const [],
+                      24 * fontScale,
+                      baseColor: noteTextColor,
+                    ),
+                  ),
                   style: TextStyle(
                     fontSize: 24 * fontScale,
                     fontWeight: FontWeight.bold,

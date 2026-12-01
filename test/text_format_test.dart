@@ -149,6 +149,74 @@ void main() {
     });
   });
 
+  group('Überschrift (1.37.0)', () {
+    test('Überschrift und Text getrennt gespeichert', () {
+      final data = TextFormat.encodeNote(
+        text: 'Hallo',
+        styles: fromMarks('.....'),
+        title: 'Titel',
+        titleStyles: fromMarks('rrr..'),
+      );
+      expect(TextFormat.titleOf(data), 'Titel');
+      expect(marks(TextFormat.loadTitle('Titel', data)), 'rrr..');
+      expect(marks(TextFormat.load('Hallo', data)), '.....');
+      // Ohne formatierte Überschrift bleibt sie draußen (wie 1.36.0).
+      final ohne = TextFormat.encodeNote(
+          text: 'Hallo',
+          styles: fromMarks('bb...'),
+          title: 'Titel',
+          titleStyles: fromMarks('.....'));
+      expect(ohne.contains('titleRuns'), isFalse);
+      expect(marks(TextFormat.loadTitle('Titel', ohne)), '.....');
+    });
+
+    test('geänderte Überschrift wird angepasst', () {
+      final data = TextFormat.encodeNote(
+          text: '',
+          styles: const [],
+          title: 'Einkauf',
+          titleStyles: fromMarks('rrrrrrr'));
+      expect(marks(TextFormat.loadTitle('Einkauf heute', data)),
+          'rrrrrrrrrrrrr');
+    });
+
+    test('Überschrift-Controller liest seinen Teil', () {
+      final data = TextFormat.encodeNote(
+          text: 'ab',
+          styles: fromMarks('bb'),
+          title: 'T',
+          titleStyles: fromMarks('r'));
+      final title =
+          FormattedTextController(text: 'T', formatData: data, isTitle: true);
+      final content = FormattedTextController(text: 'ab', formatData: data);
+      expect(marks(title.styles), 'r');
+      expect(marks(content.styles), 'bb');
+      expect(FormattedTextController.noteFormatData(title, content), data);
+    });
+
+    test('notes.json fürs Android-Widget passt immer zum Text', () {
+      // Eine ältere Version hat Text und Überschrift geändert.
+      final stale = TextFormat.encodeNote(
+          text: 'Hallo Welt',
+          styles: fromMarks('bbbbb.....'),
+          title: 'Ti',
+          titleStyles: fromMarks('rr'));
+      final note = Note(
+          title: 'Tipp', content: 'Hallo schöne Welt', autopoolData: stale);
+      final json = DatabaseService.widgetJson(note);
+      final data = json['autopoolData'] as String;
+      expect(TextFormat.textOf(data), 'Hallo schöne Welt');
+      expect(TextFormat.titleOf(data), 'Tipp');
+      expect(marks(TextFormat.load('Hallo schöne Welt', data)),
+          'bbbbb............');
+      // Andere Notiztypen bleiben unangetastet.
+      const shopping = '{"items":[]}';
+      final s = Note(
+          title: 'E', content: '', type: 'shopping', autopoolData: shopping);
+      expect(DatabaseService.widgetJson(s)['autopoolData'], shopping);
+    });
+  });
+
   group('Controller', () {
     test('Markierung fett machen und wieder normal', () {
       final c = FormattedTextController(text: 'Hallo Welt');
@@ -452,6 +520,105 @@ void main() {
 
       await tester.pumpWidget(const SizedBox());
       await tester.pump(const Duration(seconds: 5));
+    });
+
+    testWidgets('Editor: Leiste wirkt auf die Überschrift, Fett gesperrt',
+        (tester) async {
+      final note = Note(title: 'Einkauf', content: 'Brot');
+      final settings = SettingsProvider();
+      await tester.runAsync(() async {
+        await DatabaseService.instance.insertOrUpdateNotes([note]);
+        await settings.loadSettings();
+        await settings.setTextFormatting(true);
+      });
+      await tester.pumpWidget(app(NoteEditorScreen(note: note), settings));
+      await settle(tester);
+      final titleField = find.byType(TextField).first;
+      final title = tester.widget<TextField>(titleField).controller!
+          as FormattedTextController;
+      await tester.tap(titleField);
+      await tester.pump();
+      title.selection = const TextSelection(baseOffset: 0, extentOffset: 7);
+      await tester.pump();
+      // Fett ist bei der Überschrift gesperrt.
+      final bold = tester.widget<IconButton>(
+          find.widgetWithIcon(IconButton, Icons.format_bold));
+      expect(bold.onPressed, isNull);
+      await tester.tap(find.byIcon(Icons.format_italic));
+      await tester.tap(find.byIcon(Icons.format_color_text));
+      await tester.pump();
+      await tester.tap(find.byType(InkResponse).at(1)); // erste Farbe: Rot
+      await tester.pump();
+      expect(title.styles.first.italic, isTrue);
+      expect(title.styles.first.color, FormatColors.all.first);
+      await tester.pump(const Duration(milliseconds: 1100));
+      await settle(tester);
+      final saved = await fromDb(tester, note.id);
+      expect(TextFormat.loadTitle(saved!.title, saved.autopoolData).first,
+          const CharStyle(italic: true, color: 0xFFD32F2F));
+      expect(TextFormat.load(saved.content, saved.autopoolData),
+          fromMarks('....'));
+      await tester.pumpWidget(const SizedBox());
+      await tester.pump(const Duration(seconds: 11));
+    });
+
+    testWidgets('Notizzettel: Leiste im aktiven Fenster, Überschrift bleibt',
+        (tester) async {
+      tester.view.physicalSize = const Size(320, 340);
+      tester.view.devicePixelRatio = 1.0;
+      addTearDown(tester.view.reset);
+      // Fenster meldet sich als aktiv.
+      final messenger =
+          TestDefaultBinaryMessengerBinding.instance.defaultBinaryMessenger;
+      messenger.setMockMethodCallHandler(
+          const MethodChannel('window_manager'),
+          (call) async => call.method == 'isFocused' ? true : null);
+      addTearDown(() => messenger.setMockMethodCallHandler(
+          const MethodChannel('window_manager'), (_) async => null));
+      final settings = SettingsProvider();
+      await tester.runAsync(() async {
+        await settings.loadSettings();
+        await settings.setTextFormatting(true);
+      });
+      const text = 'Hallo Welt';
+      final note = Note(
+          title: 'Plan',
+          content: text,
+          autopoolData: TextFormat.encodeNote(
+              text: text,
+              styles: fromMarks('..........'),
+              title: 'Plan',
+              titleStyles: fromMarks('rrrr')));
+      await tester.runAsync(
+          () => DatabaseService.instance.insertOrUpdateNotes([note]));
+      await tester.pumpWidget(MaterialApp(
+        locale: const Locale('de'),
+        localizationsDelegates: AppLocalizations.localizationsDelegates,
+        supportedLocales: SettingsProvider.supportedLocales,
+        home: StickyNoteScreen(noteId: note.id),
+      ));
+      await settle(tester);
+      expect(find.byType(FormatBar), findsOneWidget);
+      expect(tester.takeException(), isNull);
+      final field = find.byType(TextField);
+      final controller =
+          tester.widget<TextField>(field).controller! as FormattedTextController;
+      await tester.tap(field);
+      await tester.pump();
+      controller.selection =
+          const TextSelection(baseOffset: 6, extentOffset: 10);
+      await tester.pump();
+      await tester.tap(find.byIcon(Icons.format_bold));
+      await tester.pump(const Duration(milliseconds: 600));
+      await settle(tester);
+      final saved = await fromDb(tester, note.id);
+      expect(marks(TextFormat.load(saved!.content, saved.autopoolData)),
+          '......bbbb');
+      // Die Überschrift-Formatierung (im Notizzettel unsichtbar) bleibt.
+      expect(marks(TextFormat.loadTitle(saved.title, saved.autopoolData)),
+          'rrrr');
+      await tester.pumpWidget(const SizedBox());
+      await tester.pump(const Duration(seconds: 11));
     });
 
     testWidgets('Nur-Lesen-Ansicht zeigt die Formatierung', (tester) async {

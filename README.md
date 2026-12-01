@@ -12,7 +12,7 @@ Notizblock AW – eine schlichte, mehrsprachige Notiz-App mit Home-Screen-Widget
 ## Features
 
 - ✏️ **Notizen erstellen, bearbeiten, löschen** - Einfache Textnotizen
-- 🅱️ **Textformatierung (Testfunktion, seit 1.36.0)** - fett, kursiv, unterstrichen, Farbe und Größe; in den Einstellungen unter „Design“ einschalten
+- 🅱️ **Textformatierung (Testfunktion, seit 1.36.0)** - fett, kursiv, unterstrichen, Farbe und Größe für Text und Überschrift, auch in den Notizzetteln am PC und im Android-Widget; in den Einstellungen unter „Design“ einschalten
 - 📌 **Anheften** - Wichtige Notizen oben fixieren
 - 🎨 **Farbauswahl** - 8 verschiedene Post-it Farben
 - 🔍 **Suche** - Notizen schnell finden
@@ -155,25 +155,35 @@ Angefragt von einer Nutzerin (Schriftfarbe/-größe/-dicke). Einschalten unter
 Einstellungen → Design → „Textformatierung (Test)“; dann erscheint im Editor
 für Textnotizen unten eine Leiste: Fett, Kursiv, Unterstrichen, Textfarbe
 (automatisch + 6 Farben), Größe (klein/normal/groß/sehr groß), Formatierung
-entfernen. Wirkt auf die Markierung; ohne Markierung auf das, was als Nächstes
-getippt wird. Am PC zusätzlich Strg+B/I/U.
+entfernen. Wirkt auf die Markierung im Feld mit dem Cursor (Überschrift oder
+Text, seit 1.37.0); ohne Markierung auf das, was als Nächstes getippt wird. Die
+Überschrift ist immer fett (B dort gesperrt). Am PC zusätzlich Strg+B/I/U.
+Notizzettel (seit 1.37.0): dieselbe Leiste unten, aber nur solange das Fenster
+aktiv ist (Fenster-Ereignisse + `isFocused` im 1-s-Takt, weil die Ereignisse
+unter Linux nicht zuverlässig kommen).
 
 - **Speicherung:** Der reine Text bleibt in `content` (Liste, Suche,
   Android-Widget, Druck, ältere Versionen sehen ihn wie bisher). Die
   Formatierung steht im Struktur-Feld `autopoolData` (bei Textnotizen sonst
   leer) als `{"fmt":1,"text":…,"runs":[{"n":5,"b":1,"c":"#D32F2F","s":1},…]}`
-  – lauflängen-kodiert, samt dem Text, zu dem sie gehört. Ohne Formatierung
-  bleibt das Feld leer, unformatierte Notizen ändern sich also nicht.
+  – lauflängen-kodiert, samt dem Text, zu dem sie gehört. Ist die Überschrift
+  formatiert, kommen `"title"` und `"titleRuns"` dazu (1.36.0 kennt sie nicht
+  und lässt sie beim Speichern weg). Ohne Formatierung bleibt das Feld leer,
+  unformatierte Notizen ändern sich also nicht.
 - **Ältere Versionen** behalten `autopoolData` beim Abgleich (`copyWith`),
   auch wenn sie den Text ändern. Passt der mitgespeicherte Text nicht mehr zu
   `content`, passt `TextFormat.realign` die Formatierung an (gleiche Zeilen
   zuordnen, dann gemeinsamer Anfang/Ende). Text geht nie verloren, im
   schlimmsten Fall verrutscht eine Markierung.
-- **Wo sie angezeigt wird:** Editor, Notizzettel am PC (zeigen und beim Tippen
-  mitführen, formatiert wird nur im Editor), Nur-Lesen-Ansicht (Archiv).
-  **Nicht:** Kartenvorschau in der Liste, Android-Widget, Drucken/PDF – das
-  sagt der Hinweis unter dem Schalter. Formatierte Notizen bleiben auch mit
-  ausgeschaltetem Schalter formatiert; er blendet nur die Leiste ein.
+- **Wo sie angezeigt wird:** Editor, Notizzettel am PC (seit 1.37.0 auch mit
+  Leiste; die Überschrift steht dort in der Fenster-Titelleiste und bleibt
+  unformatiert), Nur-Lesen-Ansicht (Archiv), Android-Widget (seit 1.37.0:
+  `NoteWidgetProvider.formatted` baut Spans; `notes.json` gleicht die
+  Formatierung beim Schreiben an Text und Überschrift an,
+  `DatabaseService.widgetJson`). **Nicht:** Kartenvorschau in der Liste,
+  Drucken/PDF – das sagt der Hinweis unter dem Schalter. Formatierte Notizen
+  bleiben auch mit ausgeschaltetem Schalter formatiert; er blendet nur die
+  Leiste ein.
 - **Code:** `lib/models/text_format.dart` (Stil je Zeichen, Laden/Speichern,
   `realign`), `lib/widgets/formatted_text_controller.dart` (zeichnet die
   Formatierung im normalen `TextField`), `lib/widgets/format_bar.dart`.

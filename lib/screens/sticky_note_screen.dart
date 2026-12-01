@@ -3,6 +3,7 @@ import 'dart:convert';
 import 'dart:io';
 import 'dart:ui' show BoxWidthStyle;
 import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
 import 'package:window_manager/window_manager.dart';
 import 'package:notizblock/l10n/generated/app_localizations.dart';
 import '../models/note.dart';
@@ -19,6 +20,7 @@ import '../widgets/autopool_table.dart';
 import '../widgets/shopping_list_view.dart';
 import '../widgets/color_picker.dart';
 import '../widgets/conflict_banner.dart';
+import '../widgets/format_bar.dart';
 import '../widgets/formatted_text_controller.dart';
 import '../widgets/note_context_menu.dart';
 import '../widgets/print_menu.dart';
@@ -46,7 +48,9 @@ class StickyNoteScreen extends StatefulWidget {
 
 class _StickyNoteScreenState extends State<StickyNoteScreen>
     with WindowListener {
-  late TextEditingController _titleController;
+  // Unsichtbar (die Überschrift steht in der Fenster-Titelleiste), führt aber
+  // deren Formatierung mit, damit Speichern sie nicht verliert.
+  late FormattedTextController _titleController;
   // Textnotizen: zeigt die Formatierung (seit 1.36.0) und führt sie beim
   // Tippen mit. Formatiert wird nur im Editor des Hauptfensters.
   late FormattedTextController _contentController;
@@ -57,6 +61,14 @@ class _StickyNoteScreenState extends State<StickyNoteScreen>
   // in Notiztext nicht vor). Ohne Formatierung ist der Schnappschuss wie bisher
   // der reine Text.
   static final String _fmtMark = String.fromCharCode(0);
+  // Textformatierung (Testfunktion) eingeschaltet? Aus settings.json, wie die
+  // Schriftgröße – die Hauptapp ist der Schreiber.
+  bool _textFormatting = false;
+  // Ist dieses Fenster gerade das aktive? Nur dann zeigt der Notizzettel die
+  // Formatleiste (wie die Windows-Kurznotizen) – inaktive Zettel bleiben
+  // aufgeräumt. Fenster-Ereignisse plus Abfrage im 1-s-Takt, weil die
+  // Ereignisse unter Linux nicht zuverlässig kommen.
+  bool _windowActive = false;
   final FocusNode _contentFocus = FocusNode();
   // Autopool-Tabelle (nur bei type=='autopool'). Über den Key liest/setzt das
   // Fenster den Tabellenstand (z.B. externe Sync-Änderungen einspielen).
@@ -118,7 +130,7 @@ class _StickyNoteScreenState extends State<StickyNoteScreen>
   @override
   void initState() {
     super.initState();
-    _titleController = TextEditingController();
+    _titleController = FormattedTextController(isTitle: true);
     _contentController = FormattedTextController();
     _isSignedIn = GoogleDriveService.instance.isSignedIn;
     if (_isDesktop) {
@@ -128,7 +140,10 @@ class _StickyNoteScreenState extends State<StickyNoteScreen>
       // Externe Änderungen (Sync, Hauptfenster) live übernehmen.
       _pollTimer = Timer.periodic(
         const Duration(seconds: 1),
-        (_) => _checkExternalUpdate(),
+        (_) {
+          _checkExternalUpdate();
+          _pollWindowActive();
+        },
       );
       // Selbstständig von Drive ziehen (falls Hauptfenster geschlossen ist).
       _stickyPullTimer = Timer.periodic(
@@ -155,6 +170,12 @@ class _StickyNoteScreenState extends State<StickyNoteScreen>
     final scale =
         SettingsStore.getDouble(SettingsProvider.noteFontScaleKey) ?? 1.0;
     if (mounted && scale != _fontScale) setState(() => _fontScale = scale);
+    final formatting =
+        SettingsStore.getBool(SettingsProvider.textFormattingKey) ?? false;
+    if (mounted && formatting != _textFormatting) {
+      setState(() => _textFormatting = formatting);
+      _pollWindowActive();
+    }
     stickyLocale.value = SettingsProvider.storedLocale();
   }
 
@@ -257,7 +278,8 @@ class _StickyNoteScreenState extends State<StickyNoteScreen>
         // bei jeder Fremdänderung nach unten (siehe NoteEditorScreen).
         selection: _keptSelection(_contentController, note.content),
       );
-      _formatBaseline = _contentController.formatData;
+      _titleController.setTextAndFormat(note.title, note.autopoolData);
+      _formatBaseline = _noteFormatData();
       // Undo-Basis an externen Stand angleichen (kein Rückspringen auf Vor-Sync).
       _lastCheckpoint = _textSnapshot();
     }
@@ -274,8 +296,9 @@ class _StickyNoteScreenState extends State<StickyNoteScreen>
     try {
       _note = await DatabaseService.instance.getNoteById(widget.noteId);
       if (_note != null) {
-        _titleController.text = _note!.title;
         final isText = !_note!.isAutopool && !_note!.isShopping;
+        _titleController.setTextAndFormat(
+            _note!.title, isText ? _note!.autopoolData : '');
         _contentController.setTextAndFormat(
           _note!.content,
           isText ? _note!.autopoolData : '',
@@ -283,7 +306,7 @@ class _StickyNoteScreenState extends State<StickyNoteScreen>
           // Flutter sie beim Fokussieren ans Textende und scrollt dorthin.
           selection: const TextSelection.collapsed(offset: 0),
         );
-        _formatBaseline = _contentController.formatData;
+        _formatBaseline = _noteFormatData();
         _autopoolJson = _note!.autopoolData;
         _shoppingJson = _note!.autopoolData;
         _lastCheckpoint = isText ? _textSnapshot() : _note!.autopoolData;
@@ -335,6 +358,33 @@ class _StickyNoteScreenState extends State<StickyNoteScreen>
   void onWindowClose() => _saveBounds();
 
   @override
+  void onWindowFocus() => _setWindowActive(true);
+
+  @override
+  void onWindowBlur() => _setWindowActive(false);
+
+  void _setWindowActive(bool active) {
+    if (mounted && active != _windowActive) {
+      setState(() => _windowActive = active);
+    }
+  }
+
+  // Absicherung zu den Fenster-Ereignissen (unter Linux unzuverlässig): nur
+  // nötig, solange die Formatierung eingeschaltet ist.
+  Future<void> _pollWindowActive() async {
+    if (!_isDesktop || !_textFormatting) return;
+    try {
+      _setWindowActive(await windowManager.isFocused());
+    } catch (_) {}
+  }
+
+  // Strg+B/I/U im Notizzettel (wie im Editor), danach speichern.
+  void _formatShortcut(VoidCallback action) {
+    action();
+    _onTextChanged();
+  }
+
+  @override
   void dispose() {
     if (_isDesktop) {
       windowManager.removeListener(this);
@@ -384,6 +434,10 @@ class _StickyNoteScreenState extends State<StickyNoteScreen>
     }
     return _textSnapshot();
   }
+
+  // Formatierung der ganzen Notiz (Überschrift + Text) für autopoolData.
+  String _noteFormatData() =>
+      FormattedTextController.noteFormatData(_titleController, _contentController);
 
   // Undo-Stand einer Textnotiz: der Text, bei Formatierung deren Daten (die
   // den Text enthalten) mit vorangestelltem Kennzeichen.
@@ -517,7 +571,7 @@ class _StickyNoteScreenState extends State<StickyNoteScreen>
     final newContent = _contentController.text;
     // Formatierung mitführen: Sie enthält den Text, zu dem sie gehört, ändert
     // sich also bei Textänderungen in formatierten Notizen mit.
-    final newFormat = _contentController.formatData;
+    final newFormat = _noteFormatData();
     final formatChanged = newFormat != _formatBaseline;
     // Ohne echte Änderung NICHT speichern – sonst würde modifiedAt unnötig auf
     // "jetzt" gesetzt (verfälscht die Änderungszeit und gewinnt fälschlich beim
@@ -778,7 +832,9 @@ class _StickyNoteScreenState extends State<StickyNoteScreen>
         } else {
           _contentController.setTextAndFormat(
               restored.content, restored.autopoolData);
-          _formatBaseline = _contentController.formatData;
+          _titleController.setTextAndFormat(
+              restored.title, restored.autopoolData);
+          _formatBaseline = _noteFormatData();
         }
         _lastCheckpoint = (restored.isAutopool || restored.isShopping)
             ? restored.autopoolData
@@ -1075,7 +1131,24 @@ class _StickyNoteScreenState extends State<StickyNoteScreen>
                       )
                     : Padding(
                         padding: const EdgeInsets.fromLTRB(12, 4, 12, 12),
-                        child: TextField(
+                        child: CallbackShortcuts(
+                          bindings: _textFormatting
+                              ? {
+                                  const SingleActivator(LogicalKeyboardKey.keyB,
+                                          control: true):
+                                      () => _formatShortcut(
+                                          _contentController.toggleBold),
+                                  const SingleActivator(LogicalKeyboardKey.keyI,
+                                          control: true):
+                                      () => _formatShortcut(
+                                          _contentController.toggleItalic),
+                                  const SingleActivator(LogicalKeyboardKey.keyU,
+                                          control: true):
+                                      () => _formatShortcut(
+                                          _contentController.toggleUnderline),
+                                }
+                              : const {},
+                          child: TextField(
                           controller: _contentController,
                           focusNode: _contentFocus,
                           style: TextStyle(
@@ -1110,8 +1183,22 @@ class _StickyNoteScreenState extends State<StickyNoteScreen>
                           contextMenuBuilder: buildNoteContextMenu,
                           onChanged: (_) => _onTextChanged(),
                         ),
+                        ),
                       ),
           ),
+          // Formatleiste (Testfunktion), nur im aktiven Fenster und nur bei
+          // Textnotizen.
+          if (_textFormatting &&
+              _windowActive &&
+              !_note!.isAutopool &&
+              !_note!.isShopping)
+            FormatBar(
+              controller: _contentController,
+              background: Color.alphaBlend(
+                  Colors.black.withValues(alpha: 0.06), backgroundColor),
+              foreground: _textColor,
+              onFormatted: _onTextChanged,
+            ),
         ],
       ),
     );

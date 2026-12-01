@@ -706,7 +706,7 @@ class AppLocalizationsZh extends AppLocalizations {
 
   @override
   String get textFormattingSubtitle =>
-      '为选中的文本设置粗体、斜体、下划线、颜色和大小。测试功能：列表预览、Android 小部件、打印和旧版应用只显示纯文本。';
+      '为选中的文本设置粗体、斜体、下划线、颜色和大小。测试功能：列表预览、打印和旧版应用只显示纯文本。';
 
   @override
   String get formatBold => '粗体';

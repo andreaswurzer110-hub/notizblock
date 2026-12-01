@@ -214,7 +214,7 @@
   "syncSignInExpired": "登录已过期，请在设置中重新登录",
   "desktopSection": "电脑",
   "textFormatting": "文本格式（测试）",
-  "textFormattingSubtitle": "为选中的文本设置粗体、斜体、下划线、颜色和大小。测试功能：列表预览、Android 小部件、打印和旧版应用只显示纯文本。",
+  "textFormattingSubtitle": "为选中的文本设置粗体、斜体、下划线、颜色和大小。测试功能：列表预览、打印和旧版应用只显示纯文本。",
   "formatBold": "粗体",
   "formatItalic": "斜体",
   "formatUnderline": "下划线",

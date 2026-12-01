@@ -727,7 +727,7 @@ class AppLocalizationsNl extends AppLocalizations {
 
   @override
   String get textFormattingSubtitle =>
-      'Vet, cursief, onderstreept, kleur en grootte voor geselecteerde tekst. Testfunctie: de voorvertoning in de lijst, Android-widgets, afdrukken en oudere appversies tonen alleen platte tekst.';
+      'Vet, cursief, onderstreept, kleur en grootte voor geselecteerde tekst. Testfunctie: de voorvertoning in de lijst, afdrukken en oudere appversies tonen alleen platte tekst.';
 
   @override
   String get formatBold => 'Vet';

@@ -722,7 +722,7 @@ class AppLocalizationsTr extends AppLocalizations {
 
   @override
   String get textFormattingSubtitle =>
-      'Seçili metin için kalın, italik, altı çizili, renk ve boyut. Test özelliği: listedeki önizleme, Android widget’ları, yazdırma ve eski uygulama sürümleri yalnızca düz metin gösterir.';
+      'Seçili metin için kalın, italik, altı çizili, renk ve boyut. Test özelliği: listedeki önizleme, yazdırma ve eski uygulama sürümleri yalnızca düz metin gösterir.';
 
   @override
   String get formatBold => 'Kalın';

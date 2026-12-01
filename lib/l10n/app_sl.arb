@@ -214,7 +214,7 @@
   "syncSignInExpired": "Prijava je potekla – znova se prijavite v nastavitvah",
   "desktopSection": "Računalnik",
   "textFormatting": "Oblikovanje besedila (preizkus)",
-  "textFormattingSubtitle": "Krepko, ležeče, podčrtano, barva in velikost za označeno besedilo. Preizkusna funkcija: predogled na seznamu, gradniki za Android, tiskanje in starejše različice aplikacije prikazujejo le navadno besedilo.",
+  "textFormattingSubtitle": "Krepko, ležeče, podčrtano, barva in velikost za označeno besedilo. Preizkusna funkcija: predogled na seznamu, tiskanje in starejše različice aplikacije prikazujejo le navadno besedilo.",
   "formatBold": "Krepko",
   "formatItalic": "Ležeče",
   "formatUnderline": "Podčrtano",

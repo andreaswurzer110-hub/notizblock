@@ -723,7 +723,7 @@ class AppLocalizationsCs extends AppLocalizations {
 
   @override
   String get textFormattingSubtitle =>
-      'Tučné, kurzíva, podtržení, barva a velikost pro označený text. Testovací funkce: náhled v seznamu, widgety Androidu, tisk a starší verze aplikace zobrazují jen prostý text.';
+      'Tučné, kurzíva, podtržení, barva a velikost pro označený text. Testovací funkce: náhled v seznamu, tisk a starší verze aplikace zobrazují jen prostý text.';
 
   @override
   String get formatBold => 'Tučné';

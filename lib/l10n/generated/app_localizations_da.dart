@@ -721,7 +721,7 @@ class AppLocalizationsDa extends AppLocalizations {
 
   @override
   String get textFormattingSubtitle =>
-      'Fed, kursiv, understreget, farve og størrelse for markeret tekst. Testfunktion: forhåndsvisningen i listen, Android-widgets, udskrivning og ældre appversioner viser kun ren tekst.';
+      'Fed, kursiv, understreget, farve og størrelse for markeret tekst. Testfunktion: forhåndsvisningen i listen, udskrivning og ældre appversioner viser kun ren tekst.';
 
   @override
   String get formatBold => 'Fed';

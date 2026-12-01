@@ -710,7 +710,7 @@ class AppLocalizationsJa extends AppLocalizations {
 
   @override
   String get textFormattingSubtitle =>
-      '選択したテキストに太字、斜体、下線、色、サイズを設定します。テスト機能：リストのプレビュー、Android ウィジェット、印刷、古いバージョンのアプリではプレーンテキストのみ表示されます。';
+      '選択したテキストに太字、斜体、下線、色、サイズを設定します。テスト機能：リストのプレビュー、印刷、古いバージョンのアプリではプレーンテキストのみ表示されます。';
 
   @override
   String get formatBold => '太字';

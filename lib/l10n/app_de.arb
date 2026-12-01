@@ -399,7 +399,7 @@
   "syncSignInExpired": "Anmeldung abgelaufen – bitte in den Einstellungen neu anmelden",
   "desktopSection": "Desktop",
   "textFormatting": "Textformatierung (Test)",
-  "textFormattingSubtitle": "Fett, kursiv, unterstrichen, Farbe und Größe für markierten Text. Testfunktion: Die Vorschau in der Liste, Android-Widgets, Drucken und ältere App-Versionen zeigen nur den reinen Text.",
+  "textFormattingSubtitle": "Fett, kursiv, unterstrichen, Farbe und Größe für markierten Text. Testfunktion: Die Vorschau in der Liste, Drucken und ältere App-Versionen zeigen nur den reinen Text.",
   "formatBold": "Fett",
   "formatItalic": "Kursiv",
   "formatUnderline": "Unterstrichen",

@@ -214,7 +214,7 @@
   "syncSignInExpired": "Prihlásenie vypršalo – prihláste sa znova v nastaveniach",
   "desktopSection": "Počítač",
   "textFormatting": "Formátovanie textu (test)",
-  "textFormattingSubtitle": "Tučné, kurzíva, podčiarknutie, farba a veľkosť pre označený text. Testovacia funkcia: náhľad v zozname, widgety Androidu, tlač a staršie verzie aplikácie zobrazujú len obyčajný text.",
+  "textFormattingSubtitle": "Tučné, kurzíva, podčiarknutie, farba a veľkosť pre označený text. Testovacia funkcia: náhľad v zozname, tlač a staršie verzie aplikácie zobrazujú len obyčajný text.",
   "formatBold": "Tučné",
   "formatItalic": "Kurzíva",
   "formatUnderline": "Podčiarknuté",

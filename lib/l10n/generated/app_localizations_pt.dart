@@ -726,7 +726,7 @@ class AppLocalizationsPt extends AppLocalizations {
 
   @override
   String get textFormattingSubtitle =>
-      'Negrito, itálico, sublinhado, cor e tamanho para o texto selecionado. Função de teste: a pré-visualização na lista, os widgets Android, a impressão e versões anteriores da app mostram apenas texto simples.';
+      'Negrito, itálico, sublinhado, cor e tamanho para o texto selecionado. Função de teste: a pré-visualização na lista, a impressão e versões anteriores da app mostram apenas texto simples.';
 
   @override
   String get formatBold => 'Negrito';

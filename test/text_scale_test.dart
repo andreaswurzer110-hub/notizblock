@@ -277,21 +277,29 @@ void main() {
       expect(find.textContaining('Was soll in'), findsOneWidget);
     });
 
-    testWidgets('$name: Formatleiste mit Farbe und Größe passt aufs Handy',
+    for (final (where, width) in [('Handy', 360.0), ('Notizzettel', 320.0)]) {
+    testWidgets('$name: Formatleiste mit Farbe und Größe passt ($where)',
         (tester) async {
       await loadFonts(tester);
       phone(tester);
       final controller = FormattedTextController(text: 'Hallo Welt');
       addTearDown(controller.dispose);
       await tester.pumpWidget(app(Scaffold(
-        body: Column(children: [
-          Expanded(child: TextField(controller: controller, maxLines: null)),
-          FormatBar(
-            controller: controller,
-            background: const Color(0xFFF0EED8),
-            foreground: Colors.black87,
+        body: Align(
+          alignment: Alignment.topLeft,
+          child: SizedBox(
+            width: width,
+            child: Column(children: [
+              Expanded(
+                  child: TextField(controller: controller, maxLines: null)),
+              FormatBar(
+                controller: controller,
+                background: const Color(0xFFF0EED8),
+                foreground: Colors.black87,
+              ),
+            ]),
           ),
-        ]),
+        ),
       )));
       void allInside(String what) {
         expect(tester.takeException(), isNull, reason: what);
@@ -305,7 +313,7 @@ void main() {
         ]) {
           final r = tester.getRect(find.byIcon(icon));
           expect(r.left, greaterThanOrEqualTo(0), reason: '$what: $icon');
-          expect(r.right, lessThanOrEqualTo(360), reason: '$what: $icon');
+          expect(r.right, lessThanOrEqualTo(width), reason: '$what: $icon');
         }
       }
 
@@ -321,9 +329,10 @@ void main() {
       final sizes = find.text('A');
       expect(sizes, findsNWidgets(4));
       for (var i = 0; i < 4; i++) {
-        expect(tester.getRect(sizes.at(i)).right, lessThanOrEqualTo(360));
+        expect(tester.getRect(sizes.at(i)).right, lessThanOrEqualTo(width));
       }
     });
+    }
 
     testWidgets('$name: Notizzettel-Leiste passt ins Fenster', (tester) async {
       await loadFonts(tester);

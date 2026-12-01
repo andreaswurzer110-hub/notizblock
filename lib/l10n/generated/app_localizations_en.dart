@@ -723,7 +723,7 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get textFormattingSubtitle =>
-      'Bold, italic, underline, color and size for selected text. Test feature: the list preview, Android widgets, printing and older app versions show plain text only.';
+      'Bold, italic, underline, color and size for selected text. Test feature: the list preview, printing and older app versions show plain text only.';
 
   @override
   String get formatBold => 'Bold';

@@ -214,7 +214,7 @@
   "syncSignInExpired": "Oturumun süresi doldu – lütfen ayarlardan yeniden oturum açın",
   "desktopSection": "Bilgisayar",
   "textFormatting": "Metin biçimlendirme (test)",
-  "textFormattingSubtitle": "Seçili metin için kalın, italik, altı çizili, renk ve boyut. Test özelliği: listedeki önizleme, Android widget’ları, yazdırma ve eski uygulama sürümleri yalnızca düz metin gösterir.",
+  "textFormattingSubtitle": "Seçili metin için kalın, italik, altı çizili, renk ve boyut. Test özelliği: listedeki önizleme, yazdırma ve eski uygulama sürümleri yalnızca düz metin gösterir.",
   "formatBold": "Kalın",
   "formatItalic": "İtalik",
   "formatUnderline": "Altı çizili",

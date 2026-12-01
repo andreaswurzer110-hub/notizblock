@@ -214,7 +214,7 @@
   "syncSignInExpired": "Login udløbet – log ind igen i indstillingerne",
   "desktopSection": "Computer",
   "textFormatting": "Tekstformatering (test)",
-  "textFormattingSubtitle": "Fed, kursiv, understreget, farve og størrelse for markeret tekst. Testfunktion: forhåndsvisningen i listen, Android-widgets, udskrivning og ældre appversioner viser kun ren tekst.",
+  "textFormattingSubtitle": "Fed, kursiv, understreget, farve og størrelse for markeret tekst. Testfunktion: forhåndsvisningen i listen, udskrivning og ældre appversioner viser kun ren tekst.",
   "formatBold": "Fed",
   "formatItalic": "Kursiv",
   "formatUnderline": "Understreget",

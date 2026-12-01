@@ -6,6 +6,7 @@ import 'package:path_provider/path_provider.dart';
 import 'package:sqflite/sqflite.dart';
 import 'package:sqflite_common_ffi/sqflite_ffi.dart';
 import '../models/note.dart';
+import '../models/text_format.dart';
 import 'widget_service.dart';
 
 class DatabaseService {
@@ -182,6 +183,30 @@ class DatabaseService {
   }
 
   // JSON-Datei für Widget aktualisieren
+  /// Notiz für `notes.json` (Android-Widget). Die Formatierung einer
+  /// Textnotiz (seit 1.37.0 im Widget sichtbar) passt dort IMMER zum Text:
+  /// Hat eine ältere App-Version den Text geändert, wird sie hier angepasst
+  /// (`TextFormat.load`) – das Widget (Kotlin) zeigt sie nur bei exakt
+  /// gleichem Text an und muss so nichts selbst umrechnen.
+  @visibleForTesting
+  static Map<String, dynamic> widgetJson(Note n) => _widgetJson(n);
+
+  static Map<String, dynamic> _widgetJson(Note n) {
+    final m = n.toJson();
+    if (n.type == 'text' &&
+        TextFormat.isFormatData(n.autopoolData) &&
+        (TextFormat.textOf(n.autopoolData) != n.content ||
+            TextFormat.titleOf(n.autopoolData) != n.title)) {
+      m['autopoolData'] = TextFormat.encodeNote(
+        text: n.content,
+        styles: TextFormat.load(n.content, n.autopoolData),
+        title: n.title,
+        titleStyles: TextFormat.loadTitle(n.title, n.autopoolData),
+      );
+    }
+    return m;
+  }
+
   Future<void> _updateWidgetJsonFile() async {
     if (!Platform.isAndroid) return;
     
@@ -194,7 +219,7 @@ class DatabaseService {
         orderBy: 'isPinned DESC, modifiedAt DESC',
       );
       final notes = List.generate(maps.length, (i) => Note.fromMap(maps[i]));
-      final jsonList = notes.map((n) => n.toJson()).toList();
+      final jsonList = notes.map(_widgetJson).toList();
       final jsonString = jsonEncode(jsonList);
       
       // In app_flutter Ordner speichern (wo Android es lesen kann)

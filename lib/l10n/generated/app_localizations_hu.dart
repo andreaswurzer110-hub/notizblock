@@ -726,7 +726,7 @@ class AppLocalizationsHu extends AppLocalizations {
 
   @override
   String get textFormattingSubtitle =>
-      'Félkövér, dőlt, aláhúzott, szín és méret a kijelölt szöveghez. Tesztfunkció: a lista előnézete, az Android-widgetek, a nyomtatás és a régebbi alkalmazásverziók csak egyszerű szöveget mutatnak.';
+      'Félkövér, dőlt, aláhúzott, szín és méret a kijelölt szöveghez. Tesztfunkció: a lista előnézete, a nyomtatás és a régebbi alkalmazásverziók csak egyszerű szöveget mutatnak.';
 
   @override
   String get formatBold => 'Félkövér';

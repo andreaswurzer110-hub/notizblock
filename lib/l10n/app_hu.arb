@@ -214,7 +214,7 @@
   "syncSignInExpired": "A bejelentkezés lejárt – jelentkezz be újra a beállításokban",
   "desktopSection": "Számítógép",
   "textFormatting": "Szövegformázás (teszt)",
-  "textFormattingSubtitle": "Félkövér, dőlt, aláhúzott, szín és méret a kijelölt szöveghez. Tesztfunkció: a lista előnézete, az Android-widgetek, a nyomtatás és a régebbi alkalmazásverziók csak egyszerű szöveget mutatnak.",
+  "textFormattingSubtitle": "Félkövér, dőlt, aláhúzott, szín és méret a kijelölt szöveghez. Tesztfunkció: a lista előnézete, a nyomtatás és a régebbi alkalmazásverziók csak egyszerű szöveget mutatnak.",
   "formatBold": "Félkövér",
   "formatItalic": "Dőlt",
   "formatUnderline": "Aláhúzott",

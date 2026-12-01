@@ -723,7 +723,7 @@ class AppLocalizationsSq extends AppLocalizations {
 
   @override
   String get textFormattingSubtitle =>
-      'Të trasha, të pjerrëta, të nënvizuara, ngjyrë dhe madhësi për tekstin e përzgjedhur. Funksion prove: pamja paraprake në listë, widget-et e Android, printimi dhe versionet e vjetra të aplikacionit shfaqin vetëm tekst të thjeshtë.';
+      'Të trasha, të pjerrëta, të nënvizuara, ngjyrë dhe madhësi për tekstin e përzgjedhur. Funksion prove: pamja paraprake në listë, printimi dhe versionet e vjetra të aplikacionit shfaqin vetëm tekst të thjeshtë.';
 
   @override
   String get formatBold => 'Të trasha';

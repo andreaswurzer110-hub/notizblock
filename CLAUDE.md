@@ -96,13 +96,28 @@ nachschlagen, nicht neu ausprobieren:**
 - **Packaging & Release** – Inno-Installer, Snap (**lokal in WSL**, `scripts/snap_bauen.sh`,
   Tag baut keinen Snap mehr; Start-Performance im Snap), Flatpak, `store-upload.yml`,
   Workflow-Änderungen greifen erst für **spätere** Tags, GitHub-Release ≠ Store-Upload
-- **Textformatierung** – Formatierung in `autopoolData` mit Text, `TextFormat.realign` für
-  ältere Versionen, Text-Editor fasst `autopoolData` anderer Typen nie an (README „Textformatierung“)
+- **Textformatierung** – Formatierung in `autopoolData` mit Text (+ Überschrift), `TextFormat.realign`
+  für ältere Versionen, Text-Editor fasst `autopoolData` anderer Typen nie an, Notizzettel muss die
+  Überschrift-Formatierung mitspeichern (README „Textformatierung“)
 - **Sprachen & Datum** – 25 Sprachen (README „Sprachen“), `utils/date_display.dart` statt `DateFormat(…,'de')`
 
 Vollständige alte Fassung dieser Datei: `docs/archiv/CLAUDE.md.vollstaendig-2026-08-23.md`
 
 ## Offen fürs nächste Release
+
+- **1.37.0 (2026-12-01) – Formatierung auch im Notizzettel, im Android-Widget und für die
+  Überschrift, alle Plattformen.** Andi nach 1.36.0: „am Desktop nutze ich fast nur die Widgets“
+  (Notizzettel hatten keine Leiste), „warum wird es im Android-Widget nicht angezeigt“, „die
+  Überschrift lässt sich nicht formatieren“. Notizzettel: Leiste unten nur im aktiven Fenster +
+  Strg+B/I/U; Android-Widget: Spans in `NoteWidgetProvider`; Überschrift: eigener Teil
+  `title`/`titleRuns`, Leiste wirkt auf das Feld mit dem Cursor, B dort gesperrt (immer fett).
+  Hinweistext ohne „Android-Widgets“ (25 Sprachen). Geprüft: `text_format_test.dart` (26 Fälle,
+  neu: Überschrift, notes.json, Notizzettel-Leiste, Editor-Überschrift), Leiste bei großer Schrift
+  auch in 320 px, alle 366 Tests grün, Bildschirmfoto Notizzettel mit Leiste. **Emulator**
+  (Profil-x64, read-only): Überschrift markiert → B gesperrt, kursiv + blau; „Milch“ fett + rot;
+  Notiz-Widget auf den Startbildschirm gelegt → zeigt beides formatiert. Am echten Windows-PC
+  noch nicht angesehen (Leiste nur im aktiven Fenster). **Noch nicht ausgeliefert** – wartet auf
+  Andis OK.
 
 - **1.36.0 (2026-12-01) – Textformatierung als Testfunktion, alle Plattformen.** Anlass: Mail einer
   Nutzerin („wie kann ich Schriftfarbe/Größe/Dicke verändern?“, Desktop + Handy). Andis Wunsch:

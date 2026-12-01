@@ -52,7 +52,9 @@ class NoteEditorScreen extends StatefulWidget {
 
 class _NoteEditorScreenState extends State<NoteEditorScreen>
     with WidgetsBindingObserver {
-  late TextEditingController _titleController;
+  // Überschrift seit 1.37.0 ebenfalls formatierbar (eigener Teil der
+  // gespeicherten Formatierung, siehe TextFormat.loadTitle).
+  late FormattedTextController _titleController;
   late FormattedTextController _contentController;
   // Textformatierung (1.36.0): nur bei Textnotizen. Andere Typen nutzen das
   // Feld autopoolData für ihre Struktur – das darf der Text-Editor (der z.B.
@@ -67,6 +69,7 @@ class _NoteEditorScreenState extends State<NoteEditorScreen>
   // Formatierungs-Änderungen von außen (Notizzettel, Abgleich, Verlauf).
   String _formatSeen = '';
   bool _hasSizes = false;
+  bool _titleHasSizes = false;
   late String _selectedColor;
   late bool _isPinned;
   // Ordner der Notiz (lokaler Zustand wie Farbe/Anheften). Beim Speichern
@@ -108,16 +111,20 @@ class _NoteEditorScreenState extends State<NoteEditorScreen>
   @override
   void initState() {
     super.initState();
-    _titleController = TextEditingController(
-        text: widget.note?.title ?? widget.initialTitle ?? '');
     _supportsFormat = widget.note == null || widget.note!.type == 'text';
     _formatSeen = widget.note?.autopoolData ?? '';
+    _titleController = FormattedTextController(
+      text: widget.note?.title ?? widget.initialTitle ?? '',
+      formatData: _supportsFormat ? _formatSeen : '',
+      isTitle: true,
+    );
     _contentController = FormattedTextController(
       text: widget.note?.content ?? widget.initialContent ?? '',
       formatData: _supportsFormat ? _formatSeen : '',
     );
-    _formatBaseline = _contentController.formatData;
+    _formatBaseline = _noteFormatData();
     _hasSizes = _contentController.hasSizes;
+    _titleHasSizes = _titleController.hasSizes;
     // Schreibmarke bewusst an den ANFANG: Ohne gesetzte Position stellt Flutter
     // sie beim Fokussieren ans Textende und scrollt dorthin – eine lange Notiz
     // stünde dann sofort am unteren Ende.
@@ -134,7 +141,11 @@ class _NoteEditorScreenState extends State<NoteEditorScreen>
     WidgetsBinding.instance.addObserver(this);
     _titleController.addListener(_onTextChanged);
     _contentController.addListener(_onTextChanged);
+    _titleController.addListener(_onFormatMaybeChanged);
     _contentController.addListener(_onFormatMaybeChanged);
+    // Die Formatleiste wirkt auf das Feld mit dem Cursor.
+    _titleFocus.addListener(_onFieldFocusChanged);
+    _contentFocus.addListener(_onFieldFocusChanged);
 
     // Beim Öffnen einer bestehenden Notiz sofort abgleichen, damit Änderungen
     // vom anderen Gerät möglichst noch vor dem eigenen Tippen ankommen (der
@@ -205,13 +216,25 @@ class _NoteEditorScreenState extends State<NoteEditorScreen>
     // auf Fremdänderungen (war real ein Bug). Stattdessen die bisherige Position
     // behalten (auf die neue Länge begrenzt).
     _applyingExternal = true;
-    if (!_titleFocus.hasFocus && note.title != _titleController.text) {
-      _titleController.value = TextEditingValue(
-        text: note.title,
-        selection: _keptSelection(_titleController, note.title),
-      );
-    }
     final formatChanged = _supportsFormat && note.autopoolData != _formatSeen;
+    var appliedFormat = formatChanged;
+    if (!_titleFocus.hasFocus &&
+        (note.title != _titleController.text || formatChanged)) {
+      if (_supportsFormat) {
+        _titleController.setTextAndFormat(
+          note.title,
+          note.autopoolData,
+          selection: _keptSelection(_titleController, note.title),
+        );
+      } else {
+        _titleController.value = TextEditingValue(
+          text: note.title,
+          selection: _keptSelection(_titleController, note.title),
+        );
+      }
+    } else if (formatChanged) {
+      appliedFormat = false; // Überschrift wird gerade bearbeitet
+    }
     if (!_contentFocus.hasFocus &&
         (note.content != _contentController.text || formatChanged)) {
       if (_supportsFormat) {
@@ -221,14 +244,20 @@ class _NoteEditorScreenState extends State<NoteEditorScreen>
           note.autopoolData,
           selection: _keptSelection(_contentController, note.content),
         );
-        _formatSeen = note.autopoolData;
-        _formatBaseline = _contentController.formatData;
       } else {
         _contentController.value = TextEditingValue(
           text: note.content,
           selection: _keptSelection(_contentController, note.content),
         );
       }
+    } else if (formatChanged) {
+      appliedFormat = false; // Text wird gerade bearbeitet
+    }
+    // Erst als gesehen merken, wenn beide Felder sie übernommen haben – sonst
+    // holt das gerade bearbeitete Feld sie beim Verlassen nach.
+    if (appliedFormat) {
+      _formatSeen = note.autopoolData;
+      _formatBaseline = _noteFormatData();
     }
     _applyingExternal = false;
     // Undo-Basis an den externen Stand angleichen, damit Rückgängig nicht auf
@@ -263,7 +292,10 @@ class _NoteEditorScreenState extends State<NoteEditorScreen>
     _notesProvider?.removeListener(_onExternalNoteChange);
     _titleController.removeListener(_onTextChanged);
     _contentController.removeListener(_onTextChanged);
+    _titleController.removeListener(_onFormatMaybeChanged);
     _contentController.removeListener(_onFormatMaybeChanged);
+    _titleFocus.removeListener(_onFieldFocusChanged);
+    _contentFocus.removeListener(_onFieldFocusChanged);
     _titleController.dispose();
     _contentController.dispose();
     _titleFocus.dispose();
@@ -303,14 +335,36 @@ class _NoteEditorScreenState extends State<NoteEditorScreen>
   // strutStyle im Build) – bei jedem Wechsel neu bauen.
   void _onFormatMaybeChanged() {
     final hasSizes = _contentController.hasSizes;
-    if (hasSizes != _hasSizes && mounted) {
-      setState(() => _hasSizes = hasSizes);
+    final titleHasSizes = _titleController.hasSizes;
+    if ((hasSizes != _hasSizes || titleHasSizes != _titleHasSizes) &&
+        mounted) {
+      setState(() {
+        _hasSizes = hasSizes;
+        _titleHasSizes = titleHasSizes;
+      });
     }
   }
 
+  // Leiste neu bauen, wenn der Cursor zwischen Überschrift und Text wechselt.
+  void _onFieldFocusChanged() {
+    if (mounted) setState(() {});
+  }
+
+  // Feld, auf das die Formatleiste wirkt: Überschrift, solange sie den
+  // Cursor hat, sonst der Notiztext.
+  FormattedTextController get _formatTarget =>
+      _titleFocus.hasFocus ? _titleController : _contentController;
+
+  // Formatierung der ganzen Notiz (Überschrift + Text) für autopoolData.
+  String _noteFormatData() =>
+      FormattedTextController.noteFormatData(_titleController, _contentController);
+
   // Momentaufnahme für Rückgängig: Titel, Text und Formatierung.
-  _EditorSnapshot _snapshot() => _EditorSnapshot(_titleController.text,
-      _contentController.text, _contentController.styles);
+  _EditorSnapshot _snapshot() => _EditorSnapshot(
+      _titleController.text,
+      _contentController.text,
+      _contentController.styles,
+      _titleController.styles);
 
   // Aktuellen Stand als Undo-Schritt ablegen (vorigen Checkpoint stapeln).
   void _commitCheckpoint() {
@@ -362,8 +416,9 @@ class _NoteEditorScreenState extends State<NoteEditorScreen>
   // persistieren (Save-Debounce lief über _onTextChanged bereits an).
   void _applySnapshot(_EditorSnapshot target) {
     _restoringSnapshot = true;
-    _titleController.value = TextEditingValue(
-      text: target.title,
+    _titleController.setTextAndStyles(
+      target.title,
+      target.titleStyles,
       selection: TextSelection.collapsed(offset: target.title.length),
     );
     _contentController.setTextAndStyles(
@@ -470,7 +525,7 @@ class _NoteEditorScreenState extends State<NoteEditorScreen>
     final title = _titleController.text;
     final content = _contentController.text;
     // Formatierung (nur Textnotizen); null = Feld nicht anfassen.
-    final formatData = _supportsFormat ? _contentController.formatData : null;
+    final formatData = _supportsFormat ? _noteFormatData() : null;
     final notesProvider = _notesProvider ?? context.read<NotesProvider>();
 
     // Leere Notiz: bestehende löschen, neue gar nicht erst anlegen.
@@ -1007,7 +1062,9 @@ class _NoteEditorScreenState extends State<NoteEditorScreen>
             // Unten, direkt über der Tastatur (der Body endet an ihr).
             if (showFormatBar)
               FormatBar(
-                controller: _contentController,
+                controller: _formatTarget,
+                // Die Überschrift ist immer fett.
+                boldLocked: _titleFocus.hasFocus,
                 background: isDarkMode
                     ? theme.colorScheme.surfaceContainerHigh
                     : Color.alphaBlend(
@@ -1054,8 +1111,18 @@ class _NoteEditorScreenState extends State<NoteEditorScreen>
                     note: _currentNote ?? widget.note,
                     onShowVersions: _showVersions,
                   ),
-                  // Titel
-                  TextField(
+                  // Titel (Strg+I/U formatieren; fett ist er immer)
+                  CallbackShortcuts(
+                    bindings: showFormatBar
+                        ? {
+                            const SingleActivator(LogicalKeyboardKey.keyI,
+                                control: true): _titleController.toggleItalic,
+                            const SingleActivator(LogicalKeyboardKey.keyU,
+                                    control: true):
+                                _titleController.toggleUnderline,
+                          }
+                        : const {},
+                    child: TextField(
                     controller: _titleController,
                     focusNode: _titleFocus,
                     style: TextStyle(
@@ -1064,10 +1131,10 @@ class _NoteEditorScreenState extends State<NoteEditorScreen>
                       color: noteTextColor,
                     ),
                     // Zeilenhöhe an der eingestellten Schriftgröße festnageln –
-                    // siehe Inhalt-Feld unten.
+                    // siehe Inhalt-Feld unten (mit Größenstufen nur Mindesthöhe).
                     strutStyle: StrutStyle(
                       fontSize: 24 * fontScale,
-                      forceStrutHeight: true,
+                      forceStrutHeight: !_titleHasSizes,
                     ),
                     decoration: InputDecoration(
                       hintText: l10n.titleHint,
@@ -1088,6 +1155,7 @@ class _NoteEditorScreenState extends State<NoteEditorScreen>
                     // markierten Bereich liegt).
                     selectionWidthStyle: BoxWidthStyle.tight,
                     contextMenuBuilder: buildNoteContextMenu,
+                  ),
                   ),
 
                   const SizedBox(height: 16),
@@ -1160,10 +1228,12 @@ class _EditorSnapshot {
   final String title;
   final String content;
   final List<CharStyle> styles;
+  final List<CharStyle> titleStyles;
   // Vergleichswert der Formatierung (Läufe ohne Text).
   final String formatKey;
-  _EditorSnapshot(this.title, this.content, this.styles)
-      : formatKey = TextFormat.runsKey(styles);
+  _EditorSnapshot(this.title, this.content, this.styles, this.titleStyles)
+      : formatKey =
+            '${TextFormat.runsKey(styles)}|${TextFormat.runsKey(titleStyles)}';
 
   @override
   bool operator ==(Object other) =>

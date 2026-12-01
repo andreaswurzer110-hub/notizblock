@@ -724,7 +724,7 @@ class AppLocalizationsHr extends AppLocalizations {
 
   @override
   String get textFormattingSubtitle =>
-      'Podebljano, kurziv, podcrtano, boja i veličina za označeni tekst. Probna funkcija: pregled na popisu, Android widgeti, ispis i starije verzije aplikacije prikazuju samo običan tekst.';
+      'Podebljano, kurziv, podcrtano, boja i veličina za označeni tekst. Probna funkcija: pregled na popisu, ispis i starije verzije aplikacije prikazuju samo običan tekst.';
 
   @override
   String get formatBold => 'Podebljano';

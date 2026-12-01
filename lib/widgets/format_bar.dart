@@ -18,11 +18,20 @@ class FormatBar extends StatefulWidget {
   final Color background;
   final Color foreground;
 
+  /// Nach jeder Formatierung über die Leiste (der Notizzettel speichert damit
+  /// – sein Textfeld meldet sich nur bei getipptem Text).
+  final VoidCallback? onFormatted;
+
+  /// Fett ist fest an (Überschrift ist immer fett) – Knopf gesperrt.
+  final bool boldLocked;
+
   const FormatBar({
     super.key,
     required this.controller,
     required this.background,
     required this.foreground,
+    this.onFormatted,
+    this.boldLocked = false,
   });
 
   @override
@@ -36,6 +45,12 @@ class _FormatBarState extends State<FormatBar> {
 
   void _togglePanel(_Panel p) =>
       setState(() => _panel = _panel == p ? _Panel.none : p);
+
+  /// Formatierung ausführen und melden.
+  void _format(VoidCallback action) {
+    action();
+    widget.onFormatted?.call();
+  }
 
   @override
   Widget build(BuildContext context) {
@@ -60,20 +75,22 @@ class _FormatBarState extends State<FormatBar> {
                     _button(
                       icon: Icons.format_bold,
                       tooltip: l10n.formatBold,
-                      active: style.bold,
-                      onPressed: widget.controller.toggleBold,
+                      active: style.bold || widget.boldLocked,
+                      onPressed: widget.boldLocked
+                          ? null
+                          : () => _format(widget.controller.toggleBold),
                     ),
                     _button(
                       icon: Icons.format_italic,
                       tooltip: l10n.formatItalic,
                       active: style.italic,
-                      onPressed: widget.controller.toggleItalic,
+                      onPressed: () => _format(widget.controller.toggleItalic),
                     ),
                     _button(
                       icon: Icons.format_underlined,
                       tooltip: l10n.formatUnderline,
                       active: style.underline,
-                      onPressed: widget.controller.toggleUnderline,
+                      onPressed: () => _format(widget.controller.toggleUnderline),
                     ),
                     _button(
                       icon: Icons.format_color_text,
@@ -95,7 +112,7 @@ class _FormatBarState extends State<FormatBar> {
                       tooltip: l10n.formatClear,
                       active: false,
                       onPressed: () {
-                        widget.controller.clearFormatting();
+                        _format(widget.controller.clearFormatting);
                         setState(() => _panel = _Panel.none);
                       },
                     ),
@@ -135,12 +152,14 @@ class _FormatBarState extends State<FormatBar> {
     required IconData icon,
     required String tooltip,
     required bool active,
-    required VoidCallback onPressed,
+    required VoidCallback? onPressed,
     Color? iconColor,
   }) {
     final fg = widget.foreground;
     return IconButton(
-      icon: Icon(icon, color: iconColor ?? fg),
+      icon: Icon(icon,
+          color: iconColor ??
+              (onPressed == null ? fg.withValues(alpha: 0.45) : fg)),
       tooltip: tooltip,
       isSelected: active,
       style: IconButton.styleFrom(
@@ -177,7 +196,7 @@ class _FormatBarState extends State<FormatBar> {
       final button = InkResponse(
         radius: 22,
         onTap: () {
-          widget.controller.setColor(color);
+          _format(() => widget.controller.setColor(color));
           setState(() => _panel = _Panel.none);
         },
         child: Padding(padding: const EdgeInsets.all(7), child: circle),
@@ -208,7 +227,7 @@ class _FormatBarState extends State<FormatBar> {
           child: InkWell(
             borderRadius: BorderRadius.circular(10),
             onTap: () {
-              widget.controller.setSize(s);
+              _format(() => widget.controller.setSize(s));
               setState(() => _panel = _Panel.none);
             },
             child: Ink(

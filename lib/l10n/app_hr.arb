@@ -214,7 +214,7 @@
   "syncSignInExpired": "Prijava je istekla – prijavite se ponovno u postavkama",
   "desktopSection": "Računalo",
   "textFormatting": "Oblikovanje teksta (test)",
-  "textFormattingSubtitle": "Podebljano, kurziv, podcrtano, boja i veličina za označeni tekst. Probna funkcija: pregled na popisu, Android widgeti, ispis i starije verzije aplikacije prikazuju samo običan tekst.",
+  "textFormattingSubtitle": "Podebljano, kurziv, podcrtano, boja i veličina za označeni tekst. Probna funkcija: pregled na popisu, ispis i starije verzije aplikacije prikazuju samo običan tekst.",
   "formatBold": "Podebljano",
   "formatItalic": "Kurziv",
   "formatUnderline": "Podcrtano",

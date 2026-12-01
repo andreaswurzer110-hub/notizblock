@@ -228,7 +228,7 @@
   "syncSignInExpired": "La sesión ha caducado: vuelve a iniciar sesión en los ajustes",
   "desktopSection": "Escritorio",
   "textFormatting": "Formato de texto (prueba)",
-  "textFormattingSubtitle": "Negrita, cursiva, subrayado, color y tamaño para el texto seleccionado. Función de prueba: la vista previa de la lista, los widgets de Android, la impresión y las versiones anteriores de la app solo muestran texto sin formato.",
+  "textFormattingSubtitle": "Negrita, cursiva, subrayado, color y tamaño para el texto seleccionado. Función de prueba: la vista previa de la lista, la impresión y las versiones anteriores de la app solo muestran texto sin formato.",
   "formatBold": "Negrita",
   "formatItalic": "Cursiva",
   "formatUnderline": "Subrayado",

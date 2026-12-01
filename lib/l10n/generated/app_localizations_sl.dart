@@ -723,7 +723,7 @@ class AppLocalizationsSl extends AppLocalizations {
 
   @override
   String get textFormattingSubtitle =>
-      'Krepko, ležeče, podčrtano, barva in velikost za označeno besedilo. Preizkusna funkcija: predogled na seznamu, gradniki za Android, tiskanje in starejše različice aplikacije prikazujejo le navadno besedilo.';
+      'Krepko, ležeče, podčrtano, barva in velikost za označeno besedilo. Preizkusna funkcija: predogled na seznamu, tiskanje in starejše različice aplikacije prikazujejo le navadno besedilo.';
 
   @override
   String get formatBold => 'Krepko';

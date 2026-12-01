@@ -730,7 +730,7 @@ class AppLocalizationsFr extends AppLocalizations {
 
   @override
   String get textFormattingSubtitle =>
-      'Gras, italique, souligné, couleur et taille pour le texte sélectionné. Fonction de test : l’aperçu dans la liste, les widgets Android, l’impression et les anciennes versions de l’app n’affichent que le texte brut.';
+      'Gras, italique, souligné, couleur et taille pour le texte sélectionné. Fonction de test : l’aperçu dans la liste, l’impression et les anciennes versions de l’app n’affichent que le texte brut.';
 
   @override
   String get formatBold => 'Gras';

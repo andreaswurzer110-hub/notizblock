@@ -724,7 +724,7 @@ class AppLocalizationsSk extends AppLocalizations {
 
   @override
   String get textFormattingSubtitle =>
-      'Tučné, kurzíva, podčiarknutie, farba a veľkosť pre označený text. Testovacia funkcia: náhľad v zozname, widgety Androidu, tlač a staršie verzie aplikácie zobrazujú len obyčajný text.';
+      'Tučné, kurzíva, podčiarknutie, farba a veľkosť pre označený text. Testovacia funkcia: náhľad v zozname, tlač a staršie verzie aplikácie zobrazujú len obyčajný text.';
 
   @override
   String get formatBold => 'Tučné';

@@ -725,7 +725,7 @@ class AppLocalizationsSr extends AppLocalizations {
 
   @override
   String get textFormattingSubtitle =>
-      'Подебљано, курзив, подвучено, боја и величина за означени текст. Пробна функција: преглед на листи, Android виџети, штампање и старије верзије апликације приказују само обичан текст.';
+      'Подебљано, курзив, подвучено, боја и величина за означени текст. Пробна функција: преглед на листи, штампање и старије верзије апликације приказују само обичан текст.';
 
   @override
   String get formatBold => 'Подебљано';
@@ -1479,7 +1479,7 @@ class AppLocalizationsSrLatn extends AppLocalizationsSr {
 
   @override
   String get textFormattingSubtitle =>
-      'Podebljano, kurziv, podvučeno, boja i veličina za označeni tekst. Probna funkcija: pregled na listi, Android vidžeti, štampanje i starije verzije aplikacije prikazuju samo običan tekst.';
+      'Podebljano, kurziv, podvučeno, boja i veličina za označeni tekst. Probna funkcija: pregled na listi, štampanje i starije verzije aplikacije prikazuju samo običan tekst.';
 
   @override
   String get formatBold => 'Podebljano';

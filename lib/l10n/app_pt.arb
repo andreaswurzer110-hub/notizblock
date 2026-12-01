@@ -214,7 +214,7 @@
   "syncSignInExpired": "O login expirou – entre novamente nas configurações",
   "desktopSection": "Computador",
   "textFormatting": "Formatação de texto (teste)",
-  "textFormattingSubtitle": "Negrito, itálico, sublinhado, cor e tamanho para o texto selecionado. Função de teste: a pré-visualização na lista, os widgets Android, a impressão e versões anteriores da app mostram apenas texto simples.",
+  "textFormattingSubtitle": "Negrito, itálico, sublinhado, cor e tamanho para o texto selecionado. Função de teste: a pré-visualização na lista, a impressão e versões anteriores da app mostram apenas texto simples.",
   "formatBold": "Negrito",
   "formatItalic": "Itálico",
   "formatUnderline": "Sublinhado",

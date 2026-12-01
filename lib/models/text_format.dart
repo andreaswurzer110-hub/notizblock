@@ -192,16 +192,36 @@ class TextFormat {
     return '';
   }
 
-  /// Formatierung aus [data] lesen und an [content] anpassen. Fehlende,
-  /// fremde oder kaputte Daten ergeben einfach unformatierten Text.
-  static List<CharStyle> load(String content, String data) {
-    final plain = List<CharStyle>.filled(content.length, CharStyle.plain);
+  /// Die in [data] mitgespeicherte Überschrift ('' wenn keine).
+  static String titleOf(String data) {
+    try {
+      final m = jsonDecode(data);
+      if (m is Map && m[_marker] is int) return m['title'] as String? ?? '';
+    } catch (_) {}
+    return '';
+  }
+
+  /// Formatierung des Notiztextes aus [data] lesen und an [content]
+  /// anpassen. Fehlende, fremde oder kaputte Daten ergeben einfach
+  /// unformatierten Text.
+  static List<CharStyle> load(String content, String data) =>
+      _loadPart(content, data, 'text', 'runs');
+
+  /// Formatierung der Überschrift (seit 1.37.0, Schlüssel `title` +
+  /// `titleRuns`; 1.36.0 kennt sie nicht und lässt sie beim Lesen weg).
+  static List<CharStyle> loadTitle(String title, String data) =>
+      _loadPart(title, data, 'title', 'titleRuns');
+
+  static List<CharStyle> _loadPart(
+      String current, String data, String textKey, String runsKey) {
+    final plain = List<CharStyle>.filled(current.length, CharStyle.plain);
     if (data.isEmpty || !data.startsWith('{')) return plain;
     try {
       final m = jsonDecode(data);
       if (m is! Map || m[_marker] is! int) return plain;
-      final text = m['text'] as String? ?? '';
-      final runs = m['runs'];
+      final text = m[textKey];
+      if (text is! String) return plain;
+      final runs = m[runsKey];
       final styles = <CharStyle>[];
       if (runs is List) {
         for (final r in runs) {
@@ -218,18 +238,44 @@ class TextFormat {
       while (styles.length < text.length) {
         styles.add(CharStyle.plain);
       }
-      if (text == content) return styles;
+      if (text == current) return styles;
       // Text wurde woanders geändert (z.B. mit einer älteren App-Version, die
       // die Formatierung nicht kennt) → Formatierung an den neuen Text anpassen.
-      return realign(text, styles, content);
+      return realign(text, styles, current);
     } catch (_) {
       return plain;
     }
   }
 
-  /// Formatierung für `Note.autopoolData`. Leer, wenn nichts formatiert ist.
-  static String encode(String text, List<CharStyle> styles) {
-    if (styles.every((s) => s.isPlain)) return '';
+  /// Formatierung des Notiztextes allein ('' ohne Formatierung).
+  static String encode(String text, List<CharStyle> styles) =>
+      encodeNote(text: text, styles: styles);
+
+  /// Formatierung für `Note.autopoolData`: Notiztext und – falls formatiert –
+  /// Überschrift. Leer, wenn nichts formatiert ist (unformatierte Notizen
+  /// sehen so aus wie vor 1.36.0).
+  static String encodeNote({
+    required String text,
+    required List<CharStyle> styles,
+    String title = '',
+    List<CharStyle> titleStyles = const [],
+  }) {
+    final textPlain = styles.every((s) => s.isPlain);
+    final titlePlain = titleStyles.every((s) => s.isPlain);
+    if (textPlain && titlePlain) return '';
+    final m = <String, dynamic>{
+      _marker: _version,
+      'text': text,
+      'runs': _runs(text, styles),
+    };
+    if (!titlePlain) {
+      m['title'] = title;
+      m['titleRuns'] = _runs(title, titleStyles);
+    }
+    return jsonEncode(m);
+  }
+
+  static List<Map<String, dynamic>> _runs(String text, List<CharStyle> styles) {
     final runs = <Map<String, dynamic>>[];
     var i = 0;
     while (i < text.length && i < styles.length) {
@@ -240,7 +286,7 @@ class TextFormat {
       runs.add(styles[i]._toJson(j - i));
       i = j;
     }
-    return jsonEncode({_marker: _version, 'text': text, 'runs': runs});
+    return runs;
   }
 
   /// Nur die Läufe (ohne Text) – kompakter Vergleichswert, z.B. für Undo.

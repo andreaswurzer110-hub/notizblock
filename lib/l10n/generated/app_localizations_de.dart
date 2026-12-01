@@ -727,7 +727,7 @@ class AppLocalizationsDe extends AppLocalizations {
 
   @override
   String get textFormattingSubtitle =>
-      'Fett, kursiv, unterstrichen, Farbe und Größe für markierten Text. Testfunktion: Die Vorschau in der Liste, Android-Widgets, Drucken und ältere App-Versionen zeigen nur den reinen Text.';
+      'Fett, kursiv, unterstrichen, Farbe und Größe für markierten Text. Testfunktion: Die Vorschau in der Liste, Drucken und ältere App-Versionen zeigen nur den reinen Text.';
 
   @override
   String get formatBold => 'Fett';

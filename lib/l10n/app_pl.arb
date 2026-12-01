@@ -214,7 +214,7 @@
   "syncSignInExpired": "Logowanie wygasło – zaloguj się ponownie w ustawieniach",
   "desktopSection": "Komputer",
   "textFormatting": "Formatowanie tekstu (test)",
-  "textFormattingSubtitle": "Pogrubienie, kursywa, podkreślenie, kolor i rozmiar zaznaczonego tekstu. Funkcja testowa: podgląd na liście, widżety Androida, drukowanie i starsze wersje aplikacji pokazują tylko zwykły tekst.",
+  "textFormattingSubtitle": "Pogrubienie, kursywa, podkreślenie, kolor i rozmiar zaznaczonego tekstu. Funkcja testowa: podgląd na liście, drukowanie i starsze wersje aplikacji pokazują tylko zwykły tekst.",
   "formatBold": "Pogrubienie",
   "formatItalic": "Kursywa",
   "formatUnderline": "Podkreślenie",

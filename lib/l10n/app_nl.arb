@@ -214,7 +214,7 @@
   "syncSignInExpired": "Aanmelding verlopen – meld je opnieuw aan in de instellingen",
   "desktopSection": "Computer",
   "textFormatting": "Tekstopmaak (test)",
-  "textFormattingSubtitle": "Vet, cursief, onderstreept, kleur en grootte voor geselecteerde tekst. Testfunctie: de voorvertoning in de lijst, Android-widgets, afdrukken en oudere appversies tonen alleen platte tekst.",
+  "textFormattingSubtitle": "Vet, cursief, onderstreept, kleur en grootte voor geselecteerde tekst. Testfunctie: de voorvertoning in de lijst, afdrukken en oudere appversies tonen alleen platte tekst.",
   "formatBold": "Vet",
   "formatItalic": "Cursief",
   "formatUnderline": "Onderstreept",

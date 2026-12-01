@@ -724,7 +724,7 @@ class AppLocalizationsPl extends AppLocalizations {
 
   @override
   String get textFormattingSubtitle =>
-      'Pogrubienie, kursywa, podkreślenie, kolor i rozmiar zaznaczonego tekstu. Funkcja testowa: podgląd na liście, widżety Androida, drukowanie i starsze wersje aplikacji pokazują tylko zwykły tekst.';
+      'Pogrubienie, kursywa, podkreślenie, kolor i rozmiar zaznaczonego tekstu. Funkcja testowa: podgląd na liście, drukowanie i starsze wersje aplikacji pokazują tylko zwykły tekst.';
 
   @override
   String get formatBold => 'Pogrubienie';
