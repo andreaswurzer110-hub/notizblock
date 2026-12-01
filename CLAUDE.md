@@ -105,6 +105,18 @@ Vollständige alte Fassung dieser Datei: `docs/archiv/CLAUDE.md.vollstaendig-202
 
 ## Offen fürs nächste Release
 
+- **1.37.1 (2026-12-01) – nur Android: Fett im Widget auch mit Xiaomis Schrift „MiSans“.** Die
+  Nutzerin (Redmi Note 11 Pro) schickte Bilder: Widget-Überschrift nicht fett, Text dünn, in der App
+  normal. Auf Andis Redmi Note 12S (HyperOS 2) nachgestellt: mit Schrift „MiSans“ statt „Default“
+  verschwindet jedes Fett aus `textStyle`, `textFontWeight 700` und `StyleSpan(BOLD)` – also auch das
+  Fett der neuen Formatierung. Test-Widget mit 15 Varianten (per USB-Debugging, danach wieder
+  deinstalliert): fett bleibt nur, was die Schrift über den Familiennamen neu anfordert –
+  `TextAppearanceSpan("sans-serif", BOLD)`. Eingebaut in `WidgetFett.kt`, genutzt für Überschrift
+  (Notiz-Widget), Fett der Formatierung und Ordnernamen (Ordner-Widget). Eine mitgelieferte Schrift
+  hilft nicht (Widgets laufen im eingeschränkten Kontext, siehe Stolpersteine). Gegenprobe im Emulator
+  mit Standardschrift: sieht aus wie vorher; alle 366 Tests grün. Windows/Linux bleiben auf 1.37.0.
+  **Noch nicht ausgeliefert** – wartet auf Andis OK; danach auf seinem Redmi mit MiSans prüfen.
+
 - **1.37.0 (2026-12-01) – Formatierung auch im Notizzettel, im Android-Widget und für die
   Überschrift, alle Plattformen.** Andi nach 1.36.0: „am Desktop nutze ich fast nur die Widgets“
   (Notizzettel hatten keine Leiste), „warum wird es im Android-Widget nicht angezeigt“, „die

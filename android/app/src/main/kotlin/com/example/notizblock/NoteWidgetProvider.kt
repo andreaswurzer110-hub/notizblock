@@ -144,8 +144,8 @@ class NoteWidgetProvider : AppWidgetProvider() {
 
                     val format = formatData(note)
                     views.setTextViewText(R.id.widget_title,
-                        if (title.isNotEmpty()) formatted(format, "title", "titleRuns", title)
-                        else context.getString(R.string.empty_note))
+                        if (title.isNotEmpty()) formatted(format, "title", "titleRuns", title, baseBold = true)
+                        else widgetBold(context.getString(R.string.empty_note)))
                     views.setTextViewText(R.id.widget_content,
                         formatted(format, "text", "runs", content))
                     // Zeit/Datum durchstreichen, wenn nicht bei Drive angemeldet
@@ -299,14 +299,18 @@ class NoteWidgetProvider : AppWidgetProvider() {
             }
         }
 
+        // [baseBold]: ganzer Text fett (Überschrift) – per Span, nicht nur über
+        // textStyle im Layout, damit es Xiaomis „MiSans“ übersteht (WidgetFett.kt).
         private fun formatted(
-            data: JSONObject?, textKey: String, runsKey: String, text: String
+            data: JSONObject?, textKey: String, runsKey: String, text: String,
+            baseBold: Boolean = false
         ): CharSequence {
-            if (data == null || data.isNull(textKey)) return text
-            if (data.optString(textKey, "") != text) return text
-            val runs = data.optJSONArray(runsKey) ?: return text
+            val plain: CharSequence = if (baseBold) widgetBold(text) else text
+            if (data == null || data.isNull(textKey)) return plain
+            if (data.optString(textKey, "") != text) return plain
+            val runs = data.optJSONArray(runsKey) ?: return plain
             return try {
-                val styled = SpannableString(text)
+                val styled = SpannableString(plain)
                 val flags = Spannable.SPAN_EXCLUSIVE_EXCLUSIVE
                 var pos = 0
                 for (i in 0 until runs.length()) {
@@ -317,13 +321,12 @@ class NoteWidgetProvider : AppWidgetProvider() {
                     if (pos >= end) break
                     val bold = run.optInt("b", 0) == 1
                     val italic = run.optInt("i", 0) == 1
-                    if (bold || italic) {
-                        val style = when {
-                            bold && italic -> Typeface.BOLD_ITALIC
-                            bold -> Typeface.BOLD
-                            else -> Typeface.ITALIC
-                        }
-                        styled.setSpan(StyleSpan(style), pos, end, flags)
+                    // Fett über den Familiennamen anfordern (StyleSpan(BOLD) bleibt
+                    // bei MiSans normal stark); reines Kursiv geht per StyleSpan.
+                    if (bold || (italic && baseBold)) {
+                        styled.setSpan(widgetBoldSpan(italic), pos, end, flags)
+                    } else if (italic) {
+                        styled.setSpan(StyleSpan(Typeface.ITALIC), pos, end, flags)
                     }
                     if (run.optInt("u", 0) == 1) styled.setSpan(UnderlineSpan(), pos, end, flags)
                     val color = if (run.isNull("c")) "" else run.optString("c", "")
@@ -341,7 +344,7 @@ class NoteWidgetProvider : AppWidgetProvider() {
                 }
                 styled
             } catch (e: Exception) {
-                text
+                plain
             }
         }
 
