@@ -111,9 +111,18 @@ Vollständige alte Fassung dieser Datei: `docs/archiv/CLAUDE.md.vollstaendig-202
   hatten nur deutsche Texte („auswaehlen“) → `scripts/android_widget_strings.py`, dazu
   `localeConfig`. MSIX meldet alle 26 Sprachcodes. Store-Texte aller Sprachen in
   `store/store-texte.json`. Geprüft: alle Tests (neu `text_scale_languages_test.dart`,
-  208 Fälle), Bilder in ar/hu/el/ru angesehen. **Offen:** englische Play-Bilder
-  (`store/en/`), bis dahin zeigt Play in fremden Sprachen die deutschen Bilder;
-  MS-Store-Einträge im Partner Center.
+  208 Fälle), Bilder in ar/hu/el/ru angesehen. **Ausgeliefert 2026-12-01 auf Andis Wort („mache den
+  Notizblock fertig“):** Play **interner Test** (`+13500`, Tag `v1.35.0.0`), Windows hier
+  installiert (alle 4 Notizzettel wieder da), Store-MSIX `E:\Notizblock-1.35.0.0-Store.msix`,
+  Snap Rev. **56** in **edge**. Partner Center: Einreichung 23 als Entwurf angelegt, Einträge
+  en-US und de-AT (Beschreibung, Neuigkeiten, Kurzbeschreibung, 14 Merkmale) auf 25 Sprachen
+  gebracht – Andi zieht die MSIX hinein und reicht ein. Das Paket meldet 26 Sprachen; die
+  neuen Paketsprachen erscheinen unter „Store listings“ ohne Eintrag → entfernen (wie de-DE)
+  oder später füllen (Texte stehen in `store/store-texte.json`; im neuen Partner Center gibt es
+  keinen Tabellen-Import mehr, jede Sprache braucht mind. ein Bild).
+  **Offen:** Play-Eintrag in 25 Sprachen (`scripts/play_listing.py`) erst beim Heben in
+  Produktion; englische Play-Bilder (`store/en/`) fehlen, bis dahin zeigt Play in fremden
+  Sprachen die deutschen Bilder; Snap stable und Produktion auf Andis Wort.
 
 - **1.34.1 (2026-11-29) – Windows + Linux: kein falscher Konflikt mehr am PC.** Andi tippte am
   PC in „Plan“ (beide Geräte vorher auf demselben Stand) und bekam am PC die rote
