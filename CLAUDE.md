@@ -119,8 +119,11 @@ Vollständige alte Fassung dieser Datei: `docs/archiv/CLAUDE.md.vollstaendig-202
   weitertippen, Wort markieren → rot + sehr groß, Zeile wächst mit; Leiste über 3-Tasten- und
   Gestennavigation, `font_scale 2.0` passt. Dabei gefunden: Schalter war nach App-Neustart aus –
   `SettingsStore` liest am Handy nur `_managedKeys` → Key eingetragen, neu
-  `test/settings_store_keys_test.dart` prüft alle Keys. **Noch nicht ausgeliefert** – wartet auf
-  Andis OK.
+  `test/settings_store_keys_test.dart` prüft alle Keys. **Ausgeliefert 2026-12-01 auf Andis Wort
+  („Ja, ausliefern“):** Play **interner Test** (`+13600`, Tag `v1.36.0.0`, Store-Upload-Lauf grün),
+  Windows hier installiert (alle 4 Notizzettel wieder da), Store-MSIX
+  `E:\Notizblock-1.36.0.0-Store.msix` reicht Andi im Partner Center ein, Snap Rev. **57** in **edge**.
+  Offen: Snap stable und Play-Produktion auf Andis Wort; Rückmeldung der Nutzerin abwarten.
 
 - **1.35.0 (2026-11-30) – 25 Sprachen, alle Plattformen (Andis Wunsch: alle öffentlichen
   Apps mit denselben Sprachen, `Apps/Sprachen-Vorgabe.md`).** Neu: cs, da, hr, hu, ro, sq,
