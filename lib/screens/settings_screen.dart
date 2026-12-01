@@ -14,6 +14,7 @@ import 'package:url_launcher/url_launcher.dart';
 import 'package:in_app_purchase/in_app_purchase.dart' show ProductDetails;
 import '../app_info.dart';
 import '../utils/date_display.dart';
+import '../utils/sync_text.dart';
 
 class SettingsScreen extends StatefulWidget {
   const SettingsScreen({super.key});
@@ -97,7 +98,9 @@ class _SettingsScreenState extends State<SettingsScreen> {
             leading: const Icon(Icons.language),
             title: Text(l10n.language),
             subtitle: Text(
-              SettingsProvider.getLanguageName(settings.locale.languageCode),
+              settings.locale == null
+                  ? '${l10n.languageSystem} (${SettingsProvider.getLanguageName(SettingsProvider.effectiveLocale(null))})'
+                  : SettingsProvider.getLanguageName(settings.locale!),
             ),
             trailing: const Icon(Icons.chevron_right),
             onTap: () => _showLanguageDialog(context, settings, l10n),
@@ -176,7 +179,7 @@ class _SettingsScreenState extends State<SettingsScreen> {
 
           // Desktop (Windows / Linux)
           if (_isDesktop) ...[
-            _buildSectionHeader('Desktop'),
+            _buildSectionHeader(l10n.desktopSection),
             SwitchListTile(
               secondary: const Icon(Icons.power_settings_new),
               title: Text(l10n.autostart),
@@ -507,16 +510,20 @@ class _SettingsScreenState extends State<SettingsScreen> {
           borderRadius: BorderRadius.circular(20),
         ),
         title: Text(l10n.language),
-        // Scrollbar + begrenzte Höhe: Bei 13 Sprachen passt die Liste sonst
+        // Scrollbar + begrenzte Höhe: Bei 25 Sprachen passt die Liste sonst
         // nicht ins Fenster und die letzten Einträge sind abgeschnitten.
+        // Ganz oben „Gerätesprache“ (null), darunter die Sprachen mit ihrem
+        // eigenen Namen.
         content: DialogBody(
           child: Column(
             mainAxisSize: MainAxisSize.min,
-            children: SettingsProvider.supportedLocales.map((locale) {
+            children: <Locale?>[null, ...SettingsProvider.supportedLocales]
+                .map((locale) {
               final isSelected = locale == settings.locale;
               return ListTile(
-                title:
-                    Text(SettingsProvider.getLanguageName(locale.languageCode)),
+                title: Text(locale == null
+                    ? l10n.languageSystem
+                    : SettingsProvider.getLanguageName(locale)),
                 trailing: isSelected ? const Icon(Icons.check) : null,
                 shape: RoundedRectangleBorder(
                   borderRadius: BorderRadius.circular(12),
@@ -668,7 +675,7 @@ class _SettingsScreenState extends State<SettingsScreen> {
       } else {
         ScaffoldMessenger.of(context).showSnackBar(
           SnackBar(
-            content: Text('${l10n.syncFailed}: ${result.message}'),
+            content: Text(syncFailureText(l10n, result)),
             behavior: SnackBarBehavior.floating,
             duration: const Duration(seconds: 8),
           ),

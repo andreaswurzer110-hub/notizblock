@@ -205,5 +205,12 @@
   "conflictDetected": "Конфликт: заметка «{title}» изменена на двух устройствах. Проверьте прежнюю версию.",
   "conflictDetectedMulti": "Конфликт: на двух устройствах изменено заметок: {count}. Проверьте прежние версии.",
   "yesterday": "Вчера",
-  "pinned": "Закреплено"
+  "pinned": "Закреплено",
+  "languageSystem": "Язык устройства",
+  "openAsStickyNote": "Открыть как стикер",
+  "openAsStickyNoteSubtitle": "Открывается в отдельном окне",
+  "syncBusyOtherWindow": "Синхронизация уже идёт в другом окне",
+  "syncFolderFailed": "Не удалось создать папку на Google Диске",
+  "syncSignInExpired": "Срок входа истёк — войдите снова в настройках",
+  "desktopSection": "Компьютер"
 }

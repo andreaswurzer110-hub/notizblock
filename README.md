@@ -18,7 +18,7 @@ Notizblock AW – eine schlichte, mehrsprachige Notiz-App mit Home-Screen-Widget
 - 📱 **Home-Screen Widgets** - Einzelne Notizen als Post-it auf dem Startbildschirm (Android)
 - ☁️ **Google Drive Backup** - Automatische und manuelle Sicherung
 - 🔄 **Plattformübergreifende Synchronisierung** - Zwischen Android, Windows und Linux
-- 🌍 **Mehrsprachig** - Deutsch, Englisch, Spanisch, Französisch, Italienisch
+- 🌍 **25 Sprachen** - startet in der Gerätesprache (sonst Englisch), in den Einstellungen umstellbar
 - 🌗 **Dark Mode** - Hell, Dunkel oder System
 
 ## Systemanforderungen
@@ -148,12 +148,29 @@ Die Daten werden als JSON-Datei im Ordner "Notizblock Backup" in Google Drive ge
 2. Melde dich auf jedem Gerät mit demselben Google-Konto an
 3. Nutze "Synchronisieren" um Notizen zwischen Geräten zu teilen
 
-## Weitere Sprachen hinzufügen
+## Sprachen
 
-1. Erstelle eine neue ARB-Datei in `lib/l10n/` (z.B. `app_fr.arb`)
-2. Kopiere den Inhalt von `app_en.arb` und übersetze
-3. Füge die Locale in `lib/providers/settings_provider.dart` hinzu
-4. Führe `flutter gen-l10n` aus
+Seit 1.35.0 dieselben 25 Sprachen wie alle öffentlichen Apps von Andreas
+(Vorgabe: `Apps/Sprachen-Vorgabe.md`): de, en, cs, da, es, fr,
+hr, it, hu, nl, pl, pt, ro, sq, sk, sl, Serbisch lateinisch, tr, el, bg, ru,
+Serbisch kyrillisch, uk, ar, zh, ja.
+
+- **Erster Start:** Gerätesprache, sonst Englisch (`SettingsProvider.resolveLocale`;
+  Bosnisch → Kroatisch, Montenegrinisch → Serbisch lateinisch). Oberster Eintrag
+  der Sprachauswahl: „Gerätesprache“. Bis 1.34 startete die App fest auf Deutsch.
+- **Neuer Text:** Schlüssel in ALLE `lib/l10n/app_*.arb` (Vorlage `app_de.arb`),
+  dann `python scripts/sr_latn.py` (erzeugt `app_sr_Latn.arb` aus `app_sr.arb`)
+  und `flutter gen-l10n`. `test/l10n_arb_keys_test.dart` prüft die Schlüssel.
+- **Android-Widgets:** eigene Texte in `android/app/src/main/res/values*/` –
+  erzeugt von `python scripts/android_widget_strings.py` (dort ändern, nicht in
+  den XML-Dateien), samt `res/xml/locales_config.xml` für die Android-Einstellung
+  „App-Sprache“. `values` ohne Sprache ist Englisch.
+- **Arabisch** läuft von rechts nach links; `test/text_scale_languages_test.dart`
+  prüft große Schrift und Ränder in allen Sprachen (mit Segoe UI/YaHei/Yu Gothic
+  aus Windows als Ersatzschrift).
+- **Store-Texte:** `python scripts/store_texte.py` baut `store/store-texte.json`
+  (Play + Microsoft Store, alle Sprachen) aus übersetzten Bausteinen;
+  `python scripts/play_listing.py` überträgt sie nach Play.
 
 ## Release Build
 

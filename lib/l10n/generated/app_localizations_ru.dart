@@ -694,4 +694,26 @@ class AppLocalizationsRu extends AppLocalizations {
 
   @override
   String get pinned => 'Закреплено';
+
+  @override
+  String get languageSystem => 'Язык устройства';
+
+  @override
+  String get openAsStickyNote => 'Открыть как стикер';
+
+  @override
+  String get openAsStickyNoteSubtitle => 'Открывается в отдельном окне';
+
+  @override
+  String get syncBusyOtherWindow => 'Синхронизация уже идёт в другом окне';
+
+  @override
+  String get syncFolderFailed => 'Не удалось создать папку на Google Диске';
+
+  @override
+  String get syncSignInExpired =>
+      'Срок входа истёк — войдите снова в настройках';
+
+  @override
+  String get desktopSection => 'Компьютер';
 }

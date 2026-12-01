@@ -700,4 +700,28 @@ class AppLocalizationsFr extends AppLocalizations {
 
   @override
   String get pinned => 'Épinglée';
+
+  @override
+  String get languageSystem => 'Langue de l’appareil';
+
+  @override
+  String get openAsStickyNote => 'Ouvrir comme pense-bête';
+
+  @override
+  String get openAsStickyNoteSubtitle => 'S’ouvre dans sa propre fenêtre';
+
+  @override
+  String get syncBusyOtherWindow =>
+      'Une synchronisation est déjà en cours dans une autre fenêtre';
+
+  @override
+  String get syncFolderFailed =>
+      'Impossible de créer le dossier dans Google Drive';
+
+  @override
+  String get syncSignInExpired =>
+      'Connexion expirée – veuillez vous reconnecter dans les paramètres';
+
+  @override
+  String get desktopSection => 'Ordinateur';
 }

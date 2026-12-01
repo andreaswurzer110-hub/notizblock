@@ -698,4 +698,27 @@ class AppLocalizationsNl extends AppLocalizations {
 
   @override
   String get pinned => 'Vastgezet';
+
+  @override
+  String get languageSystem => 'Apparaattaal';
+
+  @override
+  String get openAsStickyNote => 'Openen als plaknotitie';
+
+  @override
+  String get openAsStickyNoteSubtitle => 'Opent in een eigen venster';
+
+  @override
+  String get syncBusyOtherWindow =>
+      'Er wordt al gesynchroniseerd in een ander venster';
+
+  @override
+  String get syncFolderFailed => 'Kan de map in Google Drive niet aanmaken';
+
+  @override
+  String get syncSignInExpired =>
+      'Aanmelding verlopen – meld je opnieuw aan in de instellingen';
+
+  @override
+  String get desktopSection => 'Computer';
 }

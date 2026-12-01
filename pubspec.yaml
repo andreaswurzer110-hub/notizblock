@@ -8,7 +8,7 @@ publish_to: 'none'
 # auf allen Kanälen, s. kAppVersionDisplay). Ausnahme: ein NUR-mobiler Hotfix
 # nutzt die 4. Stelle (1.25.6.1 → 12561) und wird per --build-name am AAB-Build
 # gesetzt, da pubspec keine 4. Stelle führen kann.
-version: 1.34.1+13401
+version: 1.35.0+13500
 
 environment:
   sdk: '>=3.0.0 <4.0.0'
@@ -132,13 +132,14 @@ msix_config:
   # (Add-AppxPackage ohne vorheriges Remove) → Taskleisten-/Startmenü-Pin bleibt.
   # Bei jedem Release Minor/Patch hochzählen; bei schnellen lokalen Re-Builds
   # derselben Release-Version die 4. Stelle (Revision) erhöhen.
-  msix_version: 1.34.1.0
+  msix_version: 1.35.0.0
   logo_path: assets/icon/icon_full.png
   # Sprachen, die das Paket als unterstützt meldet (ohne Angabe nur en-us).
   # Mit den Store-EINTRÄGEN hat das nichts zu tun: Die legt das Partner Center
   # auch für weitere Sprachen an – der deutsche Eintrag lief jahrelang mit
   # reinen en-us-Paketen (am 2026-10-06 nachgeprüft, eine Fehlannahme von mir).
-  languages: de-de, en-us
+  # Seit 1.35.0 alle 25 Sprachen der App (Apps/Sprachen-Vorgabe.md).
+  languages: de-de, en-us, cs-cz, da-dk, es-es, fr-fr, hr-hr, it-it, hu-hu, nl-nl, pl-pl, pt-br, ro-ro, sq-al, sk-sk, sl-si, sr-latn-rs, tr-tr, el-gr, bg-bg, ru-ru, sr-cyrl-rs, uk-ua, ar-sa, zh-cn, ja-jp
   capabilities: internetClient
   architecture: x64
   certificate_path: certs/notizblock_test.pfx

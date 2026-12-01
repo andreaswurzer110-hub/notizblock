@@ -1,0 +1,15 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="widget_name">Widget shënimi</string>
+    <string name="widget_description">Shfaq një shënim në ekranin bazë</string>
+    <string name="select_note">Zgjidh shënimin</string>
+    <string name="empty_note">Shënim bosh</string>
+    <string name="no_notes">Ende nuk ka shënime</string>
+    <string name="widget_home">Hap menynë kryesore</string>
+    <string name="widget_sync">Sinkronizo tani</string>
+    <string name="folder_widget_name">Widget dosjeje</string>
+    <string name="folder_widget_description">Hap aplikacionin drejtpërdrejt në një dosje</string>
+    <string name="select_folder">Zgjidh dosjen</string>
+    <string name="no_folders">Ende nuk ka dosje</string>
+    <string name="all_notes">Të gjitha shënimet</string>
+</resources>

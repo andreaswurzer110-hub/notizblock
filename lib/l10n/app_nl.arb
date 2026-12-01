@@ -205,5 +205,12 @@
   "conflictDetected": "Conflict: “{title}” is op twee apparaten gewijzigd. Bekijk de eerdere versie.",
   "conflictDetectedMulti": "Conflict: {count} notities zijn op twee apparaten gewijzigd. Bekijk de eerdere versies.",
   "yesterday": "Gisteren",
-  "pinned": "Vastgezet"
+  "pinned": "Vastgezet",
+  "languageSystem": "Apparaattaal",
+  "openAsStickyNote": "Openen als plaknotitie",
+  "openAsStickyNoteSubtitle": "Opent in een eigen venster",
+  "syncBusyOtherWindow": "Er wordt al gesynchroniseerd in een ander venster",
+  "syncFolderFailed": "Kan de map in Google Drive niet aanmaken",
+  "syncSignInExpired": "Aanmelding verlopen – meld je opnieuw aan in de instellingen",
+  "desktopSection": "Computer"
 }

@@ -1,0 +1,15 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="widget_name">Widget σημείωσης</string>
+    <string name="widget_description">Εμφανίζει μια σημείωση στην αρχική οθόνη</string>
+    <string name="select_note">Επιλογή σημείωσης</string>
+    <string name="empty_note">Κενή σημείωση</string>
+    <string name="no_notes">Δεν υπάρχουν ακόμη σημειώσεις</string>
+    <string name="widget_home">Άνοιγμα κύριου μενού</string>
+    <string name="widget_sync">Συγχρονισμός τώρα</string>
+    <string name="folder_widget_name">Widget φακέλου</string>
+    <string name="folder_widget_description">Ανοίγει την εφαρμογή απευθείας σε έναν φάκελο</string>
+    <string name="select_folder">Επιλογή φακέλου</string>
+    <string name="no_folders">Δεν υπάρχουν ακόμη φάκελοι</string>
+    <string name="all_notes">Όλες οι σημειώσεις</string>
+</resources>

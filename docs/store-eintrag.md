@@ -1,6 +1,12 @@
 # Store-Eintrag Google Play (de-DE)
 
-Quelle für `scripts/play_listing.py` (überträgt Texte und Bilder per
+**Seit 1.35.0 (25 Sprachen) liegen die Texte aller Sprachen in
+`store/store-texte.json`, erzeugt von `scripts/store_texte.py` – dort ändern.**
+`scripts/play_listing.py` überträgt sie samt Bildern (Deutsch aus `store/`,
+alle anderen Sprachen aus `store/en/`, falls vorhanden). Der Text unten ist der
+deutsche Stand von 1.34 zum Nachlesen.
+
+Früher Quelle für `scripts/play_listing.py` (überträgt Texte und Bilder per
 Play-Developer-API). Bilder liegen unter `store/`; wie sie entstehen, steht
 unten. Überarbeitet am 2026-10-05 (vorher: kurzer Text aus der Testphase,
 übermalte Bildschirmfotos).

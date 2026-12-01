@@ -205,5 +205,12 @@
   "conflictDetected": "Konflikt: notatka „{title}” została zmieniona na dwóch urządzeniach. Sprawdź wcześniejszą wersję.",
   "conflictDetectedMulti": "Konflikt: liczba notatek zmienionych na dwóch urządzeniach: {count}. Sprawdź wcześniejsze wersje.",
   "yesterday": "Wczoraj",
-  "pinned": "Przypięta"
+  "pinned": "Przypięta",
+  "languageSystem": "Język urządzenia",
+  "openAsStickyNote": "Otwórz jako karteczkę",
+  "openAsStickyNoteSubtitle": "Otwiera się w osobnym oknie",
+  "syncBusyOtherWindow": "Synchronizacja trwa już w innym oknie",
+  "syncFolderFailed": "Nie udało się utworzyć folderu na Google Drive",
+  "syncSignInExpired": "Logowanie wygasło – zaloguj się ponownie w ustawieniach",
+  "desktopSection": "Komputer"
 }

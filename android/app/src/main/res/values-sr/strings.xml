@@ -1,0 +1,15 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="widget_name">Виџет белешке</string>
+    <string name="widget_description">Приказује белешку на почетном екрану</string>
+    <string name="select_note">Изабери белешку</string>
+    <string name="empty_note">Празна белешка</string>
+    <string name="no_notes">Још нема белешки</string>
+    <string name="widget_home">Отвори главни мени</string>
+    <string name="widget_sync">Синхронизуј сада</string>
+    <string name="folder_widget_name">Виџет фасцикле</string>
+    <string name="folder_widget_description">Отвара апликацију директно у фасцикли</string>
+    <string name="select_folder">Изабери фасциклу</string>
+    <string name="no_folders">Још нема фасцикли</string>
+    <string name="all_notes">Све белешке</string>
+</resources>

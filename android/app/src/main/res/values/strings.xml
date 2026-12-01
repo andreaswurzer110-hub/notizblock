@@ -1,16 +1,16 @@
-﻿<?xml version="1.0" encoding="utf-8"?>
+<?xml version="1.0" encoding="utf-8"?>
 <resources>
     <string name="app_name">Notizblock AW</string>
-    <string name="widget_name">Notiz Widget</string>
-    <string name="widget_description">Zeigt eine Notiz auf dem Startbildschirm an</string>
-    <string name="select_note">Notiz auswaehlen</string>
-    <string name="empty_note">Leere Notiz</string>
-    <string name="no_notes">Keine Notizen vorhanden</string>
-    <string name="widget_home">Hauptmenue oeffnen</string>
-    <string name="widget_sync">Jetzt synchronisieren</string>
-    <string name="folder_widget_name">Ordner Widget</string>
-    <string name="folder_widget_description">Oeffnet die App direkt in einem Ordner</string>
-    <string name="select_folder">Ordner auswaehlen</string>
-    <string name="no_folders">Keine Ordner vorhanden</string>
-    <string name="all_notes">Alle Notizen</string>
+    <string name="widget_name">Note widget</string>
+    <string name="widget_description">Shows a note on the home screen</string>
+    <string name="select_note">Select note</string>
+    <string name="empty_note">Empty note</string>
+    <string name="no_notes">No notes yet</string>
+    <string name="widget_home">Open main menu</string>
+    <string name="widget_sync">Sync now</string>
+    <string name="folder_widget_name">Folder widget</string>
+    <string name="folder_widget_description">Opens the app directly in a folder</string>
+    <string name="select_folder">Select folder</string>
+    <string name="no_folders">No folders yet</string>
+    <string name="all_notes">All notes</string>
 </resources>

@@ -640,7 +640,10 @@ class GoogleDriveService {
   // Versions-Historie. Lädt/überträgt nur, was sich seit dem letzten Sync ändert.
   Future<SyncResult> synchronize() async {
     if (_driveApi == null) {
-      return SyncResult(success: false, message: 'Nicht angemeldet');
+      return SyncResult(
+          success: false,
+          message: 'Nicht angemeldet',
+          failure: SyncFailure.notSignedIn);
     }
     // Läuft schon ein Sync (Auto + manuell gleichzeitig)? Dann denselben
     // mitbenutzen statt mit "läuft bereits" fehlzuschlagen.
@@ -662,7 +665,8 @@ class GoogleDriveService {
     return result ??
         SyncResult(
             success: false,
-            message: 'Abgleich läuft gerade in einem anderen Fenster');
+            message: 'Abgleich läuft gerade in einem anderen Fenster',
+            failure: SyncFailure.busy);
   }
 
   Future<SyncResult> _doSynchronize({bool allowAuthRetry = true}) async {
@@ -670,7 +674,9 @@ class GoogleDriveService {
       final rootId = await _getOrCreateBackupFolder();
       if (rootId == null) {
         return SyncResult(
-            success: false, message: 'Ordner konnte nicht erstellt werden');
+            success: false,
+            message: 'Ordner konnte nicht erstellt werden',
+            failure: SyncFailure.folder);
       }
       final notesFolderId = await _getOrCreateSubfolder(rootId, _notesFolderName);
       final tombFolderId =
@@ -681,7 +687,9 @@ class GoogleDriveService {
           tombFolderId == null ||
           historyFolderId == null) {
         return SyncResult(
-            success: false, message: 'Unterordner konnten nicht erstellt werden');
+            success: false,
+            message: 'Unterordner konnten nicht erstellt werden',
+            failure: SyncFailure.folder);
       }
 
       final prefs = await SharedPreferences.getInstance();
@@ -938,10 +946,14 @@ class GoogleDriveService {
         await _handleAuthFailure();
         return SyncResult(
             success: false,
-            message: 'Anmeldung abgelaufen – bitte in den Einstellungen neu anmelden');
+            message: 'Anmeldung abgelaufen – bitte in den Einstellungen neu anmelden',
+            failure: SyncFailure.signInExpired);
       }
       return SyncResult(
-          success: false, message: 'Synchronisierung fehlgeschlagen: $e');
+          success: false,
+          message: 'Synchronisierung fehlgeschlagen: $e',
+          failure: SyncFailure.error,
+          detail: '$e');
     }
   }
 
@@ -1586,9 +1598,19 @@ class GoogleDriveService {
   }
 }
 
+/// Warum ein Abgleich nicht geklappt hat – die Oberfläche zeigt dazu einen
+/// Text in der gewählten Sprache (seit 1.35.0; vorher fester deutscher Text).
+enum SyncFailure { notSignedIn, busy, folder, signInExpired, error }
+
 class SyncResult {
   final bool success;
+  /// Deutscher Text fürs Protokoll. Für die Oberfläche [failure] nehmen und
+  /// über `syncFailureText` (utils/sync_text.dart) übersetzen.
   final String message;
+  /// Art des Fehlers (null bei Erfolg).
+  final SyncFailure? failure;
+  /// Technische Fehlermeldung bei [SyncFailure.error] (Ausnahmetext).
+  final String? detail;
   final int uploadedCount;
   final int downloadedCount;
   /// Notizen, die seit dem letzten Abgleich auf BEIDEN Seiten geändert wurden.
@@ -1599,6 +1621,8 @@ class SyncResult {
   SyncResult({
     required this.success,
     required this.message,
+    this.failure,
+    this.detail,
     this.uploadedCount = 0,
     this.downloadedCount = 0,
     this.conflicts = const [],

@@ -694,4 +694,27 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get pinned => 'Pinned';
+
+  @override
+  String get languageSystem => 'Device language';
+
+  @override
+  String get openAsStickyNote => 'Open as sticky note';
+
+  @override
+  String get openAsStickyNoteSubtitle => 'Opens in its own window';
+
+  @override
+  String get syncBusyOtherWindow =>
+      'A sync is already running in another window';
+
+  @override
+  String get syncFolderFailed => 'Could not create the folder in Google Drive';
+
+  @override
+  String get syncSignInExpired =>
+      'Sign-in expired – please sign in again in the settings';
+
+  @override
+  String get desktopSection => 'Desktop';
 }

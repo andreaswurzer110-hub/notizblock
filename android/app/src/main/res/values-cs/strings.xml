@@ -1,0 +1,15 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="widget_name">Widget poznámky</string>
+    <string name="widget_description">Zobrazí poznámku na domovské obrazovce</string>
+    <string name="select_note">Vybrat poznámku</string>
+    <string name="empty_note">Prázdná poznámka</string>
+    <string name="no_notes">Zatím žádné poznámky</string>
+    <string name="widget_home">Otevřít hlavní nabídku</string>
+    <string name="widget_sync">Synchronizovat nyní</string>
+    <string name="folder_widget_name">Widget složky</string>
+    <string name="folder_widget_description">Otevře aplikaci přímo ve složce</string>
+    <string name="select_folder">Vybrat složku</string>
+    <string name="no_folders">Zatím žádné složky</string>
+    <string name="all_notes">Všechny poznámky</string>
+</resources>

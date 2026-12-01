@@ -205,5 +205,12 @@
   "conflictDetected": "Çakışma: “{title}” iki cihazda değiştirildi. Lütfen önceki sürümü inceleyin.",
   "conflictDetectedMulti": "Çakışma: {count} not iki cihazda değiştirildi. Lütfen önceki sürümleri inceleyin.",
   "yesterday": "Dün",
-  "pinned": "Sabitlendi"
+  "pinned": "Sabitlendi",
+  "languageSystem": "Cihaz dili",
+  "openAsStickyNote": "Yapışkan not olarak aç",
+  "openAsStickyNoteSubtitle": "Kendi penceresinde açılır",
+  "syncBusyOtherWindow": "Başka bir pencerede zaten eşitleme yapılıyor",
+  "syncFolderFailed": "Google Drive’da klasör oluşturulamadı",
+  "syncSignInExpired": "Oturumun süresi doldu – lütfen ayarlardan yeniden oturum açın",
+  "desktopSection": "Bilgisayar"
 }

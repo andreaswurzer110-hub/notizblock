@@ -1,0 +1,15 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="widget_name">Notitiewidget</string>
+    <string name="widget_description">Toont een notitie op het startscherm</string>
+    <string name="select_note">Notitie kiezen</string>
+    <string name="empty_note">Lege notitie</string>
+    <string name="no_notes">Nog geen notities</string>
+    <string name="widget_home">Hoofdmenu openen</string>
+    <string name="widget_sync">Nu synchroniseren</string>
+    <string name="folder_widget_name">Mapwidget</string>
+    <string name="folder_widget_description">Opent de app direct in een map</string>
+    <string name="select_folder">Map kiezen</string>
+    <string name="no_folders">Nog geen mappen</string>
+    <string name="all_notes">Alle notities</string>
+</resources>

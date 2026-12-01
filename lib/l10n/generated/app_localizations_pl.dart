@@ -695,4 +695,27 @@ class AppLocalizationsPl extends AppLocalizations {
 
   @override
   String get pinned => 'Przypięta';
+
+  @override
+  String get languageSystem => 'Język urządzenia';
+
+  @override
+  String get openAsStickyNote => 'Otwórz jako karteczkę';
+
+  @override
+  String get openAsStickyNoteSubtitle => 'Otwiera się w osobnym oknie';
+
+  @override
+  String get syncBusyOtherWindow => 'Synchronizacja trwa już w innym oknie';
+
+  @override
+  String get syncFolderFailed =>
+      'Nie udało się utworzyć folderu na Google Drive';
+
+  @override
+  String get syncSignInExpired =>
+      'Logowanie wygasło – zaloguj się ponownie w ustawieniach';
+
+  @override
+  String get desktopSection => 'Komputer';
 }

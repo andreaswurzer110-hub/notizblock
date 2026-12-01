@@ -1,0 +1,15 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="widget_name">Note-widget</string>
+    <string name="widget_description">Viser en note på startskærmen</string>
+    <string name="select_note">Vælg note</string>
+    <string name="empty_note">Tom note</string>
+    <string name="no_notes">Ingen noter endnu</string>
+    <string name="widget_home">Åbn hovedmenu</string>
+    <string name="widget_sync">Synkroniser nu</string>
+    <string name="folder_widget_name">Mappe-widget</string>
+    <string name="folder_widget_description">Åbner appen direkte i en mappe</string>
+    <string name="select_folder">Vælg mappe</string>
+    <string name="no_folders">Ingen mapper endnu</string>
+    <string name="all_notes">Alle noter</string>
+</resources>

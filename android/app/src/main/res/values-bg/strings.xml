@@ -1,0 +1,15 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="widget_name">Уиджет за бележка</string>
+    <string name="widget_description">Показва бележка на началния екран</string>
+    <string name="select_note">Избор на бележка</string>
+    <string name="empty_note">Празна бележка</string>
+    <string name="no_notes">Все още няма бележки</string>
+    <string name="widget_home">Отваряне на главното меню</string>
+    <string name="widget_sync">Синхронизиране сега</string>
+    <string name="folder_widget_name">Уиджет за папка</string>
+    <string name="folder_widget_description">Отваря приложението направо в папка</string>
+    <string name="select_folder">Избор на папка</string>
+    <string name="no_folders">Все още няма папки</string>
+    <string name="all_notes">Всички бележки</string>
+</resources>

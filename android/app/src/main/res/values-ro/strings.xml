@@ -1,0 +1,15 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="widget_name">Widget notiță</string>
+    <string name="widget_description">Afișează o notiță pe ecranul de pornire</string>
+    <string name="select_note">Alege notița</string>
+    <string name="empty_note">Notiță goală</string>
+    <string name="no_notes">Încă nu există notițe</string>
+    <string name="widget_home">Deschide meniul principal</string>
+    <string name="widget_sync">Sincronizează acum</string>
+    <string name="folder_widget_name">Widget dosar</string>
+    <string name="folder_widget_description">Deschide aplicația direct într-un dosar</string>
+    <string name="select_folder">Alege dosarul</string>
+    <string name="no_folders">Încă nu există dosare</string>
+    <string name="all_notes">Toate notițele</string>
+</resources>

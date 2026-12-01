@@ -697,4 +697,28 @@ class AppLocalizationsDe extends AppLocalizations {
 
   @override
   String get pinned => 'Angeheftet';
+
+  @override
+  String get languageSystem => 'Gerätesprache';
+
+  @override
+  String get openAsStickyNote => 'Als Sticky Note öffnen';
+
+  @override
+  String get openAsStickyNoteSubtitle => 'Öffnet in eigenem Fenster';
+
+  @override
+  String get syncBusyOtherWindow =>
+      'Abgleich läuft gerade in einem anderen Fenster';
+
+  @override
+  String get syncFolderFailed =>
+      'Ordner in Google Drive konnte nicht angelegt werden';
+
+  @override
+  String get syncSignInExpired =>
+      'Anmeldung abgelaufen – bitte in den Einstellungen neu anmelden';
+
+  @override
+  String get desktopSection => 'Desktop';
 }

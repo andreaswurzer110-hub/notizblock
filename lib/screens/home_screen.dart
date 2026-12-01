@@ -19,6 +19,7 @@ import 'shopping_list_editor_screen.dart';
 import 'settings_screen.dart';
 import 'archive_screen.dart';
 import 'package:notizblock/l10n/generated/app_localizations.dart';
+import '../utils/sync_text.dart';
 
 class HomeScreen extends StatefulWidget {
   const HomeScreen({super.key});
@@ -478,7 +479,7 @@ class _HomeScreenState extends State<HomeScreen> {
         content: Text(
           result.success
               ? '${l10n.syncSuccess} – ${l10n.uploaded(result.uploadedCount)}, ${l10n.downloaded(result.downloadedCount)}'
-              : '${l10n.syncFailed}: ${result.message}',
+              : syncFailureText(l10n, result),
         ),
         behavior: SnackBarBehavior.floating,
         duration: Duration(seconds: result.success ? 4 : 8),
@@ -702,8 +703,8 @@ class _HomeScreenState extends State<HomeScreen> {
                 if (_isDesktop)
                   ListTile(
                     leading: const Icon(Icons.open_in_new),
-                    title: const Text('Als Sticky Note öffnen'),
-                    subtitle: const Text('Öffnet in eigenem Fenster'),
+                    title: Text(l10n.openAsStickyNote),
+                    subtitle: Text(l10n.openAsStickyNoteSubtitle),
                     onTap: () {
                       Navigator.pop(sheetContext);
                       _openAsStickyNote(note);

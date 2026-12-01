@@ -1,20 +1,27 @@
 #!/usr/bin/env python3
 """Überträgt den Store-Eintrag (Texte, Vorstellungsgrafik, Handy- und
-Tablet-Bildschirmfotos) über die Google-Play-Developer-API.
+Tablet-Bildschirmfotos) in allen 25 Sprachen über die Google-Play-Developer-API.
 
-Quelle der Texte: docs/store-eintrag.md, Bilder: store/ (wie bei Wetter AW).
+Texte: store/store-texte.json (erzeugt von scripts/store_texte.py, Sprachliste
+und Play-Codes: Apps/Sprachen-Vorgabe.md).
+Bilder: Deutsch aus store/ (telefon_*.png, tablet_*.png, vorstellungsgrafik.png),
+alle anderen Sprachen aus store/en/ (telefon_en_*.png, tablet_en_*.png,
+vorstellungsgrafik_en.png). Fehlen die englischen Bilder noch, bekommen die
+anderen Sprachen nur Texte – Play zeigt dort dann die deutschen Bilder.
 Das App-Symbol bleibt unangetastet (muss dem Symbol in der App entsprechen).
-Dienstkonto `play-ci@notizblock-app-497918` – die Schlüsseldatei liegt unter
-C:\\Users\\awurz\\Apps\\ und wird nie kopiert. Ersetzt die vorhandenen
-Bildschirmfotos und die Vorstellungsgrafik vollständig.
 
-  python scripts/play_listing.py --dry-run  # nur anzeigen, was übertragen würde
-  python scripts/play_listing.py            # übertragen (geht danach bei Google in Prüfung)
+Dienstkonto `play-ci@notizblock-app-497918` – die Schlüsseldatei liegt unter
+C:\\Users\\awurz\\Apps\\ und wird nie kopiert.
+
+  python scripts/play_listing.py --dry-run     # nur anzeigen
+  python scripts/play_listing.py               # Texte + Bilder aller Sprachen
+  python scripts/play_listing.py --nur-texte   # Bilder bleiben, wie sie sind
+  (danach geht der Eintrag bei Google in Prüfung)
 """
 import argparse
 import glob
+import json
 import os
-import re
 import sys
 
 HERE = os.path.dirname(os.path.abspath(__file__))
@@ -24,47 +31,54 @@ KEYS = [
     r"C:\Users\awurz\Apps\notizblock-app-497918-8b46db648a55.json",
 ]
 PACKAGE = "at.aw.notizblock"
-LANG = "de-DE"
+
+# Flutter-Code → Play-Sprachen (Varianten bekommen denselben Text).
+PLAY = {
+    "de": ["de-DE"], "en": ["en-US", "en-GB"], "cs": ["cs-CZ"], "da": ["da-DK"],
+    "es": ["es-ES", "es-419"], "fr": ["fr-FR", "fr-CA"], "hr": ["hr"],
+    "it": ["it-IT"], "hu": ["hu-HU"], "nl": ["nl-NL"], "pl": ["pl-PL"],
+    "pt": ["pt-BR", "pt-PT"], "ro": ["ro"], "sq": ["sq"], "sk": ["sk"],
+    "sl": ["sl"], "tr": ["tr-TR"], "el": ["el-GR"], "bg": ["bg"],
+    "ru": ["ru-RU"], "sr": ["sr"], "uk": ["uk"], "ar": ["ar"], "zh": ["zh-CN"],
+    "ja": ["ja-JP"],
+}
 
 
-def read_listing():
-    text = open(os.path.join(ROOT, "docs", "store-eintrag.md"), encoding="utf-8").read()
-
-    def section(heading):
-        return text.split(heading, 1)[1].split("\n## ", 1)[0]
-
-    def line(heading):
-        # eingerückte Zeile (4 Leerzeichen) unter der Überschrift
-        return re.search(r"\n    (.+)\n", section(heading)).group(1).strip()
-
-    def fenced(heading):
-        return re.search(r"```\n(.*?)\n```", section(heading), re.S).group(1).strip()
-
-    title = line("## App-Name")
-    short = line("## Kurzbeschreibung")
-    full = fenced("## Vollständige Beschreibung")
-    assert len(title) <= 30, (len(title), title)
-    assert len(short) <= 80, (len(short), short)
-    assert len(full) <= 4000, len(full)
-    return title, short, full
+def images(lang):
+    """(Vorstellungsgrafik, Handy, Tablet) für eine Sprache, oder None."""
+    if lang == "de":
+        base, suffix = os.path.join(ROOT, "store"), ""
+    else:
+        base, suffix = os.path.join(ROOT, "store", "en"), "_en"
+    feature = os.path.join(base, f"vorstellungsgrafik{suffix}.png")
+    phone = sorted(glob.glob(os.path.join(base, f"telefon{suffix}_*.png")))
+    tablet = sorted(glob.glob(os.path.join(base, f"tablet{suffix}_*.png")))
+    if not (os.path.exists(feature) and 2 <= len(phone) <= 8 and len(tablet) <= 8):
+        return None
+    return feature, phone, tablet
 
 
 def main():
     p = argparse.ArgumentParser()
     p.add_argument("--dry-run", action="store_true")
+    p.add_argument("--nur-texte", action="store_true")
     args = p.parse_args()
     try:
         sys.stdout.reconfigure(errors="replace")
     except Exception:
         pass
 
-    title, short, full = read_listing()
-    phone = sorted(glob.glob(os.path.join(ROOT, "store", "telefon_*.png")))
-    tablet = sorted(glob.glob(os.path.join(ROOT, "store", "tablet_*.png")))
-    feature = os.path.join(ROOT, "store", "vorstellungsgrafik.png")
-    print(f"Titel ({len(title)}): {title}\nKurz ({len(short)}): {short}\nLang: {len(full)} Zeichen")
-    print(f"Grafik: {os.path.basename(feature)}\nHandy: {len(phone)}  Tablet (7\" + 10\"): {len(tablet)}")
-    assert 2 <= len(phone) <= 8 and len(tablet) <= 8 and os.path.exists(feature)
+    texts = json.load(open(os.path.join(ROOT, "store", "store-texte.json"), encoding="utf-8"))
+    assert images("de"), "deutsche Bilder fehlen"
+    plan = []
+    for lang, codes in PLAY.items():
+        play = texts[lang]["play"]
+        assert len(play["title"]) <= 30 and len(play["short"]) <= 80 and len(play["full"]) <= 4000, lang
+        imgs = None if args.nur_texte else images(lang)
+        for code in codes:
+            plan.append((code, play, imgs))
+        print(f"{lang:3} → {', '.join(codes):14} {play['title']}  "
+              f"[{'Bilder ' + ('de' if lang == 'de' else 'en') if imgs else 'nur Texte'}]")
     if args.dry_run:
         return
 
@@ -81,24 +95,29 @@ def main():
     edits = build("androidpublisher", "v3", credentials=creds, cache_discovery=False).edits()
     try:
         edit = edits.insert(packageName=PACKAGE, body={}).execute()["id"]
-        edits.listings().update(packageName=PACKAGE, editId=edit, language=LANG, body={
-            "language": LANG, "title": title, "shortDescription": short, "fullDescription": full,
-        }).execute()
-        print("Texte übertragen.")
+        for code, play, imgs in plan:
+            edits.listings().update(packageName=PACKAGE, editId=edit, language=code, body={
+                "language": code, "title": play["title"],
+                "shortDescription": play["short"], "fullDescription": play["full"],
+            }).execute()
+            print(f"{code}: Texte")
+            if not imgs:
+                continue
+            feature, phone, tablet = imgs
 
-        def upload(kind, path):
-            edits.images().upload(packageName=PACKAGE, editId=edit, language=LANG, imageType=kind,
-                                  media_body=MediaFileUpload(path, mimetype="image/png")).execute()
-            print(f"  {kind}: {os.path.basename(path)}")
+            def upload(kind, path):
+                edits.images().upload(packageName=PACKAGE, editId=edit, language=code, imageType=kind,
+                                      media_body=MediaFileUpload(path, mimetype="image/png")).execute()
 
-        for kind in ("featureGraphic", "phoneScreenshots", "sevenInchScreenshots", "tenInchScreenshots"):
-            edits.images().deleteall(packageName=PACKAGE, editId=edit, language=LANG, imageType=kind).execute()
-        upload("featureGraphic", feature)
-        for s in phone:
-            upload("phoneScreenshots", s)
-        for s in tablet:
-            upload("sevenInchScreenshots", s)
-            upload("tenInchScreenshots", s)
+            for kind in ("featureGraphic", "phoneScreenshots", "sevenInchScreenshots", "tenInchScreenshots"):
+                edits.images().deleteall(packageName=PACKAGE, editId=edit, language=code, imageType=kind).execute()
+            upload("featureGraphic", feature)
+            for s in phone:
+                upload("phoneScreenshots", s)
+            for s in tablet:
+                upload("sevenInchScreenshots", s)
+                upload("tenInchScreenshots", s)
+            print(f"{code}: {len(phone)} Handy-, {len(tablet)} Tablet-Bilder, Grafik")
         edits.commit(packageName=PACKAGE, editId=edit).execute()
         print("OK - Store-Eintrag gespeichert (Google prüft die Änderung, meist binnen Stunden).")
     except HttpError as e:

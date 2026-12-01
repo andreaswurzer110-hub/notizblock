@@ -683,4 +683,25 @@ class AppLocalizationsJa extends AppLocalizations {
 
   @override
   String get pinned => '固定中';
+
+  @override
+  String get languageSystem => '端末の言語';
+
+  @override
+  String get openAsStickyNote => '付箋として開く';
+
+  @override
+  String get openAsStickyNoteSubtitle => '別のウィンドウで開きます';
+
+  @override
+  String get syncBusyOtherWindow => '別のウィンドウで同期中です';
+
+  @override
+  String get syncFolderFailed => 'Google ドライブにフォルダを作成できませんでした';
+
+  @override
+  String get syncSignInExpired => 'ログインの有効期限が切れました。設定から再度ログインしてください';
+
+  @override
+  String get desktopSection => 'パソコン';
 }

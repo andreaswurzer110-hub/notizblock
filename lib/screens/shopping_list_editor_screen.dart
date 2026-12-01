@@ -21,6 +21,7 @@ import 'archive_screen.dart';
 import 'home_screen.dart';
 import 'settings_screen.dart';
 import 'package:notizblock/l10n/generated/app_localizations.dart';
+import '../utils/sync_text.dart';
 
 /// Vollbild-Editor für eine Einkaufslisten-Notiz. Nutzt das wiederverwendbare
 /// [ShoppingListView]-Widget. Speichern verhält sich wie beim Text-/Autopool-
@@ -199,7 +200,7 @@ class _ShoppingListEditorScreenState extends State<ShoppingListEditorScreen> {
       SnackBar(
         content: Text(result.success
             ? l10n.syncSuccess
-            : '${l10n.syncFailed}: ${result.message}'),
+            : syncFailureText(l10n, result)),
         behavior: SnackBarBehavior.floating,
         duration: Duration(seconds: result.success ? 3 : 6),
       ),

@@ -205,5 +205,12 @@
   "conflictDetected": "競合: 「{title}」が 2 台の端末で変更されました。以前のバージョンをご確認ください。",
   "conflictDetectedMulti": "競合: {count} 件のメモが 2 台の端末で変更されました。以前のバージョンをご確認ください。",
   "yesterday": "昨日",
-  "pinned": "固定中"
+  "pinned": "固定中",
+  "languageSystem": "端末の言語",
+  "openAsStickyNote": "付箋として開く",
+  "openAsStickyNoteSubtitle": "別のウィンドウで開きます",
+  "syncBusyOtherWindow": "別のウィンドウで同期中です",
+  "syncFolderFailed": "Google ドライブにフォルダを作成できませんでした",
+  "syncSignInExpired": "ログインの有効期限が切れました。設定から再度ログインしてください",
+  "desktopSection": "パソコン"
 }

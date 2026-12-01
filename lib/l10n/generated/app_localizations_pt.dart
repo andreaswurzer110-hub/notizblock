@@ -696,4 +696,28 @@ class AppLocalizationsPt extends AppLocalizations {
 
   @override
   String get pinned => 'Fixada';
+
+  @override
+  String get languageSystem => 'Idioma do dispositivo';
+
+  @override
+  String get openAsStickyNote => 'Abrir como nota adesiva';
+
+  @override
+  String get openAsStickyNoteSubtitle => 'Abre em uma janela própria';
+
+  @override
+  String get syncBusyOtherWindow =>
+      'Já há uma sincronização em andamento em outra janela';
+
+  @override
+  String get syncFolderFailed =>
+      'Não foi possível criar a pasta no Google Drive';
+
+  @override
+  String get syncSignInExpired =>
+      'O login expirou – entre novamente nas configurações';
+
+  @override
+  String get desktopSection => 'Computador';
 }

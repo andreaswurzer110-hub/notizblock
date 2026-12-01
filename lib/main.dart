@@ -519,8 +519,12 @@ class _NotizblockAppState extends State<NotizblockApp>
             navigatorKey: _navigatorKey,
             title: 'Notizblock AW',
             debugShowCheckedModeBanner: false,
+            // null = Gerätesprache: erste Gerätesprache, die die App kann,
+            // sonst Englisch (Bosnisch → Kroatisch, sr-Latn → Serbisch lat.).
             locale: settings.locale,
             supportedLocales: SettingsProvider.supportedLocales,
+            localeListResolutionCallback: (deviceLocales, _) =>
+                SettingsProvider.resolveLocale(deviceLocales),
             localizationsDelegates: const [
               AppLocalizations.delegate,
               GlobalMaterialLocalizations.delegate,

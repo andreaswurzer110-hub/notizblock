@@ -1,5 +1,10 @@
 # Store-Eintrag (Microsoft Store)
 
+**Seit 1.35.0 gibt es den Eintrag in 25 Sprachen: Texte in
+`store/store-texte.json` (Teil `ms`), erzeugt von `scripts/store_texte.py`.
+Eingetragen werden sie im Partner Center; deutsche und englische Fassung unten
+sind der Stand von 1.34.**
+
 Stand 2026-10-06, Sprache Deutsch (de-DE). Partner Center: **Notizblock AW**,
 Store-ID `9N8MGP7GQV4L` (https://apps.microsoft.com/detail/9N8MGP7GQV4L),
 Paketfamilie `AndreasWurzer.NotizblockAW`. Das Store-Paket baut

@@ -1,0 +1,15 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="widget_name">أداة الملاحظة</string>
+    <string name="widget_description">تعرض ملاحظة على الشاشة الرئيسية</string>
+    <string name="select_note">اختيار ملاحظة</string>
+    <string name="empty_note">ملاحظة فارغة</string>
+    <string name="no_notes">لا توجد ملاحظات بعد</string>
+    <string name="widget_home">فتح القائمة الرئيسية</string>
+    <string name="widget_sync">مزامنة الآن</string>
+    <string name="folder_widget_name">أداة المجلد</string>
+    <string name="folder_widget_description">تفتح التطبيق مباشرة في مجلد</string>
+    <string name="select_folder">اختيار مجلد</string>
+    <string name="no_folders">لا توجد مجلدات بعد</string>
+    <string name="all_notes">كل الملاحظات</string>
+</resources>

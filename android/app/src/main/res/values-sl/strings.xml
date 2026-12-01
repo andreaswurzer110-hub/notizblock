@@ -1,0 +1,15 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="widget_name">Pripomoček zapiska</string>
+    <string name="widget_description">Prikaže zapisek na začetnem zaslonu</string>
+    <string name="select_note">Izberi zapisek</string>
+    <string name="empty_note">Prazen zapisek</string>
+    <string name="no_notes">Še ni zapiskov</string>
+    <string name="widget_home">Odpri glavni meni</string>
+    <string name="widget_sync">Sinhroniziraj zdaj</string>
+    <string name="folder_widget_name">Pripomoček mape</string>
+    <string name="folder_widget_description">Odpre aplikacijo neposredno v mapi</string>
+    <string name="select_folder">Izberi mapo</string>
+    <string name="no_folders">Še ni map</string>
+    <string name="all_notes">Vsi zapiski</string>
+</resources>

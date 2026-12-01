@@ -1,0 +1,15 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="widget_name">Vidžet beleške</string>
+    <string name="widget_description">Prikazuje belešku na početnom ekranu</string>
+    <string name="select_note">Izaberi belešku</string>
+    <string name="empty_note">Prazna beleška</string>
+    <string name="no_notes">Još nema beleški</string>
+    <string name="widget_home">Otvori glavni meni</string>
+    <string name="widget_sync">Sinhronizuj sada</string>
+    <string name="folder_widget_name">Vidžet fascikle</string>
+    <string name="folder_widget_description">Otvara aplikaciju direktno u fascikli</string>
+    <string name="select_folder">Izaberi fasciklu</string>
+    <string name="no_folders">Još nema fascikli</string>
+    <string name="all_notes">Sve beleške</string>
+</resources>

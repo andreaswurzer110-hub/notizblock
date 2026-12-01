@@ -205,5 +205,12 @@
   "conflictDetected": "Conflito: “{title}” foi alterada em dois aparelhos. Verifique a versão anterior.",
   "conflictDetectedMulti": "Conflito: {count} notas foram alteradas em dois aparelhos. Verifique as versões anteriores.",
   "yesterday": "Ontem",
-  "pinned": "Fixada"
+  "pinned": "Fixada",
+  "languageSystem": "Idioma do dispositivo",
+  "openAsStickyNote": "Abrir como nota adesiva",
+  "openAsStickyNoteSubtitle": "Abre em uma janela própria",
+  "syncBusyOtherWindow": "Já há uma sincronização em andamento em outra janela",
+  "syncFolderFailed": "Não foi possível criar a pasta no Google Drive",
+  "syncSignInExpired": "O login expirou – entre novamente nas configurações",
+  "desktopSection": "Computador"
 }

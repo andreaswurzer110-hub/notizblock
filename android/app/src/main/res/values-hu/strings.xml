@@ -1,0 +1,15 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="widget_name">Jegyzet widget</string>
+    <string name="widget_description">Egy jegyzetet jelenít meg a kezdőképernyőn</string>
+    <string name="select_note">Jegyzet kiválasztása</string>
+    <string name="empty_note">Üres jegyzet</string>
+    <string name="no_notes">Még nincsenek jegyzetek</string>
+    <string name="widget_home">Főmenü megnyitása</string>
+    <string name="widget_sync">Szinkronizálás most</string>
+    <string name="folder_widget_name">Mappa widget</string>
+    <string name="folder_widget_description">Közvetlenül egy mappában nyitja meg az alkalmazást</string>
+    <string name="select_folder">Mappa kiválasztása</string>
+    <string name="no_folders">Még nincsenek mappák</string>
+    <string name="all_notes">Összes jegyzet</string>
+</resources>

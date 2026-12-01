@@ -24,6 +24,7 @@ import '../widgets/sheet_body.dart';
 import '../widgets/version_history.dart';
 import '../utils/date_display.dart';
 import '../utils/prozess_start.dart';
+import '../utils/sync_text.dart';
 
 /// Sprache der Notizzettel-Fenster. Jedes Fenster ist ein eigener Prozess ohne
 /// SettingsProvider → die Sprache kommt aus `settings.json` (Schreiber ist die
@@ -947,7 +948,7 @@ class _StickyNoteScreenState extends State<StickyNoteScreen>
     if (!result.success) {
       ScaffoldMessenger.of(context).showSnackBar(
         SnackBar(
-          content: Text(result.message),
+          content: Text(syncFailureText(AppLocalizations.of(context)!, result)),
           behavior: SnackBarBehavior.floating,
           duration: const Duration(seconds: 4),
         ),

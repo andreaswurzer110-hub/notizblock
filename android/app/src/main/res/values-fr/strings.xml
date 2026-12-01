@@ -1,0 +1,15 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="widget_name">Widget de note</string>
+    <string name="widget_description">Affiche une note sur l’écran d’accueil</string>
+    <string name="select_note">Choisir une note</string>
+    <string name="empty_note">Note vide</string>
+    <string name="no_notes">Aucune note pour l’instant</string>
+    <string name="widget_home">Ouvrir le menu principal</string>
+    <string name="widget_sync">Synchroniser maintenant</string>
+    <string name="folder_widget_name">Widget de dossier</string>
+    <string name="folder_widget_description">Ouvre l’app directement dans un dossier</string>
+    <string name="select_folder">Choisir un dossier</string>
+    <string name="no_folders">Aucun dossier pour l’instant</string>
+    <string name="all_notes">Toutes les notes</string>
+</resources>

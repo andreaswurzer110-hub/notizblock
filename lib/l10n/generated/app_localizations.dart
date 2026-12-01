@@ -5,16 +5,28 @@ import 'package:flutter/widgets.dart';
 import 'package:flutter_localizations/flutter_localizations.dart';
 import 'package:intl/intl.dart' as intl;
 
+import 'app_localizations_ar.dart';
+import 'app_localizations_bg.dart';
+import 'app_localizations_cs.dart';
+import 'app_localizations_da.dart';
 import 'app_localizations_de.dart';
+import 'app_localizations_el.dart';
 import 'app_localizations_en.dart';
 import 'app_localizations_es.dart';
 import 'app_localizations_fr.dart';
+import 'app_localizations_hr.dart';
+import 'app_localizations_hu.dart';
 import 'app_localizations_it.dart';
 import 'app_localizations_ja.dart';
 import 'app_localizations_nl.dart';
 import 'app_localizations_pl.dart';
 import 'app_localizations_pt.dart';
+import 'app_localizations_ro.dart';
 import 'app_localizations_ru.dart';
+import 'app_localizations_sk.dart';
+import 'app_localizations_sl.dart';
+import 'app_localizations_sq.dart';
+import 'app_localizations_sr.dart';
 import 'app_localizations_tr.dart';
 import 'app_localizations_uk.dart';
 import 'app_localizations_zh.dart';
@@ -105,16 +117,29 @@ abstract class AppLocalizations {
 
   /// A list of this localizations delegate's supported locales.
   static const List<Locale> supportedLocales = <Locale>[
+    Locale('ar'),
+    Locale('bg'),
+    Locale('cs'),
+    Locale('da'),
     Locale('de'),
+    Locale('el'),
     Locale('en'),
     Locale('es'),
     Locale('fr'),
+    Locale('hr'),
+    Locale('hu'),
     Locale('it'),
     Locale('ja'),
     Locale('nl'),
     Locale('pl'),
     Locale('pt'),
+    Locale('ro'),
     Locale('ru'),
+    Locale('sk'),
+    Locale('sl'),
+    Locale('sq'),
+    Locale('sr'),
+    Locale.fromSubtags(languageCode: 'sr', scriptCode: 'Latn'),
     Locale('tr'),
     Locale('uk'),
     Locale('zh')
@@ -1355,6 +1380,48 @@ abstract class AppLocalizations {
   /// In de, this message translates to:
   /// **'Angeheftet'**
   String get pinned;
+
+  /// No description provided for @languageSystem.
+  ///
+  /// In de, this message translates to:
+  /// **'Gerätesprache'**
+  String get languageSystem;
+
+  /// No description provided for @openAsStickyNote.
+  ///
+  /// In de, this message translates to:
+  /// **'Als Sticky Note öffnen'**
+  String get openAsStickyNote;
+
+  /// No description provided for @openAsStickyNoteSubtitle.
+  ///
+  /// In de, this message translates to:
+  /// **'Öffnet in eigenem Fenster'**
+  String get openAsStickyNoteSubtitle;
+
+  /// No description provided for @syncBusyOtherWindow.
+  ///
+  /// In de, this message translates to:
+  /// **'Abgleich läuft gerade in einem anderen Fenster'**
+  String get syncBusyOtherWindow;
+
+  /// No description provided for @syncFolderFailed.
+  ///
+  /// In de, this message translates to:
+  /// **'Ordner in Google Drive konnte nicht angelegt werden'**
+  String get syncFolderFailed;
+
+  /// No description provided for @syncSignInExpired.
+  ///
+  /// In de, this message translates to:
+  /// **'Anmeldung abgelaufen – bitte in den Einstellungen neu anmelden'**
+  String get syncSignInExpired;
+
+  /// No description provided for @desktopSection.
+  ///
+  /// In de, this message translates to:
+  /// **'Desktop'**
+  String get desktopSection;
 }
 
 class _AppLocalizationsDelegate
@@ -1368,16 +1435,28 @@ class _AppLocalizationsDelegate
 
   @override
   bool isSupported(Locale locale) => <String>[
+        'ar',
+        'bg',
+        'cs',
+        'da',
         'de',
+        'el',
         'en',
         'es',
         'fr',
+        'hr',
+        'hu',
         'it',
         'ja',
         'nl',
         'pl',
         'pt',
+        'ro',
         'ru',
+        'sk',
+        'sl',
+        'sq',
+        'sr',
         'tr',
         'uk',
         'zh'
@@ -1388,16 +1467,42 @@ class _AppLocalizationsDelegate
 }
 
 AppLocalizations lookupAppLocalizations(Locale locale) {
+  // Lookup logic when language+script codes are specified.
+  switch (locale.languageCode) {
+    case 'sr':
+      {
+        switch (locale.scriptCode) {
+          case 'Latn':
+            return AppLocalizationsSrLatn();
+        }
+        break;
+      }
+  }
+
   // Lookup logic when only language code is specified.
   switch (locale.languageCode) {
+    case 'ar':
+      return AppLocalizationsAr();
+    case 'bg':
+      return AppLocalizationsBg();
+    case 'cs':
+      return AppLocalizationsCs();
+    case 'da':
+      return AppLocalizationsDa();
     case 'de':
       return AppLocalizationsDe();
+    case 'el':
+      return AppLocalizationsEl();
     case 'en':
       return AppLocalizationsEn();
     case 'es':
       return AppLocalizationsEs();
     case 'fr':
       return AppLocalizationsFr();
+    case 'hr':
+      return AppLocalizationsHr();
+    case 'hu':
+      return AppLocalizationsHu();
     case 'it':
       return AppLocalizationsIt();
     case 'ja':
@@ -1408,8 +1513,18 @@ AppLocalizations lookupAppLocalizations(Locale locale) {
       return AppLocalizationsPl();
     case 'pt':
       return AppLocalizationsPt();
+    case 'ro':
+      return AppLocalizationsRo();
     case 'ru':
       return AppLocalizationsRu();
+    case 'sk':
+      return AppLocalizationsSk();
+    case 'sl':
+      return AppLocalizationsSl();
+    case 'sq':
+      return AppLocalizationsSq();
+    case 'sr':
+      return AppLocalizationsSr();
     case 'tr':
       return AppLocalizationsTr();
     case 'uk':

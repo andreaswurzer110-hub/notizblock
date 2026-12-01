@@ -299,5 +299,12 @@
   "conflictDetected": "Conflict: “{title}” was changed on two devices. Please check the earlier version.",
   "conflictDetectedMulti": "Conflict: {count} notes were changed on two devices. Please check the earlier versions.",
   "yesterday": "Yesterday",
-  "pinned": "Pinned"
+  "pinned": "Pinned",
+  "languageSystem": "Device language",
+  "openAsStickyNote": "Open as sticky note",
+  "openAsStickyNoteSubtitle": "Opens in its own window",
+  "syncBusyOtherWindow": "A sync is already running in another window",
+  "syncFolderFailed": "Could not create the folder in Google Drive",
+  "syncSignInExpired": "Sign-in expired – please sign in again in the settings",
+  "desktopSection": "Desktop"
 }

@@ -22,6 +22,7 @@ import 'settings_screen.dart';
 import 'archive_screen.dart';
 import 'package:notizblock/l10n/generated/app_localizations.dart';
 import '../utils/date_display.dart';
+import '../utils/sync_text.dart';
 
 class NoteEditorScreen extends StatefulWidget {
   final Note? note;
@@ -397,7 +398,7 @@ class _NoteEditorScreenState extends State<NoteEditorScreen>
     final l10n = AppLocalizations.of(context)!;
     ScaffoldMessenger.of(context).showSnackBar(
       SnackBar(
-        content: Text(result.success ? l10n.syncSuccess : '${l10n.syncFailed}: ${result.message}'),
+        content: Text(result.success ? l10n.syncSuccess : syncFailureText(l10n, result)),
         behavior: SnackBarBehavior.floating,
         duration: Duration(seconds: result.success ? 3 : 6),
       ),

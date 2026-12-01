@@ -390,5 +390,12 @@
     }
   },
   "yesterday": "Gestern",
-  "pinned": "Angeheftet"
+  "pinned": "Angeheftet",
+  "languageSystem": "Gerätesprache",
+  "openAsStickyNote": "Als Sticky Note öffnen",
+  "openAsStickyNoteSubtitle": "Öffnet in eigenem Fenster",
+  "syncBusyOtherWindow": "Abgleich läuft gerade in einem anderen Fenster",
+  "syncFolderFailed": "Ordner in Google Drive konnte nicht angelegt werden",
+  "syncSignInExpired": "Anmeldung abgelaufen – bitte in den Einstellungen neu anmelden",
+  "desktopSection": "Desktop"
 }

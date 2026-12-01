@@ -696,4 +696,28 @@ class AppLocalizationsIt extends AppLocalizations {
 
   @override
   String get pinned => 'Fissata';
+
+  @override
+  String get languageSystem => 'Lingua del dispositivo';
+
+  @override
+  String get openAsStickyNote => 'Apri come nota adesiva';
+
+  @override
+  String get openAsStickyNoteSubtitle => 'Si apre in una finestra propria';
+
+  @override
+  String get syncBusyOtherWindow =>
+      'Sincronizzazione già in corso in un’altra finestra';
+
+  @override
+  String get syncFolderFailed =>
+      'Impossibile creare la cartella in Google Drive';
+
+  @override
+  String get syncSignInExpired =>
+      'Accesso scaduto – accedi di nuovo nelle impostazioni';
+
+  @override
+  String get desktopSection => 'Computer';
 }

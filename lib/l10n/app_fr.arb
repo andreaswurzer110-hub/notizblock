@@ -219,5 +219,12 @@
   "conflictDetected": "Conflit : « {title} » a été modifiée sur deux appareils. Vérifiez la version précédente.",
   "conflictDetectedMulti": "Conflit : {count} notes ont été modifiées sur deux appareils. Vérifiez les versions précédentes.",
   "yesterday": "Hier",
-  "pinned": "Épinglée"
+  "pinned": "Épinglée",
+  "languageSystem": "Langue de l’appareil",
+  "openAsStickyNote": "Ouvrir comme pense-bête",
+  "openAsStickyNoteSubtitle": "S’ouvre dans sa propre fenêtre",
+  "syncBusyOtherWindow": "Une synchronisation est déjà en cours dans une autre fenêtre",
+  "syncFolderFailed": "Impossible de créer le dossier dans Google Drive",
+  "syncSignInExpired": "Connexion expirée – veuillez vous reconnecter dans les paramètres",
+  "desktopSection": "Ordinateur"
 }

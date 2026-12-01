@@ -1,0 +1,15 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="widget_name">Виджет заметки</string>
+    <string name="widget_description">Показывает заметку на главном экране</string>
+    <string name="select_note">Выбрать заметку</string>
+    <string name="empty_note">Пустая заметка</string>
+    <string name="no_notes">Заметок пока нет</string>
+    <string name="widget_home">Открыть главное меню</string>
+    <string name="widget_sync">Синхронизировать сейчас</string>
+    <string name="folder_widget_name">Виджет папки</string>
+    <string name="folder_widget_description">Открывает приложение сразу в папке</string>
+    <string name="select_folder">Выбрать папку</string>
+    <string name="no_folders">Папок пока нет</string>
+    <string name="all_notes">Все заметки</string>
+</resources>

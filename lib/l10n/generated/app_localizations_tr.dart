@@ -693,4 +693,27 @@ class AppLocalizationsTr extends AppLocalizations {
 
   @override
   String get pinned => 'Sabitlendi';
+
+  @override
+  String get languageSystem => 'Cihaz dili';
+
+  @override
+  String get openAsStickyNote => 'Yapışkan not olarak aç';
+
+  @override
+  String get openAsStickyNoteSubtitle => 'Kendi penceresinde açılır';
+
+  @override
+  String get syncBusyOtherWindow =>
+      'Başka bir pencerede zaten eşitleme yapılıyor';
+
+  @override
+  String get syncFolderFailed => 'Google Drive’da klasör oluşturulamadı';
+
+  @override
+  String get syncSignInExpired =>
+      'Oturumun süresi doldu – lütfen ayarlardan yeniden oturum açın';
+
+  @override
+  String get desktopSection => 'Bilgisayar';
 }

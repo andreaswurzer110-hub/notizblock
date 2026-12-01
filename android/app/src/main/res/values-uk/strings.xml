@@ -1,0 +1,15 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="widget_name">Віджет нотатки</string>
+    <string name="widget_description">Показує нотатку на головному екрані</string>
+    <string name="select_note">Вибрати нотатку</string>
+    <string name="empty_note">Порожня нотатка</string>
+    <string name="no_notes">Нотаток поки немає</string>
+    <string name="widget_home">Відкрити головне меню</string>
+    <string name="widget_sync">Синхронізувати зараз</string>
+    <string name="folder_widget_name">Віджет папки</string>
+    <string name="folder_widget_description">Відкриває застосунок одразу в папці</string>
+    <string name="select_folder">Вибрати папку</string>
+    <string name="no_folders">Папок поки немає</string>
+    <string name="all_notes">Усі нотатки</string>
+</resources>

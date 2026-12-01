@@ -13,7 +13,7 @@ Kernfunktionen:
 - Notizen in Ordner sortieren (Seitenmenü/Drawer-Filter); optionales Android-Ordner-Widget öffnet die App direkt im Ordner
 - Post-it-Style Widgets: auf Android Homescreen-Widgets (Notiz + Ordner), auf Windows „Sticky Notes"-Fenster
 - Schlichtes Design, abgerundete Ecken
-- Mehrsprachig, **Deutsch als Standard**, Sprache umschaltbar
+- 25 Sprachen, **startet in der Gerätesprache** (sonst Englisch), Sprache umschaltbar (seit 1.35.0; vorher fest Deutsch)
 - Google-Drive-Backup/Sync für plattformübergreifenden Abgleich
 
 ## Tech-Stack
@@ -68,7 +68,7 @@ Bei verkeiltem `flutter clean` (Datei in Verwendung): laufende `dart.exe`/App sc
 ## Konventionen
 
 - Code-Kommentare und UI-Texte auf **Deutsch**.
-- UI-Strings nicht hartkodieren → über l10n (de zuerst), damit Mehrsprachigkeit nicht bricht. **WICHTIG – `SettingsProvider.supportedLocales` MUSS zu den vorhandenen `lib/l10n/app_<locale>.arb` passen:** Bietet der Sprachwähler eine Locale ohne eigene `.arb` an, ist `AppLocalizations.of(context)` für sie **null** → `!`-Zugriff wirft → Haupt-/Einstellungsbildschirm wird **grau und unbedienbar** (war real ein Bug bis 1.25.8.0: es/fr/it wurden angeboten, aber nur de/en hatten Übersetzungen). Aktuell vollständig: de, en, es, fr, it. Neue Sprache = `app_<locale>.arb` (alle Keys) anlegen, `flutter gen-l10n`, in `supportedLocales` eintragen. Geschützt durch `test/l10n_locales_test.dart` (jede angebotene Locale muss laden). Apostrophe in fr/it als typografisches `’` schreiben (das straight `'` ist das ICU-Quote-Zeichen und kann in Strings MIT Platzhaltern Text verschlucken).
+- UI-Strings nicht hartkodieren → über l10n (de zuerst), damit Mehrsprachigkeit nicht bricht. **WICHTIG – `SettingsProvider.supportedLocales` MUSS zu den vorhandenen `lib/l10n/app_<locale>.arb` passen:** Bietet der Sprachwähler eine Locale ohne eigene `.arb` an, ist `AppLocalizations.of(context)` für sie **null** → `!`-Zugriff wirft → Haupt-/Einstellungsbildschirm wird **grau und unbedienbar** (war real ein Bug bis 1.25.8.0: es/fr/it wurden angeboten, aber nur de/en hatten Übersetzungen). Aktuell vollständig: de, en, es, fr, it. Neue Sprache = `app_<locale>.arb` (alle Keys) anlegen, `flutter gen-l10n`, in `supportedLocales` eintragen. Geschützt durch `test/l10n_locales_test.dart` (jede angebotene Locale muss laden). Seit 1.35.0 alle 25 Sprachen der gemeinsamen Vorgabe `Apps/Sprachen-Vorgabe.md`; Ablauf für neue Texte steht in der README unter „Sprachen“ (`app_sr_Latn.arb` NIE von Hand, sondern `scripts/sr_latn.py`). Apostrophe in fr/it als typografisches `’` schreiben (das straight `'` ist das ICU-Quote-Zeichen und kann in Strings MIT Platzhaltern Text verschlucken).
 - Plattformabhängigen Code (Desktop vs. Android) sauber über `Platform.is…` bzw. bedingte Importe kapseln.
 - **Große Systemschrift (seit 1.32.0):** beide `MaterialApp.builder` (Hauptapp + Notizzettel) begrenzen auf `maxTextScale` = 1,5 (`lib/widgets/text_scale.dart`). Einzeilige Beschriftungen in enger Zeile → `FittedBox(scaleDown)` statt Ellipse; Kartentitel → `WordSafeText` (verkleinert statt mitten im Wort zu trennen, höchstens auf ¾). `test/text_scale_test.dart` prüft normal / 1,5 / Android-14-Kurve mit echter Roboto. Damals gefunden: Notizzettel-Leiste lief 16 px über (⋮ weg), „Artikel hinzufügen“ bekam per `Spacer` nur die halbe Zeile (auf 360 dp schon bei normaler Schrift gekürzt).
 - **Ausliefern nur, was betroffen ist (Andi, 2026-10-05):** Betrifft eine Änderung nur Android, wird nur Android aktualisiert – Windows und Linux bleiben unangetastet (und umgekehrt): `Release.ps1 -Plattform Android` (bzw. `Windows`, `Linux`, `"Windows,Linux"`, ohne Angabe alle). Die Versionsnummer bleibt EINE gemeinsame und steigt bei jedem Release. **Fehlerbehebung = Patch** (1.31.12 → 1.31.13), nur für die betroffenen Plattformen; **neue Funktion = Minor für ALLE Plattformen** – die nächste wird **1.32.0** auf Android, Windows und Linux.
@@ -96,11 +96,24 @@ nachschlagen, nicht neu ausprobieren:**
 - **Packaging & Release** – Inno-Installer, Snap (**lokal in WSL**, `scripts/snap_bauen.sh`,
   Tag baut keinen Snap mehr; Start-Performance im Snap), Flatpak, `store-upload.yml`,
   Workflow-Änderungen greifen erst für **spätere** Tags, GitHub-Release ≠ Store-Upload
-- **Sprachen & Datum** – 13 Sprachen, `utils/date_display.dart` statt `DateFormat(…,'de')`
+- **Sprachen & Datum** – 25 Sprachen (README „Sprachen“), `utils/date_display.dart` statt `DateFormat(…,'de')`
 
 Vollständige alte Fassung dieser Datei: `docs/archiv/CLAUDE.md.vollstaendig-2026-08-23.md`
 
 ## Offen fürs nächste Release
+
+- **1.35.0 (2026-11-30) – 25 Sprachen, alle Plattformen (Andis Wunsch: alle öffentlichen
+  Apps mit denselben Sprachen, `Apps/Sprachen-Vorgabe.md`).** Neu: cs, da, hr, hu, ro, sq,
+  sk, sl, sr (kyrillisch + lateinisch), el, bg, ar. Erster Start in der Gerätesprache statt
+  fest Deutsch, oberster Eintrag „Gerätesprache“. Abgleich-Fehlermeldungen kamen fest
+  deutsch aus dem Dienst → jetzt `SyncFailure` + `utils/sync_text.dart`. Fest deutsche
+  Texte „Als Sticky Note öffnen“ und Überschrift „Desktop“ übersetzt. Android-Widgets
+  hatten nur deutsche Texte („auswaehlen“) → `scripts/android_widget_strings.py`, dazu
+  `localeConfig`. MSIX meldet alle 26 Sprachcodes. Store-Texte aller Sprachen in
+  `store/store-texte.json`. Geprüft: alle Tests (neu `text_scale_languages_test.dart`,
+  208 Fälle), Bilder in ar/hu/el/ru angesehen. **Offen:** englische Play-Bilder
+  (`store/en/`), bis dahin zeigt Play in fremden Sprachen die deutschen Bilder;
+  MS-Store-Einträge im Partner Center.
 
 - **1.34.1 (2026-11-29) – Windows + Linux: kein falscher Konflikt mehr am PC.** Andi tippte am
   PC in „Plan“ (beide Geräte vorher auf demselben Stand) und bekam am PC die rote

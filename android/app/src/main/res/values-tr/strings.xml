@@ -1,0 +1,15 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="widget_name">Not widget’ı</string>
+    <string name="widget_description">Ana ekranda bir not gösterir</string>
+    <string name="select_note">Not seç</string>
+    <string name="empty_note">Boş not</string>
+    <string name="no_notes">Henüz not yok</string>
+    <string name="widget_home">Ana menüyü aç</string>
+    <string name="widget_sync">Şimdi eşitle</string>
+    <string name="folder_widget_name">Klasör widget’ı</string>
+    <string name="folder_widget_description">Uygulamayı doğrudan bir klasörde açar</string>
+    <string name="select_folder">Klasör seç</string>
+    <string name="no_folders">Henüz klasör yok</string>
+    <string name="all_notes">Tüm notlar</string>
+</resources>

@@ -205,5 +205,12 @@
   "conflictDetected": "冲突：“{title}”在两台设备上都被修改过，请查看历史版本。",
   "conflictDetectedMulti": "冲突：有 {count} 条笔记在两台设备上都被修改过，请查看历史版本。",
   "yesterday": "昨天",
-  "pinned": "已置顶"
+  "pinned": "已置顶",
+  "languageSystem": "设备语言",
+  "openAsStickyNote": "作为便笺打开",
+  "openAsStickyNoteSubtitle": "在单独的窗口中打开",
+  "syncBusyOtherWindow": "另一个窗口正在同步",
+  "syncFolderFailed": "无法在 Google 云端硬盘中创建文件夹",
+  "syncSignInExpired": "登录已过期，请在设置中重新登录",
+  "desktopSection": "电脑"
 }

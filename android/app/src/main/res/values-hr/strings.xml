@@ -1,0 +1,15 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="widget_name">Widget bilješke</string>
+    <string name="widget_description">Prikazuje bilješku na početnom zaslonu</string>
+    <string name="select_note">Odaberi bilješku</string>
+    <string name="empty_note">Prazna bilješka</string>
+    <string name="no_notes">Još nema bilješki</string>
+    <string name="widget_home">Otvori glavni izbornik</string>
+    <string name="widget_sync">Sinkroniziraj sada</string>
+    <string name="folder_widget_name">Widget mape</string>
+    <string name="folder_widget_description">Otvara aplikaciju izravno u mapi</string>
+    <string name="select_folder">Odaberi mapu</string>
+    <string name="no_folders">Još nema mapa</string>
+    <string name="all_notes">Sve bilješke</string>
+</resources>

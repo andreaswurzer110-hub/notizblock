@@ -205,5 +205,12 @@
   "conflictDetected": "Конфлікт: нотатку «{title}» змінено на двох пристроях. Перевірте попередню версію.",
   "conflictDetectedMulti": "Конфлікт: на двох пристроях змінено нотаток: {count}. Перевірте попередні версії.",
   "yesterday": "Учора",
-  "pinned": "Закріплено"
+  "pinned": "Закріплено",
+  "languageSystem": "Мова пристрою",
+  "openAsStickyNote": "Відкрити як стікер",
+  "openAsStickyNoteSubtitle": "Відкривається в окремому вікні",
+  "syncBusyOtherWindow": "Синхронізація вже триває в іншому вікні",
+  "syncFolderFailed": "Не вдалося створити папку на Google Диску",
+  "syncSignInExpired": "Термін входу минув — увійдіть знову в налаштуваннях",
+  "desktopSection": "Комп’ютер"
 }

@@ -219,5 +219,12 @@
   "conflictDetected": "Conflitto: «{title}» è stata modificata su due dispositivi. Controlla la versione precedente.",
   "conflictDetectedMulti": "Conflitto: {count} note sono state modificate su due dispositivi. Controlla le versioni precedenti.",
   "yesterday": "Ieri",
-  "pinned": "Fissata"
+  "pinned": "Fissata",
+  "languageSystem": "Lingua del dispositivo",
+  "openAsStickyNote": "Apri come nota adesiva",
+  "openAsStickyNoteSubtitle": "Si apre in una finestra propria",
+  "syncBusyOtherWindow": "Sincronizzazione già in corso in un’altra finestra",
+  "syncFolderFailed": "Impossibile creare la cartella in Google Drive",
+  "syncSignInExpired": "Accesso scaduto – accedi di nuovo nelle impostazioni",
+  "desktopSection": "Computer"
 }

@@ -679,4 +679,25 @@ class AppLocalizationsZh extends AppLocalizations {
 
   @override
   String get pinned => '已置顶';
+
+  @override
+  String get languageSystem => '设备语言';
+
+  @override
+  String get openAsStickyNote => '作为便笺打开';
+
+  @override
+  String get openAsStickyNoteSubtitle => '在单独的窗口中打开';
+
+  @override
+  String get syncBusyOtherWindow => '另一个窗口正在同步';
+
+  @override
+  String get syncFolderFailed => '无法在 Google 云端硬盘中创建文件夹';
+
+  @override
+  String get syncSignInExpired => '登录已过期，请在设置中重新登录';
+
+  @override
+  String get desktopSection => '电脑';
 }
