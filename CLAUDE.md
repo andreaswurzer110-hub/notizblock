@@ -115,7 +115,9 @@ Vollständige alte Fassung dieser Datei: `docs/archiv/CLAUDE.md.vollstaendig-202
   (Notiz-Widget), Fett der Formatierung und Ordnernamen (Ordner-Widget). Eine mitgelieferte Schrift
   hilft nicht (Widgets laufen im eingeschränkten Kontext, siehe Stolpersteine). Gegenprobe im Emulator
   mit Standardschrift: sieht aus wie vorher; alle 366 Tests grün. Windows/Linux bleiben auf 1.37.0.
-  **Noch nicht ausgeliefert** – wartet auf Andis OK; danach auf seinem Redmi mit MiSans prüfen.
+  **Ausgeliefert 2026-12-01 auf Andis Wort („Ja, hochladen“):** Play **interner Test** (`+13701`, Tag
+  `v1.37.1.0`, Store-Upload-Lauf grün). Offen: nach Andis Play-Update auf seinem Redmi mit MiSans
+  prüfen (Bildschirmfoto per USB).
 
 - **1.37.0 (2026-12-01) – Formatierung auch im Notizzettel, im Android-Widget und für die
   Überschrift, alle Plattformen.** Andi nach 1.36.0: „am Desktop nutze ich fast nur die Widgets“
