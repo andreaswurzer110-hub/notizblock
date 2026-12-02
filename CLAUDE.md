@@ -173,8 +173,9 @@ Vollständige alte Fassung dieser Datei: `docs/archiv/CLAUDE.md.vollstaendig-202
   en-US und de-AT (Beschreibung, Neuigkeiten, Kurzbeschreibung, 14 Merkmale) auf 25 Sprachen
   gebracht – Andi zieht die MSIX hinein und reicht ein. Das Paket meldet 26 Sprachen; die
   neuen Paketsprachen erscheinen unter „Store listings“ ohne Eintrag → entfernen (wie de-DE)
-  oder später füllen (Texte stehen in `store/store-texte.json`; im neuen Partner Center gibt es
-  keinen Tabellen-Import mehr, jede Sprache braucht mind. ein Bild).
+  oder später füllen. **2026-12-02 gefüllt:** Einreichung 24 (Paket 1.37.0) hat alle 24 neuen
+  Sprachen per „Einträge importieren“ in der Einreichungsübersicht (Texte aus
+  `store/store-texte.json`, Bilder = die des en-us-Eintrags); Andi reicht ein.
   **Offen:** Play-Eintrag in 25 Sprachen (`scripts/play_listing.py`) erst beim Heben in
   Produktion; englische Play-Bilder (`store/en/`) fehlen, bis dahin zeigt Play in fremden
   Sprachen die deutschen Bilder; Snap stable und Produktion auf Andis Wort.
