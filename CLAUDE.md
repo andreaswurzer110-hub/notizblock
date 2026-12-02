@@ -115,8 +115,8 @@ Vollständige alte Fassung dieser Datei: `docs/archiv/CLAUDE.md.vollstaendig-202
   alle 367 Tests grün. **Ausgeliefert 2026-12-02 auf Andis Wort („Ja, ausliefern“):** Play
   **interner Test** (`+13702`, Tag `v1.37.2.0`, Store-Upload-Lauf grün), Windows hier installiert
   (alle 4 Notizzettel wieder da), Store-MSIX `E:\Notizblock-1.37.2.0-Store.msix` reicht Andi ein,
-  Snap Rev. **59** in **edge**. Offen: am Redmi mit MiSans prüfen; Snap stable und Produktion auf
-  Andis Wort.
+  Snap Rev. **59** in **edge**, auf Andis Wort am selben Tag nach **stable** (Store-API: stable 59 =
+  1.37.2.0). Offen: am Redmi mit MiSans prüfen; Play-Produktion auf Andis Wort.
   Dazu der Datums-Fix aus einer anderen Sitzung (Commit `71229d0`):
 - **Datum in Einkaufsliste und
   Autopool folgt der App-Sprache.** Oben im Editor stand die Zeit fest deutsch („2.12. 09:21“),
