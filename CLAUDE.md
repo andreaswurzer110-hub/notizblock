@@ -105,7 +105,16 @@ Vollständige alte Fassung dieser Datei: `docs/archiv/CLAUDE.md.vollstaendig-202
 
 ## Offen fürs nächste Release
 
-- **Nächster Patch (noch nicht ausgeliefert, alle Plattformen): Datum in Einkaufsliste und
+- **1.37.2 (2026-12-02) – alle Plattformen: Widget-Fett so dick wie in der App (Android) +
+  Datum in der App-Sprache (alle).** Andi nach dem Play-Update auf 1.37.1: Überschrift im Widget
+  mit MiSans jetzt fett, aber dünner als im Editor („14 würde besser passen“). Zweites Test-Widget
+  (Redmi mit MiSans + Emulator mit Roboto): „sans-serif-black“ (14) passt bei MiSans, ist auf allen
+  anderen Handys aber viel dicker; die Strichstärke `'wght' 700` ist auf beiden genau so dick wie
+  das Fett der App. Eingebaut als Stil `WidgetFett`/`WidgetFettKursiv` (`res/values-v26`),
+  `TextAppearanceSpan(context, Stil)` in `WidgetFett.kt`. Emulator: Widget sieht aus wie vorher;
+  alle 367 Tests grün. **Noch nicht ausgeliefert** – wartet auf Andis OK; danach am Redmi prüfen.
+  Dazu der Datums-Fix aus einer anderen Sitzung (Commit `71229d0`):
+- **Datum in Einkaufsliste und
   Autopool folgt der App-Sprache.** Oben im Editor stand die Zeit fest deutsch („2.12. 09:21“),
   auch in einer englischen App – gefunden bei den englischen Play-Bildern (2026-12-02). Jetzt
   `DateDisplay.shortDayTime` wie im Text-Editor; `test/date_format_locale_test.dart` verbietet

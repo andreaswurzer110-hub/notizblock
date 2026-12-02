@@ -1,0 +1,13 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Fett in Startbildschirm-Widgets (siehe WidgetFett.kt). Die Strichstärke 700
+     kommt ab Android 8 dazu (values-v26), hier nur Familie + Fett. -->
+<resources>
+    <style name="WidgetFett">
+        <item name="android:fontFamily">sans-serif</item>
+        <item name="android:textStyle">bold</item>
+    </style>
+    <style name="WidgetFettKursiv">
+        <item name="android:fontFamily">sans-serif</item>
+        <item name="android:textStyle">bold|italic</item>
+    </style>
+</resources>

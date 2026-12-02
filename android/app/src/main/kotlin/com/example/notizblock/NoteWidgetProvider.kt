@@ -144,10 +144,10 @@ class NoteWidgetProvider : AppWidgetProvider() {
 
                     val format = formatData(note)
                     views.setTextViewText(R.id.widget_title,
-                        if (title.isNotEmpty()) formatted(format, "title", "titleRuns", title, baseBold = true)
-                        else widgetBold(context.getString(R.string.empty_note)))
+                        if (title.isNotEmpty()) formatted(context, format, "title", "titleRuns", title, baseBold = true)
+                        else widgetBold(context, context.getString(R.string.empty_note)))
                     views.setTextViewText(R.id.widget_content,
-                        formatted(format, "text", "runs", content))
+                        formatted(context, format, "text", "runs", content))
                     // Zeit/Datum durchstreichen, wenn nicht bei Drive angemeldet
                     // (Login-Status aus drive_state.json) – macht den abgemeldeten
                     // Zustand sichtbar, da der Sync-Klick sonst kein Feedback gibt.
@@ -302,10 +302,11 @@ class NoteWidgetProvider : AppWidgetProvider() {
         // [baseBold]: ganzer Text fett (Überschrift) – per Span, nicht nur über
         // textStyle im Layout, damit es Xiaomis „MiSans“ übersteht (WidgetFett.kt).
         private fun formatted(
+            context: Context,
             data: JSONObject?, textKey: String, runsKey: String, text: String,
             baseBold: Boolean = false
         ): CharSequence {
-            val plain: CharSequence = if (baseBold) widgetBold(text) else text
+            val plain: CharSequence = if (baseBold) widgetBold(context, text) else text
             if (data == null || data.isNull(textKey)) return plain
             if (data.optString(textKey, "") != text) return plain
             val runs = data.optJSONArray(runsKey) ?: return plain
@@ -324,7 +325,7 @@ class NoteWidgetProvider : AppWidgetProvider() {
                     // Fett über den Familiennamen anfordern (StyleSpan(BOLD) bleibt
                     // bei MiSans normal stark); reines Kursiv geht per StyleSpan.
                     if (bold || (italic && baseBold)) {
-                        styled.setSpan(widgetBoldSpan(italic), pos, end, flags)
+                        styled.setSpan(widgetBoldSpan(context, italic), pos, end, flags)
                     } else if (italic) {
                         styled.setSpan(StyleSpan(Typeface.ITALIC), pos, end, flags)
                     }

@@ -1,0 +1,16 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Fett in Startbildschirm-Widgets (siehe WidgetFett.kt): zusätzlich die
+     Strichstärke genau 700 – so dick wie das Fett der App, auch mit Xiaomis
+     variabler Schrift „MiSans“ (die sonst nur halbfett zeichnet). -->
+<resources>
+    <style name="WidgetFett">
+        <item name="android:fontFamily">sans-serif</item>
+        <item name="android:textStyle">bold</item>
+        <item name="android:fontVariationSettings">"'wght' 700"</item>
+    </style>
+    <style name="WidgetFettKursiv">
+        <item name="android:fontFamily">sans-serif</item>
+        <item name="android:textStyle">bold|italic</item>
+        <item name="android:fontVariationSettings">"'wght' 700"</item>
+    </style>
+</resources>

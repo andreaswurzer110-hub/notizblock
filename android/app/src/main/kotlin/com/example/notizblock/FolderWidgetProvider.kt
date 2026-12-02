@@ -49,7 +49,7 @@ class FolderWidgetProvider : AppWidgetProvider() {
             val displayName = if (folderName.isNullOrEmpty())
                 context.getString(R.string.all_notes) else folderName
             // Fett per Span statt nur textStyle: übersteht Xiaomis „MiSans“ (WidgetFett.kt).
-            views.setTextViewText(R.id.folder_widget_name, widgetBold(displayName))
+            views.setTextViewText(R.id.folder_widget_name, widgetBold(context, displayName))
 
             // Notizanzahl aus folders.json (leer lassen, wenn unbekannt).
             val count = loadFolderCount(context, folderName)
