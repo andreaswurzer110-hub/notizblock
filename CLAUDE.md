@@ -105,6 +105,13 @@ Vollständige alte Fassung dieser Datei: `docs/archiv/CLAUDE.md.vollstaendig-202
 
 ## Offen fürs nächste Release
 
+- **Nächster Patch (noch nicht ausgeliefert, alle Plattformen): Datum in Einkaufsliste und
+  Autopool folgt der App-Sprache.** Oben im Editor stand die Zeit fest deutsch („2.12. 09:21“),
+  auch in einer englischen App – gefunden bei den englischen Play-Bildern (2026-12-02). Jetzt
+  `DateDisplay.shortDayTime` wie im Text-Editor; `test/date_format_locale_test.dart` verbietet
+  `DateFormat(…, 'de')` außerhalb von `utils/date_display.dart`. Noch fest: Datum + „Notiz“ im
+  Export (`export_service.dart`).
+
 - **1.37.1 (2026-12-01) – nur Android: Fett im Widget auch mit Xiaomis Schrift „MiSans“.** Die
   Nutzerin (Redmi Note 11 Pro) schickte Bilder: Widget-Überschrift nicht fett, Text dünn, in der App
   normal. Auf Andis Redmi Note 12S (HyperOS 2) nachgestellt: mit Schrift „MiSans“ statt „Default“
@@ -177,8 +184,8 @@ Vollständige alte Fassung dieser Datei: `docs/archiv/CLAUDE.md.vollstaendig-202
   Sprachen per „Einträge importieren“ in der Einreichungsübersicht (Texte aus
   `store/store-texte.json`, Bilder = die des en-us-Eintrags); Andi reicht ein.
   **Offen:** Play-Eintrag in 25 Sprachen (`scripts/play_listing.py`) erst beim Heben in
-  Produktion; englische Play-Bilder (`store/en/`) fehlen, bis dahin zeigt Play in fremden
-  Sprachen die deutschen Bilder; Snap stable und Produktion auf Andis Wort.
+  Produktion; englische Play-Bilder liegen seit 2026-12-02 in `store/en/` (Entstehung in
+  `docs/store-eintrag.md`), das Skript lädt sie mit; Produktion auf Andis Wort.
 
 - **1.34.1 (2026-11-29) – Windows + Linux: kein falscher Konflikt mehr am PC.** Andi tippte am
   PC in „Plan“ (beide Geräte vorher auf demselben Stand) und bekam am PC die rote

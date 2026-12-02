@@ -75,6 +75,24 @@ im Widget dazu `app_flutter/drive_state.json` = `{"signedIn":true}`. Display
 Gestaltung (Verlauf im App-Blau, Roboto aus dem Flutter-SDK, Handyrahmen) per
 Python/PIL.
 
+**Englische Bilder (2026-12-02)** für alle anderen Sprachen: `store/en/telefon_en_01…08.png`,
+`tablet_en_01…04.png`, `vorstellungsgrafik_en.png` – dieselben Motive, Bibelverse aus der
+King James Version (gemeinfrei), `scripts/play_listing.py` nimmt sie von selbst.
+So entstanden: Emulator wie oben, aber **read-only** (`-read-only -port 5570`), Profil-Build
+x64 mit `--dart-define=STORE_DEMO=true` und der lokalen, nicht committeten Zeile
+`isSignedIn => const bool.fromEnvironment('STORE_DEMO') || _driveApi != null`.
+Vorführ-Notizen per Python in die von der App angelegte DB eingefügt (App einmal starten,
+DB + WAL per `run-as cat` holen, einfügen, zurückschreiben); für die Widget-Auswahl
+`notes.json` + `drive_state.json` selbst geschrieben (die App schreibt sie erst bei einer
+Änderung). App-Sprache `cmd locale set-app-locales at.aw.notizblock --locales en-US`,
+Systemsprache für den Startbildschirm `cmd locale set-device-locale en-US`,
+Gestennavigation `cmd overlay enable com.android.internal.systemui.navbar.gestural`.
+Startbildschirm: `pm clear` des Launchers, Symbolreihe per `input motionevent` auf
+„Remove“ gezogen, Widgets über Widgets → Suche „Notiz“ → antippen → „Add“, Größe über die
+Griffe (`motionevent`-Ziehen). Zusammensetzen: `python scripts/store_bilder_en.py <rohbilder>`
+– übernimmt Hintergrund, Rahmen und Schriftgrößen aus den deutschen Bildern und
+vereinheitlicht die Statusleiste (der Vorführmodus des Emulators zeigte mehrere WLAN-Symbole).
+
 # Snap Store (Linux) – Bilder
 
 | Datei | Inhalt |

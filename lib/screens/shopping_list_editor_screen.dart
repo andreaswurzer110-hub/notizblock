@@ -3,7 +3,6 @@ import 'dart:io';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:provider/provider.dart';
-import 'package:intl/intl.dart';
 import '../models/note.dart';
 import '../models/shopping_list.dart';
 import '../providers/notes_provider.dart';
@@ -22,6 +21,7 @@ import 'home_screen.dart';
 import 'settings_screen.dart';
 import 'package:notizblock/l10n/generated/app_localizations.dart';
 import '../utils/sync_text.dart';
+import '../utils/date_display.dart';
 
 /// Vollbild-Editor für eine Einkaufslisten-Notiz. Nutzt das wiederverwendbare
 /// [ShoppingListView]-Widget. Speichern verhält sich wie beim Text-/Autopool-
@@ -523,8 +523,7 @@ class _ShoppingListEditorScreenState extends State<ShoppingListEditorScreen> {
                 child: Builder(
                   builder: (context) {
                     final timeText = Text(
-                      DateFormat('d.M. HH:mm', 'de')
-                          .format(_currentModifiedAt()),
+                      DateDisplay.shortDayTime(context, _currentModifiedAt()),
                       style: TextStyle(
                         fontSize: 12,
                         color: foregroundColor.withValues(alpha: 0.6),
