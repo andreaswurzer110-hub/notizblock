@@ -95,6 +95,12 @@ class _StickyNoteScreenState extends State<StickyNoteScreen>
   Timer? _boundsSaveTimer;
   // Zuletzt gespeicherte Fenster-Lage – um nur bei echter Änderung zu schreiben.
   Rect? _lastSavedBounds;
+  // Nur Linux: Lage erst speichern, wenn das Fenster die beim Start angeforderte
+  // Größe wirklich hat (siehe StickyNoteService.pruefeStartLage).
+  bool _startLageOffen = Platform.isLinux;
+  final DateTime _gestartet = DateTime.now();
+  DateTime? _letztesNachsetzen;
+  int _nachsetzVersuche = 0;
 
   // Zeitpunkt der letzten echten Tastatureingabe in diesem Fenster.
   //
@@ -333,6 +339,7 @@ class _StickyNoteScreenState extends State<StickyNoteScreen>
       final bounds = await windowManager.getBounds();
       // Zusätzliche Absicherung, falls isMinimized() den Zustand verpasst.
       if (!StickyNoteService.isPlausibleBounds(bounds)) return;
+      if (_startLageOffen && !_startLageBestaetigt(bounds)) return;
       final last = _lastSavedBounds;
       if (last != null &&
           (last.left - bounds.left).abs() < 1 &&
@@ -345,6 +352,53 @@ class _StickyNoteScreenState extends State<StickyNoteScreen>
       await StickyNoteService.instance.saveBounds(widget.noteId, bounds);
     } catch (e) {
       debugPrint('Fenster-Bounds speichern fehlgeschlagen: $e');
+    }
+  }
+
+  // Linux: Hat das Fenster die beim Start angeforderte Größe? Steht es noch auf
+  // der Runner-Größe 1280×720 (Fenstermanager war beim Start beschäftigt), die
+  // Lage höchstens einmal pro Sekunde erneut anfordern und nichts speichern –
+  // sonst ginge der Zettel auch beim nächsten Start groß auf.
+  bool _startLageBestaetigt(Rect bounds) {
+    final service = StickyNoteService.instance;
+    final pruefung = StickyNoteService.pruefeStartLage(
+        bounds.size, service.startSize, DateTime.now().difference(_gestartet));
+    if (pruefung != StartLage.nachsetzen) {
+      _startLageOffen = false;
+      // Nach dem Nachsetzen steht das Fenster meist 1 px zu hoch (siehe unten):
+      // zum Schluss die genaue Größe, sonst wüchse der Zettel bei jedem Hänger
+      // um 1 px.
+      if (pruefung == StartLage.passt &&
+          _nachsetzVersuche > 0 &&
+          bounds.size != service.startSize) {
+        _setzeStartLage(service.startSize);
+      }
+      return true;
+    }
+    final jetzt = DateTime.now();
+    final zuletzt = _letztesNachsetzen;
+    if (zuletzt == null ||
+        jetzt.difference(zuletzt) >= const Duration(seconds: 1)) {
+      _letztesNachsetzen = jetzt;
+      // Abwechselnd 1 px höher: GTK schickt eine Größe, die es schon angefordert
+      // hat, nicht noch einmal an den Fenstermanager – dieselbe Anforderung
+      // bliebe wirkungslos (in WSL gesehen: Fenster blieb 1280×720). 1 px liegt
+      // in der Toleranz von pruefeStartLage.
+      _nachsetzVersuche++;
+      _setzeStartLage(Size(service.startSize.width,
+          service.startSize.height + (_nachsetzVersuche.isOdd ? 1 : 0)));
+    }
+    return false;
+  }
+
+  // Beim Start angeforderte Lage (gespeicherte Position, falls vorhanden) mit
+  // dieser Größe erneut anfordern.
+  void _setzeStartLage(Size groesse) {
+    final ziel = StickyNoteService.instance.startBounds;
+    if (ziel != null) {
+      windowManager.setBounds(ziel.topLeft & groesse);
+    } else {
+      windowManager.setSize(groesse);
     }
   }
 

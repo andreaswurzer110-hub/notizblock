@@ -53,4 +53,50 @@ void main() {
       isFalse,
     );
   });
+
+  // Linux (bis 1.37.2 real auf Zorin): War der Fenstermanager beim Start
+  // beschäftigt, blieb der Zettel auf der Runner-Größe 1280×720 und genau die
+  // wurde gespeichert → bei jedem weiteren Start wieder groß.
+  group('Startlage (Linux)', () {
+    const ziel = Size(380, 600);
+    const kurz = Duration(seconds: 3);
+
+    test('angeforderte Größe erreicht → passt (auch ±2 px)', () {
+      expect(StickyNoteService.pruefeStartLage(ziel, ziel, kurz),
+          StartLage.passt);
+      expect(StickyNoteService.pruefeStartLage(const Size(381, 598), ziel, kurz),
+          StartLage.passt);
+    });
+
+    test('noch Runner-Größe → nachsetzen, nicht speichern', () {
+      expect(
+          StickyNoteService.pruefeStartLage(
+              StickyNoteService.linuxRunnerSize, ziel, kurz),
+          StartLage.nachsetzen);
+      // Auch ohne gespeicherte Lage (neu angeheftet, Standardgröße).
+      expect(
+          StickyNoteService.pruefeStartLage(StickyNoteService.linuxRunnerSize,
+              StickyNoteService.defaultStickySize, kurz),
+          StartLage.nachsetzen);
+    });
+
+    test('war 1280×720 selbst gewählt → passt sofort', () {
+      expect(
+          StickyNoteService.pruefeStartLage(StickyNoteService.linuxRunnerSize,
+              StickyNoteService.linuxRunnerSize, kurz),
+          StartLage.passt);
+    });
+
+    test('andere Größe (Bildschirm kleiner, selbst gezogen) → übernehmen', () {
+      expect(StickyNoteService.pruefeStartLage(const Size(380, 563), ziel, kurz),
+          StartLage.anders);
+    });
+
+    test('nach 2 Minuten wird nicht mehr nachgesetzt', () {
+      expect(
+          StickyNoteService.pruefeStartLage(StickyNoteService.linuxRunnerSize,
+              ziel, const Duration(minutes: 2)),
+          StartLage.anders);
+    });
+  });
 }

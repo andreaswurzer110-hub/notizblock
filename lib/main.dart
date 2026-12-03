@@ -216,9 +216,14 @@ void main(List<String> args) async {
 Future<void> _initStickyWindow(String noteId, [Offset? fallbackPos]) async {
   await windowManager.ensureInitialized();
   final bounds = await StickyNoteService.instance.loadBounds(noteId);
+  // Für die Prüfung in StickyNoteScreen._saveBounds (Linux: Größe geht
+  // verloren, wenn der Fenstermanager beim Start beschäftigt ist).
+  StickyNoteService.instance
+    ..startBounds = bounds
+    ..startSize = bounds?.size ?? StickyNoteService.defaultStickySize;
   await windowManager.waitUntilReadyToShow(
     WindowOptions(
-      size: bounds?.size ?? const Size(320, 340),
+      size: bounds?.size ?? StickyNoteService.defaultStickySize,
       title: 'Notiz',
       skipTaskbar: false,
     ),

@@ -123,10 +123,63 @@ class StickyNoteService {
 
   /// Vom Sticky-Note-Prozess beim Start aufrufen: merkt sich die eigene PID,
   /// damit die Hauptapp erkennt, dass dieses Widget bereits offen ist.
-  Future<void> markStickyOpen(String noteId) async {
-    final data = await _readState(noteId);
-    data['pid'] = pid;
-    await _writeState(noteId, data);
+  Future<void> markStickyOpen(String noteId) => _seriell(() async {
+        final data = await _readState(noteId);
+        data['pid'] = pid;
+        await _writeState(noteId, data);
+      });
+
+  // Lesen-Ändern-Schreiben der Zustandsdatei innerhalb dieses Prozesses
+  // nacheinander ausführen. Gleichzeitig (Fenster-Ereignisse feuern beim Ziehen
+  // dicht hintereinander, dazu markStickyOpen beim Start) konnte ein älterer
+  // Stand zuletzt landen oder zwei writeAsString sich in die Quere kommen.
+  Future<void> _zustandKette = Future<void>.value();
+  Future<void> _seriell(Future<void> Function() aufgabe) {
+    final f = _zustandKette.then((_) => aufgabe());
+    _zustandKette = f.catchError((_) {});
+    return f;
+  }
+
+  // --- Startlage eines Notizzettels (Linux) ---
+
+  /// Größe eines neu angehefteten Notizzettels ohne gespeicherte Lage.
+  static const Size defaultStickySize = Size(320, 340);
+
+  /// Standardgröße des Linux-Runners – MUSS zu `gtk_window_set_default_size`
+  /// in `linux/runner/my_application.cc` passen.
+  static const Size linuxRunnerSize = Size(1280, 720);
+
+  /// Gespeicherte Lage, die dieser Notizzettel-Prozess beim Start angefordert
+  /// hat (null = keine, dann [startSize] = [defaultStickySize]). Gesetzt in
+  /// `_initStickyWindow` (main.dart), geprüft in `StickyNoteScreen._saveBounds`.
+  Rect? startBounds;
+  Size startSize = defaultStickySize;
+
+  /// Hat das Fenster die beim Start angeforderte Größe wirklich bekommen?
+  ///
+  /// **WICHTIG (war real ein Bug bis 1.37.2, Zorin):** Ist der Fenstermanager
+  /// beim Start eines Notizzettels beschäftigt (beim Anmelden öffnet der
+  /// Autostart alle Zettel gleichzeitig), geht die angeforderte Größe verloren
+  /// und das Fenster bleibt auf der Runner-Größe 1280×720 – die Lage stimmt.
+  /// Solange der Fenstermanager hängt, meldet getBounds() außerdem 0/0 und
+  /// 1280×720. Beides wurde gespeichert, der Zettel ging danach bei JEDEM Start
+  /// groß auf, bis man ihn wieder verkleinerte. In WSL nachgestellt, indem
+  /// Mutter beim Start 1 s angehalten wurde (kill -STOP).
+  ///
+  /// - [StartLage.passt]: Größe wie angefordert → Prüfung vorbei, speichern.
+  /// - [StartLage.nachsetzen]: noch Runner-Größe → NICHT speichern, Lage
+  ///   erneut anfordern (der Fenstermanager nimmt sie, sobald er wieder reagiert).
+  /// - [StartLage.anders]: eine andere Größe – der Fenstermanager hat sie an
+  ///   einen kleineren Bildschirm angepasst oder man hat schon selbst gezogen →
+  ///   übernehmen. Ebenso nach 2 Minuten, damit nichts endlos nachsetzt.
+  static StartLage pruefeStartLage(Size ist, Size ziel, Duration seitStart) {
+    bool gleich(Size a, Size b) =>
+        (a.width - b.width).abs() <= 2 && (a.height - b.height).abs() <= 2;
+    if (gleich(ist, ziel)) return StartLage.passt;
+    if (gleich(ist, linuxRunnerSize) && seitStart < const Duration(minutes: 2)) {
+      return StartLage.nachsetzen;
+    }
+    return StartLage.anders;
   }
 
   /// Ist für diese Notiz bereits ein (lebendes) Sticky-Fenster offen?
@@ -271,14 +324,16 @@ class StickyNoteService {
 
   Future<void> saveBounds(String noteId, Rect bounds) async {
     if (!isPlausibleBounds(bounds)) return;
-    final data = await _readState(noteId);
-    data['bounds'] = {
-      'x': bounds.left,
-      'y': bounds.top,
-      'w': bounds.width,
-      'h': bounds.height,
-    };
-    await _writeState(noteId, data);
+    await _seriell(() async {
+      final data = await _readState(noteId);
+      data['bounds'] = {
+        'x': bounds.left,
+        'y': bounds.top,
+        'w': bounds.width,
+        'h': bounds.height,
+      };
+      await _writeState(noteId, data);
+    });
   }
 
   Future<Rect?> loadBounds(String noteId) async {
@@ -341,3 +396,6 @@ class StickyNoteService {
     }
   }
 }
+
+/// Ergebnis von [StickyNoteService.pruefeStartLage].
+enum StartLage { passt, nachsetzen, anders }
