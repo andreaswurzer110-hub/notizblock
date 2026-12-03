@@ -105,14 +105,16 @@ Vollständige alte Fassung dieser Datei: `docs/archiv/CLAUDE.md.vollstaendig-202
 
 ## Offen fürs nächste Release
 
-- **1.37.3 (2026-12-03, Code fertig, NICHT ausgeliefert) – nur Linux: Notizzettel behält seine
+- **1.37.3 (2026-12-03) – nur Linux: Notizzettel behält seine
   Größe.** Andi auf Zorin: Zettel „Ypsertal PC“ ging immer wieder mit 1280×720 auf, die
   verkleinerte Größe hielt nicht. Ursache: beschäftigter Fenstermanager beim Start → Runner-Größe
   blieb UND wurde gespeichert. Details + Nachstellen in WSL: `docs/archiv/stolpersteine.md`,
   Eintrag „Linux: Notizzettel ging immer wieder mit 1280×720 auf“. Geprüft in WSL (Mutter X11
   mit 1/3/6/15 s Hänger, ohne Hänger, Ziehen, SIGTERM/SIGKILL/Schließen, Wayland/XWayland),
   alle 372 Tests grün. Windows und Android sind nicht betroffen (Prüfung nur unter
-  `Platform.isLinux`) und bleiben auf 1.37.2. Ausliefern (Snap edge/stable) auf Andis Wort.
+  `Platform.isLinux`) und bleiben auf 1.37.2. **Ausgeliefert 2026-12-03 auf Andis Wort („Ja edge
+  und dann gleich auch stable“):** Snap Rev. **60** in **edge** und **stable** (Store-API: 1.37.3.0),
+  Commit `5bc217f`, kein Tag/GitHub-Release (nur Linux). Offen: Andis Prüfung am Zorin-Gerät.
 
 - **1.37.2 (2026-12-02) – alle Plattformen: Widget-Fett so dick wie in der App (Android) +
   Datum in der App-Sprache (alle).** Andi nach dem Play-Update auf 1.37.1: Überschrift im Widget
