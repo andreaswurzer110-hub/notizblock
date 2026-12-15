@@ -120,10 +120,12 @@ Vollständige alte Fassung dieser Datei: `docs/archiv/CLAUDE.md.vollstaendig-202
   (`EditorTabHeader`, keine AppBar); „+“ soll auch vorhandene Notizen öffnen → Menü „Neu“/„Öffnen“ mit
   Suche (`tab_open_menu.dart`, auch Strg+O). 385 Tests grün, Bilder hell/dunkel angesehen, wieder nur hier
   installiert – als Test-MSIX **1.38.0.1** (`dart run msix:create --version 1.38.0.1`, pubspec bleibt
-  1.38.0.0; gleiche Version mit neuem Inhalt blockiert Windows). Beim echten Ausliefern mit 1.38.0.0 ist das
-  hier ein Downgrade → `Install-TestMsix.ps1` nimmt dann `-ForceUpdateFromAnyVersion` (kein Remove+Add!),
-  danach Version im Paket prüfen. Offen: Andis nächster Blick, dann committen; Store-MSIX auf E: und Snap nach edge erst auf
-  sein Wort; dabei MS-Store-„Neuigkeiten“ (`store/store-texte.json`) um den Tab-Modus ergänzen.
+  1.38.0.0; gleiche Version mit neuem Inhalt blockiert Windows). **Ausgeliefert 2026-12-15 auf Andis Wort
+  („passt, jetzt ausliefern“):** Commit `0cc329e`, Store-MSIX `E:\Notizblock-1.38.0.0-Store.msix` reicht
+  Andi ein (MS-Store-„Neuigkeiten“ in `store/store-texte.json` auf den Tab-Modus umgestellt, 25 Sprachen),
+  Snap Rev. **61** in **edge**. Hier NICHT neu installiert: 1.38.0.1 hat denselben Code, 1.38.0.0 wäre ein
+  Downgrade; das nächste Release (≥ 1.38.1) ist ohnehin höher. Kein Tag/GitHub-Release (ohne Android).
+  Offen: Snap stable auf Andis Wort.
 
 - **1.37.3 (2026-12-03) – nur Linux: Notizzettel behält seine
   Größe.** Andi auf Zorin: Zettel „Ypsertal PC“ ging immer wieder mit 1280×720 auf, die
