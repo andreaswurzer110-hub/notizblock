@@ -105,7 +105,7 @@ Vollständige alte Fassung dieser Datei: `docs/archiv/CLAUDE.md.vollstaendig-202
 
 ## Offen fürs nächste Release
 
-- **1.38.1 (2026-12-15) – Fehlerbehebung Windows + Linux, noch NICHT ausgeliefert.** Andi testete 1.38.0
+- **1.38.1 (2026-12-15) – Fehlerbehebung Windows + Linux.** Andi testete 1.38.0
   (Snap stable) in seiner Zorin-VM: „nach dem Neustart sind ein Widget und das Hauptfenster in Vollbild …
   merkt sich nicht mehr die Fenstergröße von den Widget und auch beim Tab-Modus das Tab ohne einer Notiz
   war weg“. (1) **Linux, Zettel:** Runner-Größe 1280×720 wurde auf dem schmalen VM-Bildschirm zugeschnitten
@@ -116,7 +116,11 @@ Vollständige alte Fassung dieser Datei: `docs/archiv/CLAUDE.md.vollstaendig-202
   ein leerer neuer Tab bleibt über den Neustart (`tabs.json`: `{"neu": Typ}` + `activeIndex`, liest Dateien
   von 1.38.0). Geprüft: in WSL nachgestellt (Xvfb 1024×768 + Mutter, Zettel mit 0/1/3 s Hänger, Hauptfenster
   über 8 Starts inkl. maximiert und Lage außerhalb des Bildschirms), alle 388 Tests grün. Große Schrift:
-  keine sichtbare Oberfläche geändert. Android bleibt auf 1.37.2.
+  keine sichtbare Oberfläche geändert. Android bleibt auf 1.37.2. **Ausgeliefert 2026-12-15 auf Andis Wort
+  („Ja, ausliefern“):** Commit `658458a`, hier installiert (1.38.1.0, alle 4 Notizzettel wieder da),
+  Store-MSIX `E:\Notizblock-1.38.1.0-Store.msix` reicht Andi ein (ersetzt die 1.38.0-MSIX; Neuigkeiten
+  unverändert, Tab-Modus), Snap Rev. **62** in **edge**, stable bleibt Rev. 61 (1.38.0). Offen: Andis Test
+  in der Zorin-VM, danach stable auf sein Wort.
 
 - **1.38.0 (2026-12-14) – Tab-Modus, Windows + Linux.** Andis Wunsch: „Tab Modus … vom Prinzip so wie
   der Editor bei W11 … die einfachen Funktionen beibehalten und nicht zu kompliziert“. Einstellungen →
