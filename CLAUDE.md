@@ -116,6 +116,8 @@ Vollständige alte Fassung dieser Datei: `docs/archiv/CLAUDE.md.vollstaendig-202
   eines Tabs sofort geprüft, Rechtsklick → Vorschläge (Wortteile wie „-rechtschreibung“ gefiltert),
   Ersetzen, „Zum Wörterbuch hinzufügen“ schreibt die Wortliste. Große Schrift: keine neue Oberfläche
   (Schalter/Menü wie Windows, in den Tests). Windows/Android bleiben auf 1.39.0 (Code wirkt dort nicht).
+  **Ausgeliefert 2026-12-15:** Commit `8d477f5`, Snap Rev. **63** in **edge** (Store: edge 63 = 1.40.0.0,
+  stable weiter 62 = 1.38.1.0). Offen: Andis Test in der Zorin-VM, stable auf sein Wort.
 
 - **1.39.0 (2026-12-15) – Rechtschreibprüfung, Windows + Android.** Andis
   Wunsch: „das auch die Rechtschreibung geprüft wird und es dann so unterwellt ist wie bei dem Windows
