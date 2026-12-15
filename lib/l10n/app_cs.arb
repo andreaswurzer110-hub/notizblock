@@ -224,5 +224,12 @@
   "formatSizeNormal": "Normální",
   "formatSizeLarge": "Velké",
   "formatSizeHuge": "Velmi velké",
-  "formatClear": "Odstranit formátování"
+  "formatClear": "Odstranit formátování",
+  "tabMode": "Režim karet",
+  "tabModeSubtitle": "Poznámky se otevírají vedle sebe jako karty v hlavním okně. Otevřené karty se při dalším spuštění obnoví.",
+  "closeTab": "Zavřít kartu",
+  "closeOtherTabs": "Zavřít ostatní karty",
+  "newOrOpenNote": "Nová poznámka nebo otevřít existující",
+  "tabMenuNew": "Nové",
+  "tabMenuOpen": "Otevřít"
 }

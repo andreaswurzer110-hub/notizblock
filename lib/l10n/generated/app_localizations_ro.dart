@@ -755,4 +755,26 @@ class AppLocalizationsRo extends AppLocalizations {
 
   @override
   String get formatClear => 'Șterge formatarea';
+
+  @override
+  String get tabMode => 'Mod file';
+
+  @override
+  String get tabModeSubtitle =>
+      'Notițele se deschid una lângă alta ca file în fereastra principală. Filele deschise sunt restaurate la următoarea pornire.';
+
+  @override
+  String get closeTab => 'Închide fila';
+
+  @override
+  String get closeOtherTabs => 'Închide celelalte file';
+
+  @override
+  String get newOrOpenNote => 'Notiță nouă sau deschide una existentă';
+
+  @override
+  String get tabMenuNew => 'Nou';
+
+  @override
+  String get tabMenuOpen => 'Deschide';
 }

@@ -757,4 +757,26 @@ class AppLocalizationsBg extends AppLocalizations {
 
   @override
   String get formatClear => 'Изчисти форматирането';
+
+  @override
+  String get tabMode => 'Режим с раздели';
+
+  @override
+  String get tabModeSubtitle =>
+      'Бележките се отварят една до друга като раздели в главния прозорец. Отворените раздели се възстановяват при следващото стартиране.';
+
+  @override
+  String get closeTab => 'Затваряне на раздела';
+
+  @override
+  String get closeOtherTabs => 'Затваряне на другите раздели';
+
+  @override
+  String get newOrOpenNote => 'Нова бележка или отваряне на съществуваща';
+
+  @override
+  String get tabMenuNew => 'Ново';
+
+  @override
+  String get tabMenuOpen => 'Отваряне';
 }

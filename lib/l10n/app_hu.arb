@@ -224,5 +224,12 @@
   "formatSizeNormal": "Normál",
   "formatSizeLarge": "Nagy",
   "formatSizeHuge": "Nagyon nagy",
-  "formatClear": "Formázás törlése"
+  "formatClear": "Formázás törlése",
+  "tabMode": "Lapos mód",
+  "tabModeSubtitle": "A jegyzetek egymás mellett, lapokként nyílnak meg a főablakban. A nyitott lapok a következő indításkor visszaállnak.",
+  "closeTab": "Lap bezárása",
+  "closeOtherTabs": "Többi lap bezárása",
+  "newOrOpenNote": "Új jegyzet vagy meglévő megnyitása",
+  "tabMenuNew": "Új",
+  "tabMenuOpen": "Megnyitás"
 }

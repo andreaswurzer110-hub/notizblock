@@ -753,4 +753,26 @@ class AppLocalizationsRu extends AppLocalizations {
 
   @override
   String get formatClear => 'Очистить форматирование';
+
+  @override
+  String get tabMode => 'Режим вкладок';
+
+  @override
+  String get tabModeSubtitle =>
+      'Заметки открываются рядом друг с другом как вкладки в главном окне. Открытые вкладки восстанавливаются при следующем запуске.';
+
+  @override
+  String get closeTab => 'Закрыть вкладку';
+
+  @override
+  String get closeOtherTabs => 'Закрыть другие вкладки';
+
+  @override
+  String get newOrOpenNote => 'Новая заметка или открыть существующую';
+
+  @override
+  String get tabMenuNew => 'Создать';
+
+  @override
+  String get tabMenuOpen => 'Открыть';
 }

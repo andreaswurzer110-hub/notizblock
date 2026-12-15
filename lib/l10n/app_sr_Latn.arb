@@ -224,5 +224,12 @@
   "formatSizeNormal": "Normalno",
   "formatSizeLarge": "Veliko",
   "formatSizeHuge": "Veoma veliko",
-  "formatClear": "Ukloni formatiranje"
+  "formatClear": "Ukloni formatiranje",
+  "tabMode": "Režim kartica",
+  "tabModeSubtitle": "Beleške se otvaraju jedna pored druge kao kartice u glavnom prozoru. Otvorene kartice se vraćaju pri sledećem pokretanju.",
+  "closeTab": "Zatvori karticu",
+  "closeOtherTabs": "Zatvori ostale kartice",
+  "newOrOpenNote": "Nova beleška ili otvori postojeću",
+  "tabMenuNew": "Novo",
+  "tabMenuOpen": "Otvori"
 }

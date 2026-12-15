@@ -224,5 +224,12 @@
   "formatSizeNormal": "Normalny",
   "formatSizeLarge": "Duży",
   "formatSizeHuge": "Bardzo duży",
-  "formatClear": "Wyczyść formatowanie"
+  "formatClear": "Wyczyść formatowanie",
+  "tabMode": "Tryb kart",
+  "tabModeSubtitle": "Notatki otwierają się obok siebie jako karty w oknie głównym. Otwarte karty zostaną przywrócone przy następnym uruchomieniu.",
+  "closeTab": "Zamknij kartę",
+  "closeOtherTabs": "Zamknij pozostałe karty",
+  "newOrOpenNote": "Nowa notatka lub otwórz istniejącą",
+  "tabMenuNew": "Nowa",
+  "tabMenuOpen": "Otwórz"
 }

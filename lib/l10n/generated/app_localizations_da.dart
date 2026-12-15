@@ -752,4 +752,26 @@ class AppLocalizationsDa extends AppLocalizations {
 
   @override
   String get formatClear => 'Fjern formatering';
+
+  @override
+  String get tabMode => 'Fanetilstand';
+
+  @override
+  String get tabModeSubtitle =>
+      'Noter åbnes side om side som faner i hovedvinduet. Åbne faner gendannes ved næste start.';
+
+  @override
+  String get closeTab => 'Luk fane';
+
+  @override
+  String get closeOtherTabs => 'Luk andre faner';
+
+  @override
+  String get newOrOpenNote => 'Ny note eller åbn en eksisterende';
+
+  @override
+  String get tabMenuNew => 'Ny';
+
+  @override
+  String get tabMenuOpen => 'Åbn';
 }

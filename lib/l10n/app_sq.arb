@@ -224,5 +224,12 @@
   "formatSizeNormal": "Normale",
   "formatSizeLarge": "E madhe",
   "formatSizeHuge": "Shumë e madhe",
-  "formatClear": "Hiq formatimin"
+  "formatClear": "Hiq formatimin",
+  "tabMode": "Mënyra me skeda",
+  "tabModeSubtitle": "Shënimet hapen krah njëri-tjetrit si skeda në dritaren kryesore. Skedat e hapura rikthehen në nisjen e ardhshme.",
+  "closeTab": "Mbyll skedën",
+  "closeOtherTabs": "Mbyll skedat e tjera",
+  "newOrOpenNote": "Shënim i ri ose hap një ekzistues",
+  "tabMenuNew": "I ri",
+  "tabMenuOpen": "Hap"
 }

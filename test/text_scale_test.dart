@@ -10,6 +10,11 @@ import 'package:notizblock/l10n/generated/app_localizations.dart';
 import 'package:notizblock/models/note.dart';
 import 'package:notizblock/screens/autopool_scan_screen.dart';
 import 'package:notizblock/screens/sticky_note_screen.dart';
+import 'package:notizblock/screens/tabs_screen.dart';
+import 'package:notizblock/providers/note_tabs_controller.dart';
+import 'package:notizblock/providers/notes_provider.dart';
+import 'package:notizblock/providers/settings_provider.dart';
+import 'package:provider/provider.dart';
 import 'package:notizblock/services/database_service.dart';
 import 'package:notizblock/widgets/autopool_table.dart';
 import 'package:notizblock/widgets/format_bar.dart';
@@ -358,6 +363,94 @@ void main() {
       // Abräumen: Timer des Fensters auslaufen lassen.
       await tester.pumpWidget(const SizedBox());
       await tester.pump(const Duration(seconds: 5));
+    });
+
+    // Tab-Modus (1.38.0, nur Windows/Linux): Die Leiste wächst mit der
+    // Schrift, Namen bleiben einzeilig (zu lange enden mit „…“ wie im
+    // Windows-Editor), „Alle Notizen“ wird nie gekürzt.
+    testWidgets('$name: Tab-Leiste im Hauptfenster passt', (tester) async {
+      await loadFonts(tester);
+      tester.view.physicalSize = const Size(900, 600);
+      tester.view.devicePixelRatio = 1.0;
+      addTearDown(tester.view.reset);
+      final settings = SettingsProvider();
+      final tabs = NoteTabsController(
+          store: TabSessionStore(
+              directory: Directory.systemTemp.createTempSync('nb_tabs_')));
+      await tester.pumpWidget(MultiProvider(
+        providers: [
+          ChangeNotifierProvider.value(value: settings),
+          ChangeNotifierProvider(create: (_) => NotesProvider()),
+        ],
+        child: app(TabsScreen(controller: tabs)),
+      ));
+      const titles = [
+        'Einkaufsliste für Samstag',
+        'Telefonnummern',
+        'Plan',
+        'Geräte im Lager',
+        'Ideen',
+        'Rezepte',
+      ];
+      for (final title in titles) {
+        tabs.openNote(Note(title: title, content: ''));
+      }
+      tabs.activate(tabs.tabs.first);
+      await tester.pump();
+      await tester.pump();
+      expect(tester.takeException(), isNull);
+
+      final pageTop = tester.getRect(find.byType(Scaffold)).top;
+      final overview = find.text('Alle Notizen');
+      final p = tester.renderObject<RenderParagraph>(overview);
+      expect(p.size.width,
+          greaterThanOrEqualTo(p.getMaxIntrinsicWidth(double.infinity) - 0.5));
+      final lineHeight = tester.getRect(overview).height;
+      expect(tester.getRect(overview).bottom, lessThanOrEqualTo(pageTop));
+      // Sichtbare Reiter: eine Zeile, ganz in der Leiste.
+      for (final title in titles.take(4)) {
+        final label = find.text(title);
+        expect(label, findsWidgets, reason: title);
+        final rect = tester.getRect(label.first);
+        expect(rect.height, lessThanOrEqualTo(lineHeight + 0.5), reason: title);
+        expect(rect.bottom, lessThanOrEqualTo(pageTop), reason: title);
+      }
+
+      // Editor im Tab: Überschrift in der Zeile der Knöpfe, mit genug Platz.
+      final titleRect = tester.getRect(find.byType(TextField).first);
+      final menuRect = tester.getRect(find.byIcon(Icons.more_vert));
+      expect(titleRect.top, lessThan(menuRect.bottom));
+      expect(titleRect.bottom, greaterThan(menuRect.top));
+      expect(titleRect.width, greaterThan(300));
+
+      // „+“-Menü (Strg+O): Einträge ungekürzt, ganz im Fenster.
+      await tester.sendKeyDownEvent(LogicalKeyboardKey.controlLeft);
+      await tester.sendKeyEvent(LogicalKeyboardKey.keyO);
+      await tester.sendKeyUpEvent(LogicalKeyboardKey.controlLeft);
+      await tester.pump();
+      await tester.pump(const Duration(milliseconds: 200));
+      expect(tester.takeException(), isNull);
+      for (final label in [
+        'Neu',
+        'Notiz',
+        'Einkaufsliste',
+        'Autopool',
+        'Öffnen',
+        'Keine Notizen',
+      ]) {
+        final finder = find.text(label).last;
+        expect(tester.renderObject<RenderParagraph>(finder).didExceedMaxLines,
+            isFalse,
+            reason: label);
+        final rect = tester.getRect(finder);
+        expect(rect.right, lessThanOrEqualTo(900), reason: label);
+        expect(rect.bottom, lessThanOrEqualTo(600), reason: label);
+      }
+      await tester.sendKeyEvent(LogicalKeyboardKey.escape);
+      await tester.pump();
+      await tester.pump(const Duration(milliseconds: 200));
+      await tester.pumpWidget(const SizedBox());
+      await tester.pump(const Duration(seconds: 11));
     });
   }
 

@@ -754,4 +754,26 @@ class AppLocalizationsEs extends AppLocalizations {
 
   @override
   String get formatClear => 'Quitar formato';
+
+  @override
+  String get tabMode => 'Modo pestañas';
+
+  @override
+  String get tabModeSubtitle =>
+      'Las notas se abren una al lado de otra como pestañas en la ventana principal. Las pestañas abiertas se restauran en el próximo inicio.';
+
+  @override
+  String get closeTab => 'Cerrar pestaña';
+
+  @override
+  String get closeOtherTabs => 'Cerrar las demás pestañas';
+
+  @override
+  String get newOrOpenNote => 'Nueva nota o abrir una existente';
+
+  @override
+  String get tabMenuNew => 'Nueva';
+
+  @override
+  String get tabMenuOpen => 'Abrir';
 }

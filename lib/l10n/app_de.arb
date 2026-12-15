@@ -409,5 +409,12 @@
   "formatSizeNormal": "Normal",
   "formatSizeLarge": "Groß",
   "formatSizeHuge": "Sehr groß",
-  "formatClear": "Formatierung entfernen"
+  "formatClear": "Formatierung entfernen",
+  "tabMode": "Tab-Modus",
+  "tabModeSubtitle": "Notizen öffnen als Tabs nebeneinander im Hauptfenster. Offene Tabs sind beim nächsten Start wieder da.",
+  "closeTab": "Tab schließen",
+  "closeOtherTabs": "Andere Tabs schließen",
+  "newOrOpenNote": "Neue Notiz oder vorhandene öffnen",
+  "tabMenuNew": "Neu",
+  "tabMenuOpen": "Öffnen"
 }

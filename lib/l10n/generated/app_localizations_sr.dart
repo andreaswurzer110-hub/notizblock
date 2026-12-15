@@ -756,6 +756,28 @@ class AppLocalizationsSr extends AppLocalizations {
 
   @override
   String get formatClear => 'Уклони форматирање';
+
+  @override
+  String get tabMode => 'Режим картица';
+
+  @override
+  String get tabModeSubtitle =>
+      'Белешке се отварају једна поред друге као картице у главном прозору. Отворене картице се враћају при следећем покретању.';
+
+  @override
+  String get closeTab => 'Затвори картицу';
+
+  @override
+  String get closeOtherTabs => 'Затвори остале картице';
+
+  @override
+  String get newOrOpenNote => 'Нова белешка или отвори постојећу';
+
+  @override
+  String get tabMenuNew => 'Ново';
+
+  @override
+  String get tabMenuOpen => 'Отвори';
 }
 
 /// The translations for Serbian, using the Latin script (`sr_Latn`).
@@ -1510,4 +1532,26 @@ class AppLocalizationsSrLatn extends AppLocalizationsSr {
 
   @override
   String get formatClear => 'Ukloni formatiranje';
+
+  @override
+  String get tabMode => 'Režim kartica';
+
+  @override
+  String get tabModeSubtitle =>
+      'Beleške se otvaraju jedna pored druge kao kartice u glavnom prozoru. Otvorene kartice se vraćaju pri sledećem pokretanju.';
+
+  @override
+  String get closeTab => 'Zatvori karticu';
+
+  @override
+  String get closeOtherTabs => 'Zatvori ostale kartice';
+
+  @override
+  String get newOrOpenNote => 'Nova beleška ili otvori postojeću';
+
+  @override
+  String get tabMenuNew => 'Novo';
+
+  @override
+  String get tabMenuOpen => 'Otvori';
 }

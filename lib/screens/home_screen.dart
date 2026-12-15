@@ -3,6 +3,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_staggered_grid_view/flutter_staggered_grid_view.dart';
 import 'package:provider/provider.dart';
 import '../models/note.dart';
+import '../providers/note_tabs_controller.dart';
 import '../providers/notes_provider.dart';
 import '../providers/settings_provider.dart';
 import '../widgets/note_card.dart';
@@ -92,6 +93,12 @@ class _HomeScreenState extends State<HomeScreen> {
   }
 
   void _openNote(Note note) {
+    // Tab-Modus (Desktop): als Tab öffnen bzw. zum offenen Tab wechseln.
+    final tabs = NoteTabsScope.maybeOf(context);
+    if (tabs != null) {
+      tabs.openNote(note);
+      return;
+    }
     Navigator.of(context).push(
       MaterialPageRoute(
         builder: (context) => note.isAutopool
@@ -263,6 +270,21 @@ class _HomeScreenState extends State<HomeScreen> {
     );
   }
 
+  // Neue Notiz des Typs öffnen – im Tab-Modus als neuer Tab.
+  void _openNewNote(String type) {
+    final tabs = NoteTabsScope.maybeOf(context);
+    if (tabs != null) {
+      tabs.newNote(type);
+      return;
+    }
+    Navigator.of(context).push(MaterialPageRoute(
+        builder: (_) => type == 'shopping'
+            ? const ShoppingListEditorScreen()
+            : type == 'autopool'
+                ? const AutopoolEditorScreen()
+                : const NoteEditorScreen()));
+  }
+
   // Beim + zuerst den Notiz-Typ wählen: normale Notiz oder Autopool-Tabelle.
   void _createNote() {
     final l10n = AppLocalizations.of(context)!;
@@ -314,8 +336,7 @@ class _HomeScreenState extends State<HomeScreen> {
                 subtitle: Text(l10n.noteTypeNoteSubtitle),
                 onTap: () {
                   Navigator.pop(context);
-                  Navigator.of(context).push(MaterialPageRoute(
-                      builder: (_) => const NoteEditorScreen()));
+                  _openNewNote('text');
                 },
               ),
               ListTile(
@@ -324,8 +345,7 @@ class _HomeScreenState extends State<HomeScreen> {
                 subtitle: Text(l10n.noteTypeShoppingSubtitle),
                 onTap: () {
                   Navigator.pop(context);
-                  Navigator.of(context).push(MaterialPageRoute(
-                      builder: (_) => const ShoppingListEditorScreen()));
+                  _openNewNote('shopping');
                 },
               ),
               ListTile(
@@ -334,8 +354,7 @@ class _HomeScreenState extends State<HomeScreen> {
                 subtitle: Text(l10n.noteTypeAutopoolSubtitle),
                 onTap: () {
                   Navigator.pop(context);
-                  Navigator.of(context).push(MaterialPageRoute(
-                      builder: (_) => const AutopoolEditorScreen()));
+                  _openNewNote('autopool');
                 },
               ),
             ],

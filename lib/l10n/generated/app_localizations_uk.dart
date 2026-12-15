@@ -752,4 +752,26 @@ class AppLocalizationsUk extends AppLocalizations {
 
   @override
   String get formatClear => 'Очистити форматування';
+
+  @override
+  String get tabMode => 'Режим вкладок';
+
+  @override
+  String get tabModeSubtitle =>
+      'Нотатки відкриваються поруч як вкладки в головному вікні. Відкриті вкладки відновлюються під час наступного запуску.';
+
+  @override
+  String get closeTab => 'Закрити вкладку';
+
+  @override
+  String get closeOtherTabs => 'Закрити інші вкладки';
+
+  @override
+  String get newOrOpenNote => 'Нова нотатка або відкрити наявну';
+
+  @override
+  String get tabMenuNew => 'Створити';
+
+  @override
+  String get tabMenuOpen => 'Відкрити';
 }

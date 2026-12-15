@@ -238,5 +238,12 @@
   "formatSizeNormal": "Normale",
   "formatSizeLarge": "Grande",
   "formatSizeHuge": "Molto grande",
-  "formatClear": "Rimuovi formattazione"
+  "formatClear": "Rimuovi formattazione",
+  "tabMode": "Modalità schede",
+  "tabModeSubtitle": "Le note si aprono affiancate come schede nella finestra principale. Le schede aperte vengono ripristinate al prossimo avvio.",
+  "closeTab": "Chiudi scheda",
+  "closeOtherTabs": "Chiudi le altre schede",
+  "newOrOpenNote": "Nuova nota o apri una esistente",
+  "tabMenuNew": "Nuovo",
+  "tabMenuOpen": "Apri"
 }

@@ -757,4 +757,26 @@ class AppLocalizationsHu extends AppLocalizations {
 
   @override
   String get formatClear => 'Formázás törlése';
+
+  @override
+  String get tabMode => 'Lapos mód';
+
+  @override
+  String get tabModeSubtitle =>
+      'A jegyzetek egymás mellett, lapokként nyílnak meg a főablakban. A nyitott lapok a következő indításkor visszaállnak.';
+
+  @override
+  String get closeTab => 'Lap bezárása';
+
+  @override
+  String get closeOtherTabs => 'Többi lap bezárása';
+
+  @override
+  String get newOrOpenNote => 'Új jegyzet vagy meglévő megnyitása';
+
+  @override
+  String get tabMenuNew => 'Új';
+
+  @override
+  String get tabMenuOpen => 'Megnyitás';
 }

@@ -12,6 +12,7 @@ import '../services/google_drive_service.dart';
 import '../services/sticky_note_service.dart';
 import '../widgets/color_picker.dart';
 import '../widgets/conflict_banner.dart';
+import '../widgets/editor_tab.dart';
 import '../widgets/note_context_menu.dart';
 import '../widgets/folder_picker.dart';
 import '../widgets/format_bar.dart';
@@ -93,6 +94,9 @@ class _NoteEditorScreenState extends State<NoteEditorScreen>
   // um beim Markieren selbst (und gebremst) mitzuscrollen.
   final ScrollController _pageScroll = ScrollController();
   NotesProvider? _notesProvider;
+  // Tab-Modus (Desktop, 1.38.0): der Tab, in dem dieser Editor steckt; null =
+  // eigene Seite wie bisher.
+  EditorTab? _tab;
 
   // Lokale Rückgängig-Funktion: nur für die offene Notiz, nicht persistent.
   // Checkpoints werden beim Tipp-Pausen gesetzt (eine Pause = ein Undo-Schritt).
@@ -184,6 +188,10 @@ class _NoteEditorScreenState extends State<NoteEditorScreen>
   @override
   void didChangeDependencies() {
     super.didChangeDependencies();
+    if (_tab == null) {
+      _tab = EditorTab.of(context);
+      _tab?.registerFlush(_flushForTab);
+    }
     // Standard-Farbe für neue Notizen aus Einstellungen
     if (isNewNote && _selectedColor == '#FFFDE7') {
       final settings = context.read<SettingsProvider>();
@@ -450,16 +458,20 @@ class _NoteEditorScreenState extends State<NoteEditorScreen>
 
   // Zurück: erst speichern, dann je nach Stack zurück oder App verlassen.
   // Aus einem Widget geöffnet ist der Editor der einzige Screen -> einmal Zurück
-  // führt direkt zum Homescreen (App in den Hintergrund).
+  // führt direkt zum Homescreen (App in den Hintergrund). Im Tab-Modus schließt
+  // es den Tab.
   Future<void> _handleBack() async {
     await _onWillPop();
     if (!mounted) return;
-    final nav = Navigator.of(context);
-    if (nav.canPop()) {
-      nav.pop();
-    } else {
-      await SystemNavigator.pop();
-    }
+    await leaveEditor(context);
+  }
+
+  // Tab wird geschlossen (×, Strg+W): anstehende Änderungen sofort speichern.
+  // Anders als beim Zurück-Pfeil auch eine geleerte Notiz – _doSaveNote löscht
+  // sie dann, wie es die Tipp-Pause getan hätte.
+  Future<void> _flushForTab() async {
+    _saveDebounce?.cancel();
+    if (_hasChanges) await _saveNote();
   }
 
   // Zur Hauptansicht (Notizliste) wechseln – als neuer Wurzel-Screen.
@@ -551,6 +563,9 @@ class _NoteEditorScreenState extends State<NoteEditorScreen>
         _currentNote = created;
         _formatBaseline = formatData ?? '';
         _formatSeen = created.autopoolData;
+        // Tab-Modus: Der Tab kennt jetzt die Notiz (Titel in der Leiste,
+        // Wiederherstellen beim nächsten Start).
+        _tab?.noteCreated(created);
       }
     } else {
       // Nichts wirklich geändert? Dann nicht speichern (sonst unnötiger
@@ -667,12 +682,7 @@ class _NoteEditorScreenState extends State<NoteEditorScreen>
     final id = (_currentNote ?? note).id;
     await (_notesProvider ?? context.read<NotesProvider>()).archiveNote(id);
     if (!mounted) return;
-    final nav = Navigator.of(context);
-    if (nav.canPop()) {
-      nav.pop();
-    } else {
-      await SystemNavigator.pop();
-    }
+    await leaveEditor(context);
   }
 
   void _confirmDelete() {
@@ -680,7 +690,7 @@ class _NoteEditorScreenState extends State<NoteEditorScreen>
 
     showDialog(
       context: context,
-      builder: (context) => AlertDialog(
+      builder: (dialogContext) => AlertDialog(
         shape: RoundedRectangleBorder(
           borderRadius: BorderRadius.circular(20),
         ),
@@ -688,16 +698,22 @@ class _NoteEditorScreenState extends State<NoteEditorScreen>
         content: Text(l10n.deleteNoteConfirm),
         actions: [
           TextButton(
-            onPressed: () => Navigator.pop(context),
+            onPressed: () => Navigator.pop(dialogContext),
             child: Text(l10n.cancel),
           ),
           TextButton(
             onPressed: () {
-              Navigator.pop(context);
+              Navigator.pop(dialogContext);
               if (!isNewNote) {
-                context.read<NotesProvider>().deleteNote(widget.note!.id);
+                dialogContext.read<NotesProvider>().deleteNote(widget.note!.id);
               }
-              Navigator.pop(context);
+              // Tab-Modus: Tab schließen; sonst die Editor-Seite unter dem
+              // Dialog verlassen (wie bisher).
+              if (_tab != null) {
+                _tab!.close();
+              } else {
+                Navigator.pop(dialogContext);
+              }
             },
             style: TextButton.styleFrom(foregroundColor: Colors.red),
             child: Text(l10n.delete),
@@ -937,107 +953,118 @@ class _NoteEditorScreenState extends State<NoteEditorScreen>
     // Im Light Mode: Alles in Notizfarbe
     final scaffoldColor = isDarkMode ? theme.scaffoldBackgroundColor : noteColor;
     final appBarColor = isDarkMode ? theme.appBarTheme.backgroundColor : noteColor;
-    final foregroundColor = isDarkMode ? Colors.white : noteTextColor;
+    // Im Tab-Modus stehen die Knöpfe auf der Notizfarbe (EditorTabHeader).
+    final foregroundColor =
+        isDarkMode && _tab == null ? Colors.white : noteTextColor;
+
+    // Knöpfe oben rechts: ohne Tab in der AppBar, im Tab-Modus in einer
+    // Zeile mit der Überschrift (EditorTabHeader).
+    final actions = <Widget>[
+      // Rückgängig: letzte Änderung der offenen Notiz lokal zurücknehmen.
+      IconButton(
+        icon: const Icon(Icons.undo),
+        tooltip: l10n.undo,
+        onPressed: _canUndo ? _undo : null,
+      ),
+      // Wiederholen: zurückgenommene Änderung erneut anwenden.
+      IconButton(
+        icon: const Icon(Icons.redo),
+        tooltip: l10n.redo,
+        onPressed: _canRedo ? _redo : null,
+      ),
+      // Letzte Änderungs-/Sync-Zeit (nur bei bestehenden Notizen).
+      // Bei angemeldetem Drive ist die Zeit zugleich Sync-Auslöser
+      // (gleiche Funktion wie der Sync-Button rechts).
+      if (!isNewNote)
+        Center(
+          child: Builder(
+            builder: (context) {
+              final signedIn = GoogleDriveService.instance.isSignedIn;
+              // Zeit/Datum durchgestrichen, wenn nicht angemeldet – damit
+              // der abgemeldete Zustand sofort auffällt.
+              final timeText = Text(
+                DateDisplay.shortDayTime(context, _currentModifiedAt),
+                style: TextStyle(
+                  fontSize: 12,
+                  color: foregroundColor.withValues(alpha: 0.6),
+                  decoration:
+                      signedIn ? null : TextDecoration.lineThrough,
+                ),
+              );
+              return Tooltip(
+                message: signedIn ? l10n.syncNow : l10n.notSignedIn,
+                child: InkWell(
+                  borderRadius: BorderRadius.circular(6),
+                  onTap: _syncing
+                      ? null
+                      : (signedIn ? _syncNow : _showNotSignedIn),
+                  child: Padding(
+                    padding: const EdgeInsets.symmetric(
+                        horizontal: 6, vertical: 8),
+                    child: timeText,
+                  ),
+                ),
+              );
+            },
+          ),
+        ),
+      // Aus Widget geöffnet: Button zur Hauptansicht (Notizliste)
+      if (widget.openedFromWidget)
+        IconButton(
+          icon: const Icon(Icons.home_outlined),
+          tooltip: l10n.appTitle,
+          onPressed: _goToMainMenu,
+        ),
+      // Manueller Sync (Absicherung). Bleibt immer sichtbar; nicht
+      // angemeldet -> durchgestrichenes Icon (sync_disabled) + Hinweis.
+      IconButton(
+        icon: _syncing
+            ? const SizedBox(
+                width: 20,
+                height: 20,
+                child: CircularProgressIndicator(strokeWidth: 2),
+              )
+            : Icon(GoogleDriveService.instance.isSignedIn
+                ? Icons.sync
+                : Icons.sync_disabled),
+        tooltip: GoogleDriveService.instance.isSignedIn
+            ? l10n.syncNow
+            : l10n.notSignedIn,
+        onPressed: _syncing
+            ? null
+            : (GoogleDriveService.instance.isSignedIn
+                ? _syncNow
+                : _showNotSignedIn),
+      ),
+      // Mehr-Optionen (inkl. Anheften – spart oben Platz, v.a. auf Android)
+      IconButton(
+        icon: const Icon(Icons.more_vert),
+        onPressed: _showMoreOptions,
+      ),
+    ];
 
     return PopScope(
       canPop: false,
       onPopInvokedWithResult: (didPop, result) async {
-        if (didPop) return;
+        // Im Tab-Modus schließt nur der Tab selbst (×, Strg+W) den Editor.
+        if (didPop || _tab != null) return;
         await _handleBack();
       },
       child: Scaffold(
         backgroundColor: scaffoldColor,
-        appBar: AppBar(
+        appBar: _tab != null ? null : AppBar(
           backgroundColor: appBarColor,
           foregroundColor: foregroundColor,
           elevation: 0,
-          leading: IconButton(
-            icon: const Icon(Icons.arrow_back),
-            onPressed: _handleBack,
-          ),
-          actions: [
-            // Rückgängig: letzte Änderung der offenen Notiz lokal zurücknehmen.
-            IconButton(
-              icon: const Icon(Icons.undo),
-              tooltip: l10n.undo,
-              onPressed: _canUndo ? _undo : null,
-            ),
-            // Wiederholen: zurückgenommene Änderung erneut anwenden.
-            IconButton(
-              icon: const Icon(Icons.redo),
-              tooltip: l10n.redo,
-              onPressed: _canRedo ? _redo : null,
-            ),
-            // Letzte Änderungs-/Sync-Zeit (nur bei bestehenden Notizen).
-            // Bei angemeldetem Drive ist die Zeit zugleich Sync-Auslöser
-            // (gleiche Funktion wie der Sync-Button rechts).
-            if (!isNewNote)
-              Center(
-                child: Builder(
-                  builder: (context) {
-                    final signedIn = GoogleDriveService.instance.isSignedIn;
-                    // Zeit/Datum durchgestrichen, wenn nicht angemeldet – damit
-                    // der abgemeldete Zustand sofort auffällt.
-                    final timeText = Text(
-                      DateDisplay.shortDayTime(context, _currentModifiedAt),
-                      style: TextStyle(
-                        fontSize: 12,
-                        color: foregroundColor.withValues(alpha: 0.6),
-                        decoration:
-                            signedIn ? null : TextDecoration.lineThrough,
-                      ),
-                    );
-                    return Tooltip(
-                      message: signedIn ? l10n.syncNow : l10n.notSignedIn,
-                      child: InkWell(
-                        borderRadius: BorderRadius.circular(6),
-                        onTap: _syncing
-                            ? null
-                            : (signedIn ? _syncNow : _showNotSignedIn),
-                        child: Padding(
-                          padding: const EdgeInsets.symmetric(
-                              horizontal: 6, vertical: 8),
-                          child: timeText,
-                        ),
-                      ),
-                    );
-                  },
+          // Im Tab-Modus kein Zurück-Pfeil – der Tab hat sein ×.
+          automaticallyImplyLeading: _tab == null,
+          leading: _tab != null
+              ? null
+              : IconButton(
+                  icon: const Icon(Icons.arrow_back),
+                  onPressed: _handleBack,
                 ),
-              ),
-            // Aus Widget geöffnet: Button zur Hauptansicht (Notizliste)
-            if (widget.openedFromWidget)
-              IconButton(
-                icon: const Icon(Icons.home_outlined),
-                tooltip: l10n.appTitle,
-                onPressed: _goToMainMenu,
-              ),
-            // Manueller Sync (Absicherung). Bleibt immer sichtbar; nicht
-            // angemeldet -> durchgestrichenes Icon (sync_disabled) + Hinweis.
-            IconButton(
-              icon: _syncing
-                  ? const SizedBox(
-                      width: 20,
-                      height: 20,
-                      child: CircularProgressIndicator(strokeWidth: 2),
-                    )
-                  : Icon(GoogleDriveService.instance.isSignedIn
-                      ? Icons.sync
-                      : Icons.sync_disabled),
-              tooltip: GoogleDriveService.instance.isSignedIn
-                  ? l10n.syncNow
-                  : l10n.notSignedIn,
-              onPressed: _syncing
-                  ? null
-                  : (GoogleDriveService.instance.isSignedIn
-                      ? _syncNow
-                      : _showNotSignedIn),
-            ),
-            // Mehr-Optionen (inkl. Anheften – spart oben Platz, v.a. auf Android)
-            IconButton(
-              icon: const Icon(Icons.more_vert),
-              onPressed: _showMoreOptions,
-            ),
-          ],
+          actions: actions,
         ),
         body: Column(
           children: [
@@ -1056,6 +1083,7 @@ class _NoteEditorScreenState extends State<NoteEditorScreen>
                   fontScale: fontScale,
                   showFormatBar: showFormatBar,
                   l10n: l10n,
+                  headerActions: _tab != null ? actions : null,
                 ),
               ),
             ),
@@ -1085,7 +1113,57 @@ class _NoteEditorScreenState extends State<NoteEditorScreen>
     required double fontScale,
     required bool showFormatBar,
     required AppLocalizations l10n,
+    List<Widget>? headerActions,
   }) {
+    // Tab-Modus: Überschrift oben neben den Knöpfen statt unter einer
+    // eigenen Leiste.
+    final inTab = headerActions != null;
+    // Titel (Strg+I/U formatieren; fett ist er immer)
+    final titleField = CallbackShortcuts(
+      bindings: showFormatBar
+          ? {
+              const SingleActivator(LogicalKeyboardKey.keyI,
+                  control: true): _titleController.toggleItalic,
+              const SingleActivator(LogicalKeyboardKey.keyU,
+                      control: true):
+                  _titleController.toggleUnderline,
+            }
+          : const {},
+      child: TextField(
+        controller: _titleController,
+        focusNode: _titleFocus,
+        style: TextStyle(
+          fontSize: 24 * fontScale,
+          fontWeight: FontWeight.bold,
+          color: noteTextColor,
+        ),
+        // Zeilenhöhe an der eingestellten Schriftgröße festnageln –
+        // siehe Inhalt-Feld unten (mit Größenstufen nur Mindesthöhe).
+        strutStyle: StrutStyle(
+          fontSize: 24 * fontScale,
+          forceStrutHeight: !_titleHasSizes,
+        ),
+        decoration: InputDecoration(
+          hintText: l10n.titleHint,
+          hintStyle: TextStyle(
+            color: noteHintColor,
+            fontWeight: FontWeight.normal,
+          ),
+          border: InputBorder.none,
+          filled: false,
+          isDense: true,
+          contentPadding: EdgeInsets.zero,
+        ),
+        maxLines: null,
+        textCapitalization: TextCapitalization.sentences,
+        // Markierung eng an den Text legen (Flutter-Default auf
+        // Android/Desktop ist .max → markiert sonst die ganze Zeile
+        // bis zum rechten Rand mit, sobald ein Zeilenumbruch im
+        // markierten Bereich liegt).
+        selectionWidthStyle: BoxWidthStyle.tight,
+        contextMenuBuilder: buildNoteContextMenu,
+      ),
+    );
     return Container(
           margin: isDarkMode ? const EdgeInsets.all(12) : EdgeInsets.zero,
           decoration: isDarkMode
@@ -1094,9 +1172,19 @@ class _NoteEditorScreenState extends State<NoteEditorScreen>
                   borderRadius: BorderRadius.circular(16),
                 )
               : null,
-          child: SingleChildScrollView(
+          child: withTabHeader(
+            headerActions == null
+                ? null
+                : EditorTabHeader(
+                    title: titleField,
+                    actions: headerActions,
+                    foreground: noteTextColor,
+                  ),
+            SingleChildScrollView(
             controller: _pageScroll,
-            padding: const EdgeInsets.all(16),
+            padding: inTab
+                ? const EdgeInsets.fromLTRB(16, 4, 16, 16)
+                : const EdgeInsets.all(16),
             // Markieren über den sichtbaren Bereich hinaus: Das Mitscrollen
             // übernimmt der Wächter – Flutter würde pro Touch-Event rund 40 px
             // springen und beim oberen Anfasser zum Auswahlende zurück.
@@ -1111,54 +1199,10 @@ class _NoteEditorScreenState extends State<NoteEditorScreen>
                     note: _currentNote ?? widget.note,
                     onShowVersions: _showVersions,
                   ),
-                  // Titel (Strg+I/U formatieren; fett ist er immer)
-                  CallbackShortcuts(
-                    bindings: showFormatBar
-                        ? {
-                            const SingleActivator(LogicalKeyboardKey.keyI,
-                                control: true): _titleController.toggleItalic,
-                            const SingleActivator(LogicalKeyboardKey.keyU,
-                                    control: true):
-                                _titleController.toggleUnderline,
-                          }
-                        : const {},
-                    child: TextField(
-                    controller: _titleController,
-                    focusNode: _titleFocus,
-                    style: TextStyle(
-                      fontSize: 24 * fontScale,
-                      fontWeight: FontWeight.bold,
-                      color: noteTextColor,
-                    ),
-                    // Zeilenhöhe an der eingestellten Schriftgröße festnageln –
-                    // siehe Inhalt-Feld unten (mit Größenstufen nur Mindesthöhe).
-                    strutStyle: StrutStyle(
-                      fontSize: 24 * fontScale,
-                      forceStrutHeight: !_titleHasSizes,
-                    ),
-                    decoration: InputDecoration(
-                      hintText: l10n.titleHint,
-                      hintStyle: TextStyle(
-                        color: noteHintColor,
-                        fontWeight: FontWeight.normal,
-                      ),
-                      border: InputBorder.none,
-                      filled: false,
-                      isDense: true,
-                      contentPadding: EdgeInsets.zero,
-                    ),
-                    maxLines: null,
-                    textCapitalization: TextCapitalization.sentences,
-                    // Markierung eng an den Text legen (Flutter-Default auf
-                    // Android/Desktop ist .max → markiert sonst die ganze Zeile
-                    // bis zum rechten Rand mit, sobald ein Zeilenumbruch im
-                    // markierten Bereich liegt).
-                    selectionWidthStyle: BoxWidthStyle.tight,
-                    contextMenuBuilder: buildNoteContextMenu,
-                  ),
-                  ),
-
-                  const SizedBox(height: 16),
+                  if (!inTab) ...[
+                    titleField,
+                    const SizedBox(height: 16),
+                  ],
 
                   // Inhalt (Strg+B/I/U formatieren, wenn die Formatierung
                   // eingeschaltet ist)
@@ -1177,6 +1221,8 @@ class _NoteEditorScreenState extends State<NoteEditorScreen>
                     child: TextField(
                     controller: _contentController,
                     focusNode: _contentFocus,
+                    // Neuer Tab („+“, Strg+T): gleich lostippen können.
+                    autofocus: _tab?.focusOnStart ?? false,
                     style: TextStyle(
                       fontSize: 16 * fontScale,
                       height: 1.6,
@@ -1217,6 +1263,7 @@ class _NoteEditorScreenState extends State<NoteEditorScreen>
                 ],
               ),
             ),
+          ),
           ),
         );
   }

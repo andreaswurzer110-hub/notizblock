@@ -754,4 +754,26 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get formatClear => 'Clear formatting';
+
+  @override
+  String get tabMode => 'Tab mode';
+
+  @override
+  String get tabModeSubtitle =>
+      'Notes open side by side as tabs in the main window. Open tabs are restored the next time you start the app.';
+
+  @override
+  String get closeTab => 'Close tab';
+
+  @override
+  String get closeOtherTabs => 'Close other tabs';
+
+  @override
+  String get newOrOpenNote => 'New note or open an existing one';
+
+  @override
+  String get tabMenuNew => 'New';
+
+  @override
+  String get tabMenuOpen => 'Open';
 }

@@ -755,4 +755,26 @@ class AppLocalizationsHr extends AppLocalizations {
 
   @override
   String get formatClear => 'Ukloni oblikovanje';
+
+  @override
+  String get tabMode => 'Način rada s karticama';
+
+  @override
+  String get tabModeSubtitle =>
+      'Bilješke se otvaraju jedna pokraj druge kao kartice u glavnom prozoru. Otvorene kartice vraćaju se pri sljedećem pokretanju.';
+
+  @override
+  String get closeTab => 'Zatvori karticu';
+
+  @override
+  String get closeOtherTabs => 'Zatvori ostale kartice';
+
+  @override
+  String get newOrOpenNote => 'Nova bilješka ili otvori postojeću';
+
+  @override
+  String get tabMenuNew => 'Novo';
+
+  @override
+  String get tabMenuOpen => 'Otvori';
 }

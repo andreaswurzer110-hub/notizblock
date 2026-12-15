@@ -224,5 +224,12 @@
   "formatSizeNormal": "Normaal",
   "formatSizeLarge": "Groot",
   "formatSizeHuge": "Zeer groot",
-  "formatClear": "Opmaak wissen"
+  "formatClear": "Opmaak wissen",
+  "tabMode": "Tabbladmodus",
+  "tabModeSubtitle": "Notities openen naast elkaar als tabbladen in het hoofdvenster. Geopende tabbladen worden bij de volgende start hersteld.",
+  "closeTab": "Tabblad sluiten",
+  "closeOtherTabs": "Andere tabbladen sluiten",
+  "newOrOpenNote": "Nieuwe notitie of bestaande openen",
+  "tabMenuNew": "Nieuw",
+  "tabMenuOpen": "Openen"
 }

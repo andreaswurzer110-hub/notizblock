@@ -224,5 +224,12 @@
   "formatSizeNormal": "عادي",
   "formatSizeLarge": "كبير",
   "formatSizeHuge": "كبير جدًا",
-  "formatClear": "مسح التنسيق"
+  "formatClear": "مسح التنسيق",
+  "tabMode": "وضع علامات التبويب",
+  "tabModeSubtitle": "تُفتح الملاحظات جنبًا إلى جنب كعلامات تبويب في النافذة الرئيسية. تُستعاد علامات التبويب المفتوحة عند التشغيل التالي.",
+  "closeTab": "إغلاق علامة التبويب",
+  "closeOtherTabs": "إغلاق علامات التبويب الأخرى",
+  "newOrOpenNote": "ملاحظة جديدة أو فتح ملاحظة موجودة",
+  "tabMenuNew": "جديد",
+  "tabMenuOpen": "فتح"
 }

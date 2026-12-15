@@ -318,5 +318,12 @@
   "formatSizeNormal": "Normal",
   "formatSizeLarge": "Large",
   "formatSizeHuge": "Extra large",
-  "formatClear": "Clear formatting"
+  "formatClear": "Clear formatting",
+  "tabMode": "Tab mode",
+  "tabModeSubtitle": "Notes open side by side as tabs in the main window. Open tabs are restored the next time you start the app.",
+  "closeTab": "Close tab",
+  "closeOtherTabs": "Close other tabs",
+  "newOrOpenNote": "New note or open an existing one",
+  "tabMenuNew": "New",
+  "tabMenuOpen": "Open"
 }

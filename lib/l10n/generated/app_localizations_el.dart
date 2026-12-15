@@ -761,4 +761,26 @@ class AppLocalizationsEl extends AppLocalizations {
 
   @override
   String get formatClear => 'Απαλοιφή μορφοποίησης';
+
+  @override
+  String get tabMode => 'Λειτουργία καρτελών';
+
+  @override
+  String get tabModeSubtitle =>
+      'Οι σημειώσεις ανοίγουν η μία δίπλα στην άλλη ως καρτέλες στο κύριο παράθυρο. Οι ανοιχτές καρτέλες επαναφέρονται στην επόμενη εκκίνηση.';
+
+  @override
+  String get closeTab => 'Κλείσιμο καρτέλας';
+
+  @override
+  String get closeOtherTabs => 'Κλείσιμο των άλλων καρτελών';
+
+  @override
+  String get newOrOpenNote => 'Νέα σημείωση ή άνοιγμα υπάρχουσας';
+
+  @override
+  String get tabMenuNew => 'Νέο';
+
+  @override
+  String get tabMenuOpen => 'Άνοιγμα';
 }

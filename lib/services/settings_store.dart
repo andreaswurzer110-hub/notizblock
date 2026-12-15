@@ -47,6 +47,7 @@ class SettingsStore {
     // „Textformatierung“ war nach jedem App-Neustart wieder aus). Abgesichert
     // durch test/settings_store_keys_test.dart.
     'text_formatting',
+    'tab_mode',
   ];
 
   static Map<String, dynamic>? _cache;

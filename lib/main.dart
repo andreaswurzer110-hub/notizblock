@@ -25,6 +25,7 @@ import 'screens/note_editor_screen.dart';
 import 'screens/autopool_editor_screen.dart';
 import 'screens/sticky_note_screen.dart';
 import 'screens/settings_screen.dart';
+import 'screens/tabs_screen.dart';
 import 'screens/share_import.dart';
 import 'utils/steuerzeichen.dart';
 import 'widgets/text_scale.dart';
@@ -551,7 +552,7 @@ class _NotizblockAppState extends State<NotizblockApp>
                         note: widget.initialNote!, openedFromWidget: true)
                     : NoteEditorScreen(
                         note: widget.initialNote!, openedFromWidget: true))
-                : const HomeScreen(),
+                : const MainScreen(),
           );
         },
       ),

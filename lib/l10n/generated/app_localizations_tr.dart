@@ -753,4 +753,26 @@ class AppLocalizationsTr extends AppLocalizations {
 
   @override
   String get formatClear => 'Biçimlendirmeyi temizle';
+
+  @override
+  String get tabMode => 'Sekme modu';
+
+  @override
+  String get tabModeSubtitle =>
+      'Notlar ana pencerede yan yana sekmeler olarak açılır. Açık sekmeler bir sonraki başlatmada geri yüklenir.';
+
+  @override
+  String get closeTab => 'Sekmeyi kapat';
+
+  @override
+  String get closeOtherTabs => 'Diğer sekmeleri kapat';
+
+  @override
+  String get newOrOpenNote => 'Yeni not veya mevcut olanı aç';
+
+  @override
+  String get tabMenuNew => 'Yeni';
+
+  @override
+  String get tabMenuOpen => 'Aç';
 }

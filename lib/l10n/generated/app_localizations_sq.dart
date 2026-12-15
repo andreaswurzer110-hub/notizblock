@@ -754,4 +754,26 @@ class AppLocalizationsSq extends AppLocalizations {
 
   @override
   String get formatClear => 'Hiq formatimin';
+
+  @override
+  String get tabMode => 'Mënyra me skeda';
+
+  @override
+  String get tabModeSubtitle =>
+      'Shënimet hapen krah njëri-tjetrit si skeda në dritaren kryesore. Skedat e hapura rikthehen në nisjen e ardhshme.';
+
+  @override
+  String get closeTab => 'Mbyll skedën';
+
+  @override
+  String get closeOtherTabs => 'Mbyll skedat e tjera';
+
+  @override
+  String get newOrOpenNote => 'Shënim i ri ose hap një ekzistues';
+
+  @override
+  String get tabMenuNew => 'I ri';
+
+  @override
+  String get tabMenuOpen => 'Hap';
 }

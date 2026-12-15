@@ -238,5 +238,12 @@
   "formatSizeNormal": "Normal",
   "formatSizeLarge": "Grande",
   "formatSizeHuge": "Muy grande",
-  "formatClear": "Quitar formato"
+  "formatClear": "Quitar formato",
+  "tabMode": "Modo pestañas",
+  "tabModeSubtitle": "Las notas se abren una al lado de otra como pestañas en la ventana principal. Las pestañas abiertas se restauran en el próximo inicio.",
+  "closeTab": "Cerrar pestaña",
+  "closeOtherTabs": "Cerrar las demás pestañas",
+  "newOrOpenNote": "Nueva nota o abrir una existente",
+  "tabMenuNew": "Nueva",
+  "tabMenuOpen": "Abrir"
 }

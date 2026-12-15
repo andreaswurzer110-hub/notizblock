@@ -758,4 +758,26 @@ class AppLocalizationsNl extends AppLocalizations {
 
   @override
   String get formatClear => 'Opmaak wissen';
+
+  @override
+  String get tabMode => 'Tabbladmodus';
+
+  @override
+  String get tabModeSubtitle =>
+      'Notities openen naast elkaar als tabbladen in het hoofdvenster. Geopende tabbladen worden bij de volgende start hersteld.';
+
+  @override
+  String get closeTab => 'Tabblad sluiten';
+
+  @override
+  String get closeOtherTabs => 'Andere tabbladen sluiten';
+
+  @override
+  String get newOrOpenNote => 'Nieuwe notitie of bestaande openen';
+
+  @override
+  String get tabMenuNew => 'Nieuw';
+
+  @override
+  String get tabMenuOpen => 'Openen';
 }

@@ -1,7 +1,6 @@
 import 'dart:async';
 import 'dart:io';
 import 'package:flutter/material.dart';
-import 'package:flutter/services.dart';
 import 'package:provider/provider.dart';
 import '../models/note.dart';
 import '../models/shopping_list.dart';
@@ -9,6 +8,7 @@ import '../providers/notes_provider.dart';
 import '../providers/settings_provider.dart';
 import '../services/google_drive_service.dart';
 import '../services/sticky_note_service.dart';
+import '../widgets/editor_tab.dart';
 import '../widgets/shopping_list_view.dart';
 import '../widgets/color_picker.dart';
 import '../widgets/conflict_banner.dart';
@@ -61,6 +61,10 @@ class _ShoppingListEditorScreenState extends State<ShoppingListEditorScreen> {
 
   bool get isNewNote => widget.note == null;
 
+  // Tab-Modus (Desktop, 1.38.0): der Tab, in dem dieser Editor steckt; null =
+  // eigene Seite wie bisher.
+  EditorTab? _tab;
+
   bool get _isDesktop =>
       Platform.isWindows || Platform.isLinux || Platform.isMacOS;
 
@@ -86,6 +90,10 @@ class _ShoppingListEditorScreenState extends State<ShoppingListEditorScreen> {
   @override
   void didChangeDependencies() {
     super.didChangeDependencies();
+    if (_tab == null) {
+      _tab = EditorTab.of(context);
+      _tab?.registerFlush(_flushForTab);
+    }
     if (isNewNote && _selectedColor == '#FFFDE7') {
       _selectedColor = context.read<SettingsProvider>().defaultNoteColor;
     }
@@ -154,7 +162,11 @@ class _ShoppingListEditorScreenState extends State<ShoppingListEditorScreen> {
         autopoolData: json,
         folder: _folder,
       );
-      if (created != null) _currentNote = created;
+      if (created != null) {
+        _currentNote = created;
+        // Tab-Modus: Der Tab kennt jetzt die Notiz.
+        _tab?.noteCreated(created);
+      }
     } else {
       if (title == _currentNote!.title &&
           json == _currentNote!.autopoolData &&
@@ -181,12 +193,14 @@ class _ShoppingListEditorScreenState extends State<ShoppingListEditorScreen> {
   Future<void> _handleBack() async {
     if (_hasChanges) await _saveNote();
     if (!mounted) return;
-    final nav = Navigator.of(context);
-    if (nav.canPop()) {
-      nav.pop();
-    } else {
-      await SystemNavigator.pop();
-    }
+    // Im Tab-Modus schließt das den Tab.
+    await leaveEditor(context);
+  }
+
+  // Tab wird geschlossen (×, Strg+W): anstehende Änderungen sofort speichern.
+  Future<void> _flushForTab() async {
+    _saveDebounce?.cancel();
+    if (_hasChanges) await _saveNote();
   }
 
   Future<void> _syncNow() async {
@@ -268,35 +282,36 @@ class _ShoppingListEditorScreenState extends State<ShoppingListEditorScreen> {
     final id = (_currentNote ?? note).id;
     await notesProvider.archiveNote(id);
     if (!mounted) return;
-    final nav = Navigator.of(context);
-    if (nav.canPop()) {
-      nav.pop();
-    } else {
-      await SystemNavigator.pop();
-    }
+    await leaveEditor(context);
   }
 
   void _confirmDelete() {
     final l10n = AppLocalizations.of(context)!;
     showDialog(
       context: context,
-      builder: (context) => AlertDialog(
+      builder: (dialogContext) => AlertDialog(
         shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(20)),
         title: Text(l10n.deleteNote),
         content: Text(l10n.deleteNoteConfirm),
         actions: [
           TextButton(
-            onPressed: () => Navigator.pop(context),
+            onPressed: () => Navigator.pop(dialogContext),
             child: Text(l10n.cancel),
           ),
           TextButton(
             onPressed: () {
-              Navigator.pop(context);
+              Navigator.pop(dialogContext);
               final id = _currentNote?.id ?? widget.note?.id;
               if (id != null) {
-                context.read<NotesProvider>().deleteNote(id);
+                dialogContext.read<NotesProvider>().deleteNote(id);
               }
-              Navigator.pop(context);
+              // Tab-Modus: Tab schließen; sonst die Editor-Seite unter dem
+              // Dialog verlassen (wie bisher).
+              if (_tab != null) {
+                _tab!.close();
+              } else {
+                Navigator.pop(dialogContext);
+              }
             },
             style: TextButton.styleFrom(foregroundColor: Colors.red),
             child: Text(l10n.delete),
@@ -494,84 +509,116 @@ class _ShoppingListEditorScreenState extends State<ShoppingListEditorScreen> {
 
     final scaffoldColor = isDarkMode ? theme.scaffoldBackgroundColor : noteColor;
     final appBarColor = isDarkMode ? theme.appBarTheme.backgroundColor : noteColor;
-    final foregroundColor = isDarkMode ? Colors.white : noteTextColor;
+    // Im Tab-Modus stehen die Knöpfe auf der Notizfarbe (EditorTabHeader).
+    final foregroundColor =
+        isDarkMode && _tab == null ? Colors.white : noteTextColor;
     final signedIn = GoogleDriveService.instance.isSignedIn;
+
+    // Knöpfe oben rechts: ohne Tab in der AppBar, im Tab-Modus in einer
+    // Zeile mit der Überschrift (EditorTabHeader).
+    final actions = <Widget>[
+      // Letzte Änderungs-/Sync-Zeit (tippbar = synchronisieren).
+      if (!isNewNote)
+        Center(
+          child: Builder(
+            builder: (context) {
+              final timeText = Text(
+                DateDisplay.shortDayTime(context, _currentModifiedAt()),
+                style: TextStyle(
+                  fontSize: 12,
+                  color: foregroundColor.withValues(alpha: 0.6),
+                  decoration:
+                      signedIn ? null : TextDecoration.lineThrough,
+                ),
+              );
+              return Tooltip(
+                message: signedIn ? l10n.syncNow : l10n.notSignedIn,
+                child: InkWell(
+                  borderRadius: BorderRadius.circular(6),
+                  onTap: _syncing
+                      ? null
+                      : (signedIn ? _syncNow : _showNotSignedIn),
+                  child: Padding(
+                    padding: const EdgeInsets.symmetric(
+                        horizontal: 6, vertical: 8),
+                    child: timeText,
+                  ),
+                ),
+              );
+            },
+          ),
+        ),
+      if (widget.openedFromWidget)
+        IconButton(
+          icon: const Icon(Icons.home_outlined),
+          tooltip: l10n.appTitle,
+          onPressed: _goToMainMenu,
+        ),
+      IconButton(
+        icon: _syncing
+            ? const SizedBox(
+                width: 20,
+                height: 20,
+                child: CircularProgressIndicator(strokeWidth: 2),
+              )
+            : Icon(signedIn ? Icons.sync : Icons.sync_disabled),
+        tooltip: signedIn ? l10n.syncNow : l10n.notSignedIn,
+        onPressed: _syncing
+            ? null
+            : (signedIn ? _syncNow : _showNotSignedIn),
+      ),
+      IconButton(
+        icon: const Icon(Icons.more_vert),
+        onPressed: _showMoreOptions,
+      ),
+    ];
+    final titleField = TextField(
+      controller: _titleController,
+      style: TextStyle(
+        fontSize: 22 * fontScale,
+        fontWeight: FontWeight.bold,
+        color: noteTextColor,
+      ),
+      decoration: InputDecoration(
+        hintText: l10n.titleHint,
+        hintStyle: TextStyle(
+          color: noteTextColor.withValues(alpha: 0.4),
+          fontWeight: FontWeight.normal,
+        ),
+        border: InputBorder.none,
+        filled: false,
+        isDense: true,
+        contentPadding: EdgeInsets.zero,
+      ),
+      maxLines: null,
+      textCapitalization: TextCapitalization.sentences,
+    );
 
     return PopScope(
       canPop: false,
       onPopInvokedWithResult: (didPop, result) async {
-        if (didPop) return;
+        // Im Tab-Modus schließt nur der Tab selbst (×, Strg+W) den Editor.
+        if (didPop || _tab != null) return;
         await _handleBack();
       },
       child: Scaffold(
         backgroundColor: scaffoldColor,
-        appBar: AppBar(
+        appBar: _tab != null ? null : AppBar(
           backgroundColor: appBarColor,
           foregroundColor: foregroundColor,
           elevation: 0,
-          titleSpacing: 0,
-          leading: IconButton(
-            icon: const Icon(Icons.arrow_back),
-            onPressed: _handleBack,
-          ),
+          // Im Tab-Modus kein Zurück-Pfeil – der Tab hat sein ×.
+          titleSpacing: _tab == null ? 0 : null,
+          automaticallyImplyLeading: _tab == null,
+          leading: _tab != null
+              ? null
+              : IconButton(
+                  icon: const Icon(Icons.arrow_back),
+                  onPressed: _handleBack,
+                ),
           title: Text(l10n.shoppingList,
               style: TextStyle(fontSize: 16, color: foregroundColor)),
-          actions: [
-            // Letzte Änderungs-/Sync-Zeit (tippbar = synchronisieren).
-            if (!isNewNote)
-              Center(
-                child: Builder(
-                  builder: (context) {
-                    final timeText = Text(
-                      DateDisplay.shortDayTime(context, _currentModifiedAt()),
-                      style: TextStyle(
-                        fontSize: 12,
-                        color: foregroundColor.withValues(alpha: 0.6),
-                        decoration:
-                            signedIn ? null : TextDecoration.lineThrough,
-                      ),
-                    );
-                    return Tooltip(
-                      message: signedIn ? l10n.syncNow : l10n.notSignedIn,
-                      child: InkWell(
-                        borderRadius: BorderRadius.circular(6),
-                        onTap: _syncing
-                            ? null
-                            : (signedIn ? _syncNow : _showNotSignedIn),
-                        child: Padding(
-                          padding: const EdgeInsets.symmetric(
-                              horizontal: 6, vertical: 8),
-                          child: timeText,
-                        ),
-                      ),
-                    );
-                  },
-                ),
-              ),
-            if (widget.openedFromWidget)
-              IconButton(
-                icon: const Icon(Icons.home_outlined),
-                tooltip: l10n.appTitle,
-                onPressed: _goToMainMenu,
-              ),
-            IconButton(
-              icon: _syncing
-                  ? const SizedBox(
-                      width: 20,
-                      height: 20,
-                      child: CircularProgressIndicator(strokeWidth: 2),
-                    )
-                  : Icon(signedIn ? Icons.sync : Icons.sync_disabled),
-              tooltip: signedIn ? l10n.syncNow : l10n.notSignedIn,
-              onPressed: _syncing
-                  ? null
-                  : (signedIn ? _syncNow : _showNotSignedIn),
-            ),
-            IconButton(
-              icon: const Icon(Icons.more_vert),
-              onPressed: _showMoreOptions,
-            ),
-          ],
+          actions: actions,
         ),
         // Im Dark Mode den Notizbereich mit der Notizfarbe hinterlegen, sonst
         // stünde dunkler Text auf dunklem Grund.
@@ -583,11 +630,20 @@ class _ShoppingListEditorScreenState extends State<ShoppingListEditorScreen> {
                   borderRadius: BorderRadius.circular(16),
                 )
               : null,
-          child: SingleChildScrollView(
+          child: withTabHeader(
+            _tab == null
+                ? null
+                : EditorTabHeader(
+                    title: titleField,
+                    actions: actions,
+                    foreground: noteTextColor,
+                    padding: const EdgeInsets.fromLTRB(10, 4, 4, 0),
+                  ),
+            SingleChildScrollView(
             // Unten um die System-Navigationsleiste einrücken, sonst verschwindet
             // der „Artikel hinzufügen"-Button hinter den System-Buttons.
-            padding: EdgeInsets.fromLTRB(
-                10, 8, 10, 12 + MediaQuery.of(context).viewPadding.bottom),
+            padding: EdgeInsets.fromLTRB(10, _tab == null ? 8 : 4, 10,
+                12 + MediaQuery.of(context).viewPadding.bottom),
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
@@ -596,28 +652,11 @@ class _ShoppingListEditorScreenState extends State<ShoppingListEditorScreen> {
                   note: _currentNote ?? widget.note,
                   onShowVersions: _showVersions,
                 ),
-                TextField(
-                  controller: _titleController,
-                  style: TextStyle(
-                    fontSize: 22 * fontScale,
-                    fontWeight: FontWeight.bold,
-                    color: noteTextColor,
-                  ),
-                  decoration: InputDecoration(
-                    hintText: l10n.titleHint,
-                    hintStyle: TextStyle(
-                      color: noteTextColor.withValues(alpha: 0.4),
-                      fontWeight: FontWeight.normal,
-                    ),
-                    border: InputBorder.none,
-                    filled: false,
-                    isDense: true,
-                    contentPadding: EdgeInsets.zero,
-                  ),
-                  maxLines: null,
-                  textCapitalization: TextCapitalization.sentences,
-                ),
-                const SizedBox(height: 8),
+                // Im Tab-Modus steht die Überschrift oben neben den Knöpfen.
+                if (_tab == null) ...[
+                  titleField,
+                  const SizedBox(height: 8),
+                ],
                 ShoppingListView(
                   key: _listKey,
                   initialData: _shoppingJson,
@@ -627,6 +666,7 @@ class _ShoppingListEditorScreenState extends State<ShoppingListEditorScreen> {
                 ),
               ],
             ),
+          ),
           ),
         ),
       ),

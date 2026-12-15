@@ -754,4 +754,26 @@ class AppLocalizationsSl extends AppLocalizations {
 
   @override
   String get formatClear => 'Počisti oblikovanje';
+
+  @override
+  String get tabMode => 'Način z zavihki';
+
+  @override
+  String get tabModeSubtitle =>
+      'Zapiski se odprejo drug ob drugem kot zavihki v glavnem oknu. Odprti zavihki se ob naslednjem zagonu obnovijo.';
+
+  @override
+  String get closeTab => 'Zapri zavihek';
+
+  @override
+  String get closeOtherTabs => 'Zapri druge zavihke';
+
+  @override
+  String get newOrOpenNote => 'Nov zapisek ali odpri obstoječega';
+
+  @override
+  String get tabMenuNew => 'Novo';
+
+  @override
+  String get tabMenuOpen => 'Odpri';
 }

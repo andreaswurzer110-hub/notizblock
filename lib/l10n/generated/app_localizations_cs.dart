@@ -754,4 +754,26 @@ class AppLocalizationsCs extends AppLocalizations {
 
   @override
   String get formatClear => 'Odstranit formátování';
+
+  @override
+  String get tabMode => 'Režim karet';
+
+  @override
+  String get tabModeSubtitle =>
+      'Poznámky se otevírají vedle sebe jako karty v hlavním okně. Otevřené karty se při dalším spuštění obnoví.';
+
+  @override
+  String get closeTab => 'Zavřít kartu';
+
+  @override
+  String get closeOtherTabs => 'Zavřít ostatní karty';
+
+  @override
+  String get newOrOpenNote => 'Nová poznámka nebo otevřít existující';
+
+  @override
+  String get tabMenuNew => 'Nové';
+
+  @override
+  String get tabMenuOpen => 'Otevřít';
 }

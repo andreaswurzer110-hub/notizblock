@@ -757,4 +757,26 @@ class AppLocalizationsPt extends AppLocalizations {
 
   @override
   String get formatClear => 'Limpar formatação';
+
+  @override
+  String get tabMode => 'Modo de abas';
+
+  @override
+  String get tabModeSubtitle =>
+      'As notas abrem lado a lado como abas na janela principal. As abas abertas são restauradas na próxima inicialização.';
+
+  @override
+  String get closeTab => 'Fechar aba';
+
+  @override
+  String get closeOtherTabs => 'Fechar as outras abas';
+
+  @override
+  String get newOrOpenNote => 'Nova nota ou abrir uma existente';
+
+  @override
+  String get tabMenuNew => 'Nova';
+
+  @override
+  String get tabMenuOpen => 'Abrir';
 }

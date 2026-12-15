@@ -224,5 +224,12 @@
   "formatSizeNormal": "Normal",
   "formatSizeLarge": "Stor",
   "formatSizeHuge": "Meget stor",
-  "formatClear": "Fjern formatering"
+  "formatClear": "Fjern formatering",
+  "tabMode": "Fanetilstand",
+  "tabModeSubtitle": "Noter åbnes side om side som faner i hovedvinduet. Åbne faner gendannes ved næste start.",
+  "closeTab": "Luk fane",
+  "closeOtherTabs": "Luk andre faner",
+  "newOrOpenNote": "Ny note eller åbn en eksisterende",
+  "tabMenuNew": "Ny",
+  "tabMenuOpen": "Åbn"
 }

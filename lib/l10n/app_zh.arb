@@ -224,5 +224,12 @@
   "formatSizeNormal": "正常",
   "formatSizeLarge": "大",
   "formatSizeHuge": "特大",
-  "formatClear": "清除格式"
+  "formatClear": "清除格式",
+  "tabMode": "标签页模式",
+  "tabModeSubtitle": "笔记以标签页形式在主窗口中并排打开。下次启动时会恢复已打开的标签页。",
+  "closeTab": "关闭标签页",
+  "closeOtherTabs": "关闭其他标签页",
+  "newOrOpenNote": "新建笔记或打开现有笔记",
+  "tabMenuNew": "新建",
+  "tabMenuOpen": "打开"
 }

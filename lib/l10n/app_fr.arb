@@ -238,5 +238,12 @@
   "formatSizeNormal": "Normal",
   "formatSizeLarge": "Grand",
   "formatSizeHuge": "Très grand",
-  "formatClear": "Effacer la mise en forme"
+  "formatClear": "Effacer la mise en forme",
+  "tabMode": "Mode onglets",
+  "tabModeSubtitle": "Les notes s’ouvrent côte à côte dans des onglets de la fenêtre principale. Les onglets ouverts sont restaurés au prochain démarrage.",
+  "closeTab": "Fermer l’onglet",
+  "closeOtherTabs": "Fermer les autres onglets",
+  "newOrOpenNote": "Nouvelle note ou ouvrir une note existante",
+  "tabMenuNew": "Nouveau",
+  "tabMenuOpen": "Ouvrir"
 }

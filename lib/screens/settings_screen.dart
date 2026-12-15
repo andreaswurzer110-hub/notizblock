@@ -208,6 +208,14 @@ class _SettingsScreenState extends State<SettingsScreen> {
               onChanged: (v) =>
                   context.read<SettingsProvider>().setShowMainWindowOnStart(v),
             ),
+            // Tab-Modus (1.38.0): Notizen öffnen als Tabs im Hauptfenster.
+            SwitchListTile(
+              secondary: const Icon(Icons.tab_outlined),
+              title: Text(l10n.tabMode),
+              subtitle: Text(l10n.tabModeSubtitle),
+              value: settings.tabMode,
+              onChanged: (v) => context.read<SettingsProvider>().setTabMode(v),
+            ),
             const Divider(),
           ],
 

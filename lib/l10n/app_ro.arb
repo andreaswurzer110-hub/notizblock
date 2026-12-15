@@ -224,5 +224,12 @@
   "formatSizeNormal": "Normal",
   "formatSizeLarge": "Mare",
   "formatSizeHuge": "Foarte mare",
-  "formatClear": "Șterge formatarea"
+  "formatClear": "Șterge formatarea",
+  "tabMode": "Mod file",
+  "tabModeSubtitle": "Notițele se deschid una lângă alta ca file în fereastra principală. Filele deschise sunt restaurate la următoarea pornire.",
+  "closeTab": "Închide fila",
+  "closeOtherTabs": "Închide celelalte file",
+  "newOrOpenNote": "Notiță nouă sau deschide una existentă",
+  "tabMenuNew": "Nou",
+  "tabMenuOpen": "Deschide"
 }

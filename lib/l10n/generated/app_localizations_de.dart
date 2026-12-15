@@ -758,4 +758,26 @@ class AppLocalizationsDe extends AppLocalizations {
 
   @override
   String get formatClear => 'Formatierung entfernen';
+
+  @override
+  String get tabMode => 'Tab-Modus';
+
+  @override
+  String get tabModeSubtitle =>
+      'Notizen öffnen als Tabs nebeneinander im Hauptfenster. Offene Tabs sind beim nächsten Start wieder da.';
+
+  @override
+  String get closeTab => 'Tab schließen';
+
+  @override
+  String get closeOtherTabs => 'Andere Tabs schließen';
+
+  @override
+  String get newOrOpenNote => 'Neue Notiz oder vorhandene öffnen';
+
+  @override
+  String get tabMenuNew => 'Neu';
+
+  @override
+  String get tabMenuOpen => 'Öffnen';
 }

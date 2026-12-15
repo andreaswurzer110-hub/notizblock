@@ -224,5 +224,12 @@
   "formatSizeNormal": "Normal",
   "formatSizeLarge": "Büyük",
   "formatSizeHuge": "Çok büyük",
-  "formatClear": "Biçimlendirmeyi temizle"
+  "formatClear": "Biçimlendirmeyi temizle",
+  "tabMode": "Sekme modu",
+  "tabModeSubtitle": "Notlar ana pencerede yan yana sekmeler olarak açılır. Açık sekmeler bir sonraki başlatmada geri yüklenir.",
+  "closeTab": "Sekmeyi kapat",
+  "closeOtherTabs": "Diğer sekmeleri kapat",
+  "newOrOpenNote": "Yeni not veya mevcut olanı aç",
+  "tabMenuNew": "Yeni",
+  "tabMenuOpen": "Aç"
 }

@@ -749,4 +749,26 @@ class AppLocalizationsAr extends AppLocalizations {
 
   @override
   String get formatClear => 'مسح التنسيق';
+
+  @override
+  String get tabMode => 'وضع علامات التبويب';
+
+  @override
+  String get tabModeSubtitle =>
+      'تُفتح الملاحظات جنبًا إلى جنب كعلامات تبويب في النافذة الرئيسية. تُستعاد علامات التبويب المفتوحة عند التشغيل التالي.';
+
+  @override
+  String get closeTab => 'إغلاق علامة التبويب';
+
+  @override
+  String get closeOtherTabs => 'إغلاق علامات التبويب الأخرى';
+
+  @override
+  String get newOrOpenNote => 'ملاحظة جديدة أو فتح ملاحظة موجودة';
+
+  @override
+  String get tabMenuNew => 'جديد';
+
+  @override
+  String get tabMenuOpen => 'فتح';
 }

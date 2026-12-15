@@ -19,6 +19,9 @@ class SettingsProvider with ChangeNotifier {
   // Formatleiste ein. Bereits formatierte Notizen werden unabhängig davon
   // immer formatiert angezeigt.
   static const String textFormattingKey = 'text_formatting';
+  // Tab-Modus (Windows/Linux, seit 1.38.0): Notizen öffnen im Hauptfenster als
+  // Tabs nebeneinander wie im Windows-Editor. Pro Gerät, wie alle Einstellungen.
+  static const String tabModeKey = 'tab_mode';
 
   // null = Gerätesprache (seit 1.35.0 Standard, vorher fest Deutsch).
   Locale? _locale;
@@ -29,6 +32,9 @@ class SettingsProvider with ChangeNotifier {
   bool _showMainWindowOnStart = false;
   double _noteFontScale = 1.0;
   bool _textFormatting = false;
+  // Gleich beim Anlegen aus dem Store (am Desktop vor runApp geladen), damit das
+  // Hauptfenster nicht erst die Liste und dann die Tabs baut.
+  bool _tabMode = SettingsStore.getBool(tabModeKey) ?? false;
 
   // Getters
   /// Gewählte Sprache; null = Gerätesprache (MaterialApp löst sie dann über
@@ -41,6 +47,7 @@ class SettingsProvider with ChangeNotifier {
   bool get showMainWindowOnStart => _showMainWindowOnStart;
   double get noteFontScale => _noteFontScale;
   bool get textFormatting => _textFormatting;
+  bool get tabMode => _tabMode;
 
   // Unterstützte Sprachen (25, gemeinsame Vorgabe aller öffentlichen Apps:
   // Apps/Sprachen-Vorgabe.md).
@@ -234,6 +241,9 @@ class SettingsProvider with ChangeNotifier {
     // Textformatierung (Testfunktion)
     _textFormatting = SettingsStore.getBool(textFormattingKey) ?? false;
 
+    // Tab-Modus (Desktop)
+    _tabMode = SettingsStore.getBool(tabModeKey) ?? false;
+
     notifyListeners();
   }
 
@@ -299,6 +309,13 @@ class SettingsProvider with ChangeNotifier {
   Future<void> setTextFormatting(bool value) async {
     _textFormatting = value;
     await SettingsStore.setBool(textFormattingKey, value);
+    notifyListeners();
+  }
+
+  // Tab-Modus (Desktop) ein-/ausschalten
+  Future<void> setTabMode(bool value) async {
+    _tabMode = value;
+    await SettingsStore.setBool(tabModeKey, value);
     notifyListeners();
   }
 }

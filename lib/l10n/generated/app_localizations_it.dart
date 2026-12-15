@@ -757,4 +757,26 @@ class AppLocalizationsIt extends AppLocalizations {
 
   @override
   String get formatClear => 'Rimuovi formattazione';
+
+  @override
+  String get tabMode => 'Modalità schede';
+
+  @override
+  String get tabModeSubtitle =>
+      'Le note si aprono affiancate come schede nella finestra principale. Le schede aperte vengono ripristinate al prossimo avvio.';
+
+  @override
+  String get closeTab => 'Chiudi scheda';
+
+  @override
+  String get closeOtherTabs => 'Chiudi le altre schede';
+
+  @override
+  String get newOrOpenNote => 'Nuova nota o apri una esistente';
+
+  @override
+  String get tabMenuNew => 'Nuovo';
+
+  @override
+  String get tabMenuOpen => 'Apri';
 }

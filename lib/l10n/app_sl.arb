@@ -224,5 +224,12 @@
   "formatSizeNormal": "Običajno",
   "formatSizeLarge": "Veliko",
   "formatSizeHuge": "Zelo veliko",
-  "formatClear": "Počisti oblikovanje"
+  "formatClear": "Počisti oblikovanje",
+  "tabMode": "Način z zavihki",
+  "tabModeSubtitle": "Zapiski se odprejo drug ob drugem kot zavihki v glavnem oknu. Odprti zavihki se ob naslednjem zagonu obnovijo.",
+  "closeTab": "Zapri zavihek",
+  "closeOtherTabs": "Zapri druge zavihke",
+  "newOrOpenNote": "Nov zapisek ali odpri obstoječega",
+  "tabMenuNew": "Novo",
+  "tabMenuOpen": "Odpri"
 }

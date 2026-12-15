@@ -105,6 +105,26 @@ Vollständige alte Fassung dieser Datei: `docs/archiv/CLAUDE.md.vollstaendig-202
 
 ## Offen fürs nächste Release
 
+- **1.38.0 (2026-12-14) – Tab-Modus, Windows + Linux.** Andis Wunsch: „Tab Modus … vom Prinzip so wie
+  der Editor bei W11 … die einfachen Funktionen beibehalten und nicht zu kompliziert“. Einstellungen →
+  Desktop → „Tab-Modus“ (pro Gerät, Standard aus): oben fest „Alle Notizen“ (gewohnte Übersicht), je
+  offene Notiz ein Reiter, „+“, ×/Mittelklick/Strg+W, Strg+T, Strg+Tab, offene Tabs beim nächsten Start
+  wieder da. Details README „Tab-Modus“, Fallen in den Stolpersteinen. Geprüft: `test/tabs_test.dart`
+  (9 Fälle), Leiste bei großer Schrift (`text_scale_test.dart`, normal/1,5/Android-14-Kurve), alle 384
+  Tests grün, Bildschirmfotos hell/dunkel per Wegwerf-Test angesehen. Android: Der gemeinsame Code wirkt
+  nur im Tab-Modus (den es dort nicht gibt) → bleibt auf 1.37.2 und springt beim nächsten Android-Release
+  mit. **2026-12-14 auf Andis Wort („mach mal nur hier in Windows dann schau ich mal“) nur hier lokal
+  installiert** (`Release.ps1 -Plattform Windows -SkipRelease -Force`, noch nicht committet; alle 4
+  Notizzettel wieder da). **Andis erste Rückmeldung (2026-12-15, als Notiz im Tab):** Überschrift viel zu
+  weit unten (Platz verschwendet) → im Tab stehen Überschrift und Knöpfe jetzt in einer Zeile
+  (`EditorTabHeader`, keine AppBar); „+“ soll auch vorhandene Notizen öffnen → Menü „Neu“/„Öffnen“ mit
+  Suche (`tab_open_menu.dart`, auch Strg+O). 385 Tests grün, Bilder hell/dunkel angesehen, wieder nur hier
+  installiert – als Test-MSIX **1.38.0.1** (`dart run msix:create --version 1.38.0.1`, pubspec bleibt
+  1.38.0.0; gleiche Version mit neuem Inhalt blockiert Windows). Beim echten Ausliefern mit 1.38.0.0 ist das
+  hier ein Downgrade → `Install-TestMsix.ps1` nimmt dann `-ForceUpdateFromAnyVersion` (kein Remove+Add!),
+  danach Version im Paket prüfen. Offen: Andis nächster Blick, dann committen; Store-MSIX auf E: und Snap nach edge erst auf
+  sein Wort; dabei MS-Store-„Neuigkeiten“ (`store/store-texte.json`) um den Tab-Modus ergänzen.
+
 - **1.37.3 (2026-12-03) – nur Linux: Notizzettel behält seine
   Größe.** Andi auf Zorin: Zettel „Ypsertal PC“ ging immer wieder mit 1280×720 auf, die
   verkleinerte Größe hielt nicht. Ursache: beschäftigter Fenstermanager beim Start → Runner-Größe

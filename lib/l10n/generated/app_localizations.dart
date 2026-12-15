@@ -1494,6 +1494,48 @@ abstract class AppLocalizations {
   /// In de, this message translates to:
   /// **'Formatierung entfernen'**
   String get formatClear;
+
+  /// No description provided for @tabMode.
+  ///
+  /// In de, this message translates to:
+  /// **'Tab-Modus'**
+  String get tabMode;
+
+  /// No description provided for @tabModeSubtitle.
+  ///
+  /// In de, this message translates to:
+  /// **'Notizen öffnen als Tabs nebeneinander im Hauptfenster. Offene Tabs sind beim nächsten Start wieder da.'**
+  String get tabModeSubtitle;
+
+  /// No description provided for @closeTab.
+  ///
+  /// In de, this message translates to:
+  /// **'Tab schließen'**
+  String get closeTab;
+
+  /// No description provided for @closeOtherTabs.
+  ///
+  /// In de, this message translates to:
+  /// **'Andere Tabs schließen'**
+  String get closeOtherTabs;
+
+  /// No description provided for @newOrOpenNote.
+  ///
+  /// In de, this message translates to:
+  /// **'Neue Notiz oder vorhandene öffnen'**
+  String get newOrOpenNote;
+
+  /// No description provided for @tabMenuNew.
+  ///
+  /// In de, this message translates to:
+  /// **'Neu'**
+  String get tabMenuNew;
+
+  /// No description provided for @tabMenuOpen.
+  ///
+  /// In de, this message translates to:
+  /// **'Öffnen'**
+  String get tabMenuOpen;
 }
 
 class _AppLocalizationsDelegate

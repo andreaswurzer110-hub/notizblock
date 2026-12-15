@@ -224,5 +224,12 @@
   "formatSizeNormal": "標準",
   "formatSizeLarge": "大",
   "formatSizeHuge": "特大",
-  "formatClear": "書式をクリア"
+  "formatClear": "書式をクリア",
+  "tabMode": "タブモード",
+  "tabModeSubtitle": "メモをメインウィンドウのタブで並べて開きます。開いているタブは次回の起動時に復元されます。",
+  "closeTab": "タブを閉じる",
+  "closeOtherTabs": "他のタブを閉じる",
+  "newOrOpenNote": "新しいメモ、または既存のメモを開く",
+  "tabMenuNew": "新規",
+  "tabMenuOpen": "開く"
 }

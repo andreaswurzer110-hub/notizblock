@@ -224,5 +224,12 @@
   "formatSizeNormal": "Normal",
   "formatSizeLarge": "Grande",
   "formatSizeHuge": "Muito grande",
-  "formatClear": "Limpar formatação"
+  "formatClear": "Limpar formatação",
+  "tabMode": "Modo de abas",
+  "tabModeSubtitle": "As notas abrem lado a lado como abas na janela principal. As abas abertas são restauradas na próxima inicialização.",
+  "closeTab": "Fechar aba",
+  "closeOtherTabs": "Fechar as outras abas",
+  "newOrOpenNote": "Nova nota ou abrir uma existente",
+  "tabMenuNew": "Nova",
+  "tabMenuOpen": "Abrir"
 }

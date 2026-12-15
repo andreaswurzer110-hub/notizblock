@@ -741,4 +741,25 @@ class AppLocalizationsJa extends AppLocalizations {
 
   @override
   String get formatClear => '書式をクリア';
+
+  @override
+  String get tabMode => 'タブモード';
+
+  @override
+  String get tabModeSubtitle => 'メモをメインウィンドウのタブで並べて開きます。開いているタブは次回の起動時に復元されます。';
+
+  @override
+  String get closeTab => 'タブを閉じる';
+
+  @override
+  String get closeOtherTabs => '他のタブを閉じる';
+
+  @override
+  String get newOrOpenNote => '新しいメモ、または既存のメモを開く';
+
+  @override
+  String get tabMenuNew => '新規';
+
+  @override
+  String get tabMenuOpen => '開く';
 }

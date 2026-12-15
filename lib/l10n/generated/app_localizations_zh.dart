@@ -737,4 +737,25 @@ class AppLocalizationsZh extends AppLocalizations {
 
   @override
   String get formatClear => '清除格式';
+
+  @override
+  String get tabMode => '标签页模式';
+
+  @override
+  String get tabModeSubtitle => '笔记以标签页形式在主窗口中并排打开。下次启动时会恢复已打开的标签页。';
+
+  @override
+  String get closeTab => '关闭标签页';
+
+  @override
+  String get closeOtherTabs => '关闭其他标签页';
+
+  @override
+  String get newOrOpenNote => '新建笔记或打开现有笔记';
+
+  @override
+  String get tabMenuNew => '新建';
+
+  @override
+  String get tabMenuOpen => '打开';
 }

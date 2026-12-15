@@ -13,6 +13,7 @@ Notizblock AW – eine schlichte, mehrsprachige Notiz-App mit Home-Screen-Widget
 
 - ✏️ **Notizen erstellen, bearbeiten, löschen** - Einfache Textnotizen
 - 🅱️ **Textformatierung (Testfunktion, seit 1.36.0)** - fett, kursiv, unterstrichen, Farbe und Größe für Text und Überschrift, auch in den Notizzetteln am PC und im Android-Widget; in den Einstellungen unter „Design“ einschalten
+- 🗂️ **Tab-Modus (Windows/Linux, seit 1.38.0)** - Notizen öffnen im Hauptfenster als Tabs nebeneinander wie im Editor von Windows 11; in den Einstellungen unter „Desktop“ einschalten
 - 📌 **Anheften** - Wichtige Notizen oben fixieren
 - 🎨 **Farbauswahl** - 8 verschiedene Post-it Farben
 - 🔍 **Suche** - Notizen schnell finden
@@ -189,6 +190,57 @@ unter Linux nicht zuverlässig kommen).
   Formatierung im normalen `TextField`), `lib/widgets/format_bar.dart`.
   Tests: `test/text_format_test.dart`, Leiste bei großer Schrift in
   `test/text_scale_test.dart`.
+
+## Tab-Modus (Windows/Linux, seit 1.38.0)
+
+Andis Wunsch: „vom Prinzip so wie der Editor bei W11“, aber die einfachen
+Funktionen behalten und nicht zu kompliziert. Einschalten unter Einstellungen →
+Desktop → „Tab-Modus“ (pro Gerät, Standard aus; Android hat ihn nicht).
+
+- **Leiste oben:** ganz links fest „Alle Notizen“ – die gewohnte Übersicht mit
+  Suche, Ordnern, Auswahl usw. Von dort öffnet eine Notiz als Tab (ist sie schon
+  offen, wird nur hingewechselt). Daneben ein Reiter je offener Notiz mit
+  Farbpunkt und Namen (Überschrift, sonst erste Textzeile). „Neue Notiz“ in der
+  Übersicht bietet weiter alle drei Arten an, auch als Tab.
+- **„+“ (oder Strg+O): neu oder vorhandene öffnen.** Nach Andis erstem Test
+  („nicht nur über das Plus neue Notizen hinzufügen, sondern auch bestehende als
+  Tab öffnen“) klappt unter „+“ ein Menü auf: oben „Neu“ (Notiz, Einkaufsliste,
+  Autopool), darunter „Öffnen“ mit Suchfeld (Schreibmarke gleich drin, sucht in
+  Überschrift und Text) und den Notizen, zuletzt bearbeitete zuerst. ↑/↓ wählen,
+  Enter öffnet, Esc oder Klick daneben schließt. Strg+T bleibt „sofort neue
+  Notiz“ wie im Windows-Editor (`lib/widgets/tab_open_menu.dart`).
+- **Bedienen wie im Windows-Editor:** × am aktiven Reiter bzw. unter der Maus,
+  mittlere Maustaste schließt, Rechtsklick → „Tab schließen“ / „Andere Tabs
+  schließen“. Strg+T oder Strg+N = neuer Tab, Strg+W oder Strg+F4 = schließen,
+  Strg+Tab / Strg+Umschalt+Tab (oder Strg+Bild↓/↑) = wechseln, das Mausrad über
+  der Leiste scrollt sie bei vielen Tabs.
+- **Editoren:** dieselben wie sonst (Text, Einkaufsliste, Autopool), aber ohne
+  eigene Leiste: Überschrift und Knöpfe (Rückgängig, Zeit/Abgleich, ⋮) stehen in
+  EINER Zeile oben (`EditorTabHeader`), die Überschrift bleibt beim Scrollen
+  stehen. Andi nach dem ersten Test: „Überschrift viel zu weit unten … viel
+  Platz verschwendet“ – die AppBar trug im Tab nur noch die Knöpfe rechts.
+  Archivieren/Löschen schließt den Tab. Beim Schließen wird sofort
+  gespeichert, was noch in der Tipp-Pause stand. Wird eine offene Notiz woanders
+  archiviert oder gelöscht (Übersicht, anderes Gerät), geht ihr Tab zu – außer
+  dem sichtbaren.
+- **Wie beim Windows-Editor bleiben offene Tabs beim nächsten Start erhalten:**
+  `tabs.json` im AppSupport-Ordner (neben `settings.json`, aber eigene Datei,
+  weil sie bei jedem Wechsel geschrieben wird und die Notizzettel-Prozesse
+  `settings.json` mitlesen). Eine leere neue Notiz verschwindet beim Schließen.
+- **Technik:** `lib/providers/note_tabs_controller.dart` (Tabs, Speichern der
+  Sitzung), `lib/screens/tabs_screen.dart` (`MainScreen` wählt Liste oder Tabs,
+  Leiste, Seitenstapel), `lib/widgets/editor_tab.dart` (Editor ↔ Tab:
+  `leaveEditor`, `noteCreated`, `registerFlush`). Versteckte Tabs bleiben
+  aufgebaut (Schreibmarke, Rückgängig), aber ohne Fokus/Animationen; jeder Tab
+  hat einen eigenen `FocusScope`, damit die Schreibmarke beim Zurückwechseln
+  wieder dort steht und nie in einem versteckten Tab getippt wird. Wird eine
+  neue Notiz zum ersten Mal gespeichert, bekommt derselbe Editor (gleicher
+  `State`) die Notiz als `widget.note` – damit gelten ab dann die Menüpunkte und
+  der Abgleich wie bei einer bestehenden Notiz.
+- **Tests:** `test/tabs_test.dart` (Tabs öffnen/schließen, „+“-Menü mit Suche,
+  ↑/↓ und Esc, Strg+O, Überschrift neben den Knöpfen, Strg+W speichert, Fokus
+  beim Wechsel, Wiederherstellen, woanders archiviert), Leiste, Kopfzeile und
+  Menü bei großer Schrift in `test/text_scale_test.dart`.
 
 ## Sprachen
 

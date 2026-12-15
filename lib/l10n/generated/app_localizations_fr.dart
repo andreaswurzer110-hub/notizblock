@@ -761,4 +761,26 @@ class AppLocalizationsFr extends AppLocalizations {
 
   @override
   String get formatClear => 'Effacer la mise en forme';
+
+  @override
+  String get tabMode => 'Mode onglets';
+
+  @override
+  String get tabModeSubtitle =>
+      'Les notes s’ouvrent côte à côte dans des onglets de la fenêtre principale. Les onglets ouverts sont restaurés au prochain démarrage.';
+
+  @override
+  String get closeTab => 'Fermer l’onglet';
+
+  @override
+  String get closeOtherTabs => 'Fermer les autres onglets';
+
+  @override
+  String get newOrOpenNote => 'Nouvelle note ou ouvrir une note existante';
+
+  @override
+  String get tabMenuNew => 'Nouveau';
+
+  @override
+  String get tabMenuOpen => 'Ouvrir';
 }

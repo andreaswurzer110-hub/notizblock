@@ -755,4 +755,26 @@ class AppLocalizationsPl extends AppLocalizations {
 
   @override
   String get formatClear => 'Wyczyść formatowanie';
+
+  @override
+  String get tabMode => 'Tryb kart';
+
+  @override
+  String get tabModeSubtitle =>
+      'Notatki otwierają się obok siebie jako karty w oknie głównym. Otwarte karty zostaną przywrócone przy następnym uruchomieniu.';
+
+  @override
+  String get closeTab => 'Zamknij kartę';
+
+  @override
+  String get closeOtherTabs => 'Zamknij pozostałe karty';
+
+  @override
+  String get newOrOpenNote => 'Nowa notatka lub otwórz istniejącą';
+
+  @override
+  String get tabMenuNew => 'Nowa';
+
+  @override
+  String get tabMenuOpen => 'Otwórz';
 }
