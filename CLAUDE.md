@@ -105,7 +105,7 @@ Vollständige alte Fassung dieser Datei: `docs/archiv/CLAUDE.md.vollstaendig-202
 
 ## Offen fürs nächste Release
 
-- **1.39.0 (2026-12-15) – Rechtschreibprüfung, Windows + Android, NOCH NICHT ausgeliefert.** Andis
+- **1.39.0 (2026-12-15) – Rechtschreibprüfung, Windows + Android.** Andis
   Wunsch: „das auch die Rechtschreibung geprüft wird und es dann so unterwellt ist wie bei dem Windows
   Editor“ – „aber bitte wieder mit Schalter in den Einstellungen“. Einstellungen → Design →
   „Rechtschreibung prüfen“ (pro Gerät, Standard aus). Windows = Prüfung von Windows selbst
@@ -123,6 +123,12 @@ Vollständige alte Fassung dieser Datei: `docs/archiv/CLAUDE.md.vollstaendig-202
   **2026-12-15 auf Andis Wort („Ja, installieren“) nur hier lokal installiert** (`Release.ps1 -Plattform
   Windows -SkipRelease -Force`, 1.39.0.0, nicht committet; alle 4 Notizzettel wieder da). Ändert sich bis
   zum Ausliefern noch etwas, als Test-MSIX 1.39.0.1 installieren (wie bei 1.38.0).
+  **Ausgeliefert 2026-12-15 auf Andis Wort („ok passt … auf edge und in den internen test“):** Commit
+  `b2c9e3e`, Play **interner Test** (`+13900`, Tag `v1.39.0.0`, Store-Upload-Lauf grün), Store-MSIX
+  `E:\Notizblock-1.39.0.0-Store.msix` reicht Andi ein (ersetzt die 1.38.x-MSIX; MS-Store-„Neuigkeiten“:
+  Rechtschreibprüfung + Tab-Modus, 25 Sprachen). Windows hier schon 1.39.0.0 (gleicher Code). **Kein Snap:**
+  Linux hat die Prüfung nicht, „edge“ an Andi zurückgefragt. Offen: Gboard-Qualität am echten Handy,
+  „Zum Wörterbuch hinzufügen“ bei Andi, Play-Produktion auf sein Wort.
 
 - **1.38.1 (2026-12-15) – Fehlerbehebung Windows + Linux.** Andi testete 1.38.0
   (Snap stable) in seiner Zorin-VM: „nach dem Neustart sind ein Widget und das Hauptfenster in Vollbild …
