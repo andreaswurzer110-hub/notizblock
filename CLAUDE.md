@@ -125,7 +125,8 @@ Vollständige alte Fassung dieser Datei: `docs/archiv/CLAUDE.md.vollstaendig-202
   Andi ein (MS-Store-„Neuigkeiten“ in `store/store-texte.json` auf den Tab-Modus umgestellt, 25 Sprachen),
   Snap Rev. **61** in **edge**. Hier NICHT neu installiert: 1.38.0.1 hat denselben Code, 1.38.0.0 wäre ein
   Downgrade; das nächste Release (≥ 1.38.1) ist ohnehin höher. Kein Tag/GitHub-Release (ohne Android).
-  Offen: Snap stable auf Andis Wort.
+  **Snap stable:** auf Andis Wort („ja habe es getest auf stable“, 2026-12-15) Rev. 61 nach **stable**
+  (Store: stable + edge = 1.38.0.0, Rev. 61). Offen: Andi reicht die Store-MSIX ein.
 
 - **1.37.3 (2026-12-03) – nur Linux: Notizzettel behält seine
   Größe.** Andi auf Zorin: Zettel „Ypsertal PC“ ging immer wieder mit 1280×720 auf, die
