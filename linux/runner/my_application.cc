@@ -6,6 +6,7 @@
 #endif
 
 #include "flutter/generated_plugin_registrant.h"
+#include "window_placement.h"
 
 struct _MyApplication {
   GtkApplication parent_instance;
@@ -16,7 +17,10 @@ G_DEFINE_TYPE(MyApplication, my_application, GTK_TYPE_APPLICATION)
 
 // Called when first Flutter frame received.
 static void first_frame_cb(MyApplication* self, FlView* view) {
-  gtk_widget_show(gtk_widget_get_toplevel(GTK_WIDGET(view)));
+  GtkWidget* window = gtk_widget_get_toplevel(GTK_WIDGET(view));
+  // Hauptfenster: gespeichertes „maximiert“ erst jetzt (window_placement.h).
+  window_placement_before_show(GTK_WINDOW(window));
+  gtk_widget_show(window);
 }
 
 // Implements GApplication::activate.
@@ -66,7 +70,26 @@ static void my_application_activate(GApplication* application) {
     gtk_window_set_title(window, "Notizblock AW");
   }
 
-  gtk_window_set_default_size(window, 1280, 720);
+  // Notizzettel (`--sticky-note <id>`) klein starten, Hauptfenster dort, wo es
+  // zuletzt war (window_placement.cc).
+  //
+  // WICHTIG (war real ein Bug bis 1.38.0, Zorin-VM mit 1024×768): Die
+  // gespeicherte Größe eines Zettels setzt erst Dart (window_manager). Ist der
+  // Fenstermanager beim Anmelden beschäftigt, geht sie verloren und es bleibt
+  // die Größe von hier. Mit 1280×720 schnitt Mutter das auf einem kleinen
+  // Bildschirm auf 1024×720 zu – die Prüfung in StickyNoteService.
+  // pruefeStartLage erkannte nur genau 1280×720 als „verloren“, speicherte das
+  // Zugeschnittene, und der Zettel ging ab da immer bildschirmbreit auf.
+  // 320×340 MUSS zu StickyNoteService.linuxRunnerSize passen.
+  char** args = self->dart_entrypoint_arguments;
+  const gboolean is_sticky = args != nullptr && args[0] != nullptr &&
+                             g_strcmp0(args[0], "--sticky-note") == 0;
+  if (is_sticky) {
+    gtk_window_set_default_size(window, 320, 340);
+  } else {
+    window_placement_restore(window);
+    window_placement_track(window);
+  }
 
   // Themed Icon-Name (= App-ID). Wird aufgelöst, sobald das Icon unter diesem
   // Namen im hicolor-Theme installiert ist (manuell: scripts/install_linux.sh

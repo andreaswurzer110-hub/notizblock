@@ -226,7 +226,10 @@ Desktop → „Tab-Modus“ (pro Gerät, Standard aus; Android hat ihn nicht).
 - **Wie beim Windows-Editor bleiben offene Tabs beim nächsten Start erhalten:**
   `tabs.json` im AppSupport-Ordner (neben `settings.json`, aber eigene Datei,
   weil sie bei jedem Wechsel geschrieben wird und die Notizzettel-Prozesse
-  `settings.json` mitlesen). Eine leere neue Notiz verschwindet beim Schließen.
+  `settings.json` mitlesen). Seit 1.38.1 auch ein noch leerer neuer Tab (in der
+  Datei als `{"neu": "<Typ>"}`, der sichtbare Tab als `activeIndex`) – Andi:
+  „das Tab ohne einer Notiz war weg nach dem Neustart“. Schließt man einen
+  leeren Tab selbst, verschwindet er ohne Spur.
 - **Technik:** `lib/providers/note_tabs_controller.dart` (Tabs, Speichern der
   Sitzung), `lib/screens/tabs_screen.dart` (`MainScreen` wählt Liste oder Tabs,
   Leiste, Seitenstapel), `lib/widgets/editor_tab.dart` (Editor ↔ Tab:
@@ -239,8 +242,30 @@ Desktop → „Tab-Modus“ (pro Gerät, Standard aus; Android hat ihn nicht).
   der Abgleich wie bei einer bestehenden Notiz.
 - **Tests:** `test/tabs_test.dart` (Tabs öffnen/schließen, „+“-Menü mit Suche,
   ↑/↓ und Esc, Strg+O, Überschrift neben den Knöpfen, Strg+W speichert, Fokus
-  beim Wechsel, Wiederherstellen, woanders archiviert), Leiste, Kopfzeile und
-  Menü bei großer Schrift in `test/text_scale_test.dart`.
+  beim Wechsel, Wiederherstellen samt leerem Tab und `tabs.json` von 1.38.0,
+  woanders archiviert), Leiste, Kopfzeile und Menü bei großer Schrift in
+  `test/text_scale_test.dart`.
+
+## Fensterlage unter Linux (seit 1.38.1)
+
+- **Hauptfenster** öffnet wie unter Windows dort, wo es zuletzt war: Lage,
+  Größe und „maximiert“ in `~/.local/share/at.aw.notizblock/fensterlage.ini`
+  (im Snap unter `~/snap/notizblock-aw/current/.local/share/…`). Beim ersten
+  Start mittig auf dem Bildschirm mit dem Mauszeiger, höchstens 1280×720 und
+  85 % des freien Bereichs (größer maximiert GNOME ein neues Fenster von
+  selbst). Liegt die gespeicherte Titelleiste auf keinem Bildschirm mehr,
+  zählt es als erster Start. Code: `linux/runner/window_placement.cc`, gesetzt
+  vor dem ersten Zeigen – so geht die Größe auch bei beschäftigtem
+  Fenstermanager nicht verloren. „Maximiert“ erst beim ersten Bild
+  (`window_placement_before_show`), weil `window_manager` in
+  `waitUntilReadyToShow` ein früheres Maximieren wieder aufhebt.
+- **Notizzettel** legt der Runner mit 320×340 an (`--sticky-note`), ihre Lage
+  setzt Dart aus `sticky_state` (siehe Stolpersteine, „Notizzettel ging immer
+  wieder mit 1280×720 auf“).
+- **Nachstellen in WSL** (Bildschirm wie in Andis Zorin-VM): Xvfb `1024x768`,
+  `dbus-run-session`, `mutter --x11 --replace`, Mutter beim Start eines
+  Zettels per `kill -STOP` 1 s anhalten; Lage per `xdotool getwindowgeometry`
+  und `xprop _NET_WM_STATE`, Größe ändern per `wmctrl -e`.
 
 ## Sprachen
 

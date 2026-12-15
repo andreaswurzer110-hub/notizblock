@@ -105,6 +105,19 @@ Vollständige alte Fassung dieser Datei: `docs/archiv/CLAUDE.md.vollstaendig-202
 
 ## Offen fürs nächste Release
 
+- **1.38.1 (2026-12-15) – Fehlerbehebung Windows + Linux, noch NICHT ausgeliefert.** Andi testete 1.38.0
+  (Snap stable) in seiner Zorin-VM: „nach dem Neustart sind ein Widget und das Hauptfenster in Vollbild …
+  merkt sich nicht mehr die Fenstergröße von den Widget und auch beim Tab-Modus das Tab ohne einer Notiz
+  war weg“. (1) **Linux, Zettel:** Runner-Größe 1280×720 wurde auf dem schmalen VM-Bildschirm zugeschnitten
+  und gespeichert → Runner legt Zettel jetzt mit 320×340 an (Stolpersteine „Zettel ging nach dem Neustart
+  bildschirmbreit auf“). Andis schon falsch gespeicherter Zettel „Hyper V“ bleibt groß, bis er ihn einmal
+  verkleinert. (2) **Linux, Hauptfenster:** merkt sich jetzt Lage, Größe und „maximiert“ wie unter Windows
+  (`linux/runner/window_placement.cc`, README „Fensterlage unter Linux“). (3) **Windows + Linux, Tab-Modus:**
+  ein leerer neuer Tab bleibt über den Neustart (`tabs.json`: `{"neu": Typ}` + `activeIndex`, liest Dateien
+  von 1.38.0). Geprüft: in WSL nachgestellt (Xvfb 1024×768 + Mutter, Zettel mit 0/1/3 s Hänger, Hauptfenster
+  über 8 Starts inkl. maximiert und Lage außerhalb des Bildschirms), alle 388 Tests grün. Große Schrift:
+  keine sichtbare Oberfläche geändert. Android bleibt auf 1.37.2.
+
 - **1.38.0 (2026-12-14) – Tab-Modus, Windows + Linux.** Andis Wunsch: „Tab Modus … vom Prinzip so wie
   der Editor bei W11 … die einfachen Funktionen beibehalten und nicht zu kompliziert“. Einstellungen →
   Desktop → „Tab-Modus“ (pro Gerät, Standard aus): oben fest „Alle Notizen“ (gewohnte Übersicht), je

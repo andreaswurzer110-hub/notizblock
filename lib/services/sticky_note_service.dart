@@ -145,9 +145,16 @@ class StickyNoteService {
   /// Größe eines neu angehefteten Notizzettels ohne gespeicherte Lage.
   static const Size defaultStickySize = Size(320, 340);
 
-  /// Standardgröße des Linux-Runners – MUSS zu `gtk_window_set_default_size`
-  /// in `linux/runner/my_application.cc` passen.
-  static const Size linuxRunnerSize = Size(1280, 720);
+  /// Größe, mit der der Linux-Runner einen Notizzettel anlegt, bevor die
+  /// gespeicherte Größe ankommt – MUSS zu `gtk_window_set_default_size` für
+  /// `--sticky-note` in `linux/runner/my_application.cc` passen.
+  ///
+  /// Bis 1.38.0 waren das die 1280×720 der Flutter-Vorlage. Auf einem
+  /// Bildschirm schmäler als 1280 (Andis Zorin-VM, 1024×768) schnitt der
+  /// Fenstermanager das auf 1024×720 zu; [pruefeStartLage] hielt das für
+  /// „anders“ (selbst gewählt) und speicherte es – der Zettel ging danach
+  /// immer bildschirmbreit auf. Klein angelegt kann das nicht mehr passieren.
+  static const Size linuxRunnerSize = Size(320, 340);
 
   /// Gespeicherte Lage, die dieser Notizzettel-Prozess beim Start angefordert
   /// hat (null = keine, dann [startSize] = [defaultStickySize]). Gesetzt in
@@ -160,9 +167,9 @@ class StickyNoteService {
   /// **WICHTIG (war real ein Bug bis 1.37.2, Zorin):** Ist der Fenstermanager
   /// beim Start eines Notizzettels beschäftigt (beim Anmelden öffnet der
   /// Autostart alle Zettel gleichzeitig), geht die angeforderte Größe verloren
-  /// und das Fenster bleibt auf der Runner-Größe 1280×720 – die Lage stimmt.
-  /// Solange der Fenstermanager hängt, meldet getBounds() außerdem 0/0 und
-  /// 1280×720. Beides wurde gespeichert, der Zettel ging danach bei JEDEM Start
+  /// und das Fenster bleibt auf der Runner-Größe ([linuxRunnerSize], damals
+  /// 1280×720) – die Lage stimmt. Solange der Fenstermanager hängt, meldet
+  /// getBounds() außerdem 0/0 und die Runner-Größe. Beides wurde gespeichert, der Zettel ging danach bei JEDEM Start
   /// groß auf, bis man ihn wieder verkleinerte. In WSL nachgestellt, indem
   /// Mutter beim Start 1 s angehalten wurde (kill -STOP).
   ///

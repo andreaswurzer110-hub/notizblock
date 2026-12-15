@@ -103,7 +103,8 @@ void main() {
       first.openNote(archived);
       first.openNote(b);
       first.openNote(c); // inzwischen gelöscht
-      first.newNote(); // leer und ungespeichert: zählt nicht
+      first.newNote(); // leer und ungespeichert – bleibt seit 1.38.1 trotzdem
+      first.newNote('shopping');
       first.activate(first.tabFor(b.id));
       await firstStore.idle;
 
@@ -111,13 +112,60 @@ void main() {
           store: TabSessionStore(directory: dir),
           loadNote: (id) async => db[id]);
       await second.restore();
-      expect(second.tabs.map((t) => t.noteId), [a.id, b.id]);
+      expect(second.tabs.map((t) => t.noteId), [a.id, b.id, null, null]);
+      expect(second.tabs.map((t) => t.type),
+          ['text', 'text', 'text', 'shopping']);
       expect(second.active!.noteId, b.id);
       expect(second.active!.built, isTrue);
       expect(second.tabs.first.built, isFalse); // erst beim Anklicken gebaut
       // Beim Start lädt die Liste noch (leer) – deshalb nichts schließen.
       second.notesChanged((_) => null);
-      expect(second.tabs, hasLength(2));
+      expect(second.tabs, hasLength(4));
+    });
+
+    test('leerer neuer Tab bleibt über den Neustart, auch als sichtbarer',
+        () async {
+      // Andi (1.38.0 auf Zorin): „das Tab ohne einer Notiz war weg nach dem
+      // Neustart“ – im Windows-Editor bleibt auch ein leerer Tab.
+      final dir = Directory.systemTemp.createTempSync('nb_tabs_');
+      final firstStore = TabSessionStore(directory: dir);
+      final first = NoteTabsController(
+          store: firstStore, loadNote: (id) async => id == a.id ? a : null);
+      first.openNote(a);
+      first.newNote();
+      await firstStore.idle;
+
+      final secondStore = TabSessionStore(directory: dir);
+      final second = NoteTabsController(
+          store: secondStore, loadNote: (id) async => id == a.id ? a : null);
+      await second.restore();
+      expect(second.tabs.map((t) => t.noteId), [a.id, null]);
+      final fresh = second.active!;
+      expect(fresh.noteId, isNull);
+      expect(fresh.isFresh, isTrue); // Schreibmarke gleich im Text
+      expect(fresh.built, isTrue);
+
+      // Selbst geschlossen ist er weg – auch beim nächsten Start.
+      await second.close(fresh);
+      await secondStore.idle;
+      final third = NoteTabsController(
+          store: TabSessionStore(directory: dir),
+          loadNote: (id) async => id == a.id ? a : null);
+      await third.restore();
+      expect(third.tabs.map((t) => t.noteId), [a.id]);
+    });
+
+    test('tabs.json von 1.38.0 (nur IDs, sichtbarer Tab als ID) geht weiter',
+        () async {
+      final dir = Directory.systemTemp.createTempSync('nb_tabs_');
+      File('${dir.path}/${TabSessionStore.fileName}')
+          .writeAsStringSync('{"tabs":["${a.id}","${b.id}"],"active":"${b.id}"}');
+      final tabs = NoteTabsController(
+          store: TabSessionStore(directory: dir),
+          loadNote: (id) async => {a.id: a, b.id: b}[id]);
+      await tabs.restore();
+      expect(tabs.tabs.map((t) => t.noteId), [a.id, b.id]);
+      expect(tabs.active!.noteId, b.id);
     });
   });
 

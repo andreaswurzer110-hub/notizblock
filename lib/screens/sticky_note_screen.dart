@@ -356,7 +356,7 @@ class _StickyNoteScreenState extends State<StickyNoteScreen>
   }
 
   // Linux: Hat das Fenster die beim Start angeforderte Größe? Steht es noch auf
-  // der Runner-Größe 1280×720 (Fenstermanager war beim Start beschäftigt), die
+  // der Runner-Größe (Fenstermanager war beim Start beschäftigt), die
   // Lage höchstens einmal pro Sekunde erneut anfordern und nichts speichern –
   // sonst ginge der Zettel auch beim nächsten Start groß auf.
   bool _startLageBestaetigt(Rect bounds) {
@@ -382,7 +382,7 @@ class _StickyNoteScreenState extends State<StickyNoteScreen>
       _letztesNachsetzen = jetzt;
       // Abwechselnd 1 px höher: GTK schickt eine Größe, die es schon angefordert
       // hat, nicht noch einmal an den Fenstermanager – dieselbe Anforderung
-      // bliebe wirkungslos (in WSL gesehen: Fenster blieb 1280×720). 1 px liegt
+      // bliebe wirkungslos (in WSL gesehen: Fenster blieb auf Runner-Größe). 1 px liegt
       // in der Toleranz von pruefeStartLage.
       _nachsetzVersuche++;
       _setzeStartLage(Size(service.startSize.width,

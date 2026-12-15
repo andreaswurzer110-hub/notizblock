@@ -56,8 +56,9 @@ class NoteTab {
 /// immer da und zählt nicht als Tab: [active] == null.
 ///
 /// Wie im Windows-Editor bleiben die offenen Tabs beim nächsten Start
-/// erhalten ([TabSessionStore]). Es zählen nur gespeicherte Notizen – eine
-/// leere neue Notiz verschwindet mit dem Schließen.
+/// erhalten ([TabSessionStore]) – seit 1.38.1 auch ein noch leerer neuer Tab
+/// (Andi: „das Tab ohne einer Notiz war weg nach dem Neustart“). Schließt man
+/// einen leeren Tab selbst, verschwindet er ohne Spur.
 class NoteTabsController extends ChangeNotifier {
   NoteTabsController({
     TabSessionStore? store,
@@ -198,27 +199,35 @@ class NoteTabsController extends ChangeNotifier {
     final session = await _store.load();
     if (session == null || _disposed) return;
     final restored = <NoteTab>[];
-    for (final id in session.noteIds) {
-      if (tabFor(id) != null) continue;
-      final Note? note;
-      try {
-        note = await _loadNote(id);
-      } catch (_) {
-        continue;
+    NoteTab? wasActive;
+    for (var i = 0; i < session.entries.length; i++) {
+      final entry = session.entries[i];
+      final NoteTab tab;
+      final id = entry.noteId;
+      if (id == null) {
+        // Leerer neuer Tab: wieder leer öffnen, Schreibmarke gleich im Text.
+        tab = NoteTab._(_nextUid++, null, entry.newType ?? 'text',
+            isFresh: true);
+      } else {
+        if (tabFor(id) != null) continue;
+        final Note? note;
+        try {
+          note = await _loadNote(id);
+        } catch (_) {
+          continue;
+        }
+        if (_disposed) return;
+        if (note == null || note.isArchived) continue;
+        tab = NoteTab._(_nextUid++, note, note.type);
       }
-      if (_disposed) return;
-      if (note == null || note.isArchived) continue;
-      restored.add(NoteTab._(_nextUid++, note, note.type));
+      restored.add(tab);
+      if (i == session.activeIndex) wasActive = tab;
     }
     if (restored.isEmpty) return;
     _tabs.insertAll(0, restored);
-    if (!_userActed) {
-      for (final tab in restored) {
-        if (tab.noteId == session.activeId) {
-          _active = tab;
-          tab.built = true;
-        }
-      }
+    if (!_userActed && wasActive != null) {
+      _active = wasActive;
+      wasActive.built = true;
     }
     _changed();
   }
@@ -226,12 +235,15 @@ class NoteTabsController extends ChangeNotifier {
   void _changed() {
     if (_disposed) return;
     notifyListeners();
+    final active = _active;
     _store.save(TabSession(
-      noteIds: [
+      entries: [
         for (final tab in _tabs)
-          if (tab.noteId != null) tab.noteId!,
+          tab.noteId != null
+              ? TabEntry.note(tab.noteId!)
+              : TabEntry.fresh(tab.type),
       ],
-      activeId: _active?.noteId,
+      activeIndex: active == null ? null : _tabs.indexOf(active),
     ));
   }
 
@@ -245,11 +257,23 @@ class NoteTabsController extends ChangeNotifier {
   }
 }
 
+/// Ein gespeicherter Tab: die ID seiner Notiz oder – bei einer noch leeren
+/// neuen Notiz, die es in der Datenbank noch nicht gibt – nur ihr Typ.
+class TabEntry {
+  const TabEntry.note(String this.noteId) : newType = null;
+  const TabEntry.fresh(String this.newType) : noteId = null;
+
+  final String? noteId;
+  final String? newType;
+}
+
 /// Gespeicherter Stand der Tabs.
 class TabSession {
-  const TabSession({required this.noteIds, this.activeId});
-  final List<String> noteIds;
-  final String? activeId;
+  const TabSession({required this.entries, this.activeIndex});
+  final List<TabEntry> entries;
+
+  /// Stelle des sichtbaren Tabs in [entries]; null = Übersicht.
+  final int? activeIndex;
 }
 
 /// Offene Tabs in `tabs.json` im AppSupport-Ordner (neben `settings.json`).
@@ -280,11 +304,25 @@ class TabSessionStore {
       if (!await file.exists()) return null;
       final data = jsonDecode(await file.readAsString());
       if (data is! Map) return null;
-      final ids = data['tabs'];
-      return TabSession(
-        noteIds: ids is List ? ids.whereType<String>().toList() : const [],
-        activeId: data['active'] is String ? data['active'] as String : null,
-      );
+      final raw = data['tabs'];
+      final entries = <TabEntry>[
+        if (raw is List)
+          for (final item in raw)
+            if (item is String)
+              TabEntry.note(item)
+            else if (item is Map && item['neu'] is String)
+              TabEntry.fresh(item['neu'] as String),
+      ];
+      var activeIndex = data['activeIndex'] is int
+          ? data['activeIndex'] as int
+          : null;
+      // Datei von 1.38.0: nur die ID des sichtbaren Tabs.
+      final activeId = data['active'];
+      if (activeIndex == null && activeId is String) {
+        final i = entries.indexWhere((e) => e.noteId == activeId);
+        if (i >= 0) activeIndex = i;
+      }
+      return TabSession(entries: entries, activeIndex: activeIndex);
     } catch (e) {
       debugPrint('tabs.json nicht lesbar: $e');
       return null;
@@ -298,9 +336,15 @@ class TabSessionStore {
       try {
         final file = await _file();
         final temp = File('${file.path}.tmp');
+        final active = session.activeIndex;
+        // Leere neue Tabs als {"neu": Typ}; 1.38.0 liest nur die Zeichenketten
+        // und überspringt sie. „active“ (ID) bleibt für 1.38.0 mit drin.
         await temp.writeAsString(jsonEncode({
-          'tabs': session.noteIds,
-          'active': session.activeId,
+          'tabs': [
+            for (final e in session.entries) e.noteId ?? {'neu': e.newType},
+          ],
+          'active': active == null ? null : session.entries[active].noteId,
+          'activeIndex': active,
         }));
         await temp.rename(file.path);
       } catch (e) {

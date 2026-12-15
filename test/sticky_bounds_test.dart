@@ -1,3 +1,4 @@
+import 'dart:io';
 import 'dart:ui';
 
 import 'package:flutter_test/flutter_test.dart';
@@ -55,8 +56,8 @@ void main() {
   });
 
   // Linux (bis 1.37.2 real auf Zorin): War der Fenstermanager beim Start
-  // beschäftigt, blieb der Zettel auf der Runner-Größe 1280×720 und genau die
-  // wurde gespeichert → bei jedem weiteren Start wieder groß.
+  // beschäftigt, blieb der Zettel auf der Runner-Größe (damals 1280×720) und
+  // genau die wurde gespeichert → bei jedem weiteren Start wieder groß.
   group('Startlage (Linux)', () {
     const ziel = Size(380, 600);
     const kurz = Duration(seconds: 3);
@@ -73,14 +74,13 @@ void main() {
           StickyNoteService.pruefeStartLage(
               StickyNoteService.linuxRunnerSize, ziel, kurz),
           StartLage.nachsetzen);
-      // Auch ohne gespeicherte Lage (neu angeheftet, Standardgröße).
+    });
+
+    test('Runner-Größe selbst gewählt (= Standardgröße) → passt sofort', () {
       expect(
           StickyNoteService.pruefeStartLage(StickyNoteService.linuxRunnerSize,
               StickyNoteService.defaultStickySize, kurz),
-          StartLage.nachsetzen);
-    });
-
-    test('war 1280×720 selbst gewählt → passt sofort', () {
+          StartLage.passt);
       expect(
           StickyNoteService.pruefeStartLage(StickyNoteService.linuxRunnerSize,
               StickyNoteService.linuxRunnerSize, kurz),
@@ -90,6 +90,20 @@ void main() {
     test('andere Größe (Bildschirm kleiner, selbst gezogen) → übernehmen', () {
       expect(StickyNoteService.pruefeStartLage(const Size(380, 563), ziel, kurz),
           StartLage.anders);
+    });
+
+    // 1.38.0 in Andis Zorin-VM (1024×768): Die 1280×720 der Vorlage schnitt
+    // Mutter auf 1024×720 zu, das galt als „anders“ und wurde gespeichert. Der
+    // Runner legt Zettel deshalb klein an – die Zahl dort muss passen.
+    test('Runner legt Zettel mit linuxRunnerSize an (kleiner als jeder '
+        'Bildschirm)', () {
+      final runner =
+          File('linux/runner/my_application.cc').readAsStringSync();
+      final w = StickyNoteService.linuxRunnerSize.width.toInt();
+      final h = StickyNoteService.linuxRunnerSize.height.toInt();
+      expect(runner, contains('gtk_window_set_default_size(window, $w, $h);'));
+      expect(w, lessThanOrEqualTo(640));
+      expect(h, lessThanOrEqualTo(480));
     });
 
     test('nach 2 Minuten wird nicht mehr nachgesetzt', () {
