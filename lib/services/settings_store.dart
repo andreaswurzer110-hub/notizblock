@@ -48,6 +48,7 @@ class SettingsStore {
     // durch test/settings_store_keys_test.dart.
     'text_formatting',
     'tab_mode',
+    'spell_check',
   ];
 
   static Map<String, dynamic>? _cache;

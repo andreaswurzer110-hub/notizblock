@@ -727,6 +727,25 @@ class AppLocalizationsHr extends AppLocalizations {
       'Podebljano, kurziv, podcrtano, boja i veličina za označeni tekst. Probna funkcija: pregled na popisu, ispis i starije verzije aplikacije prikazuju samo običan tekst.';
 
   @override
+  String get spellCheck => 'Provjeri pravopis';
+
+  @override
+  String get spellCheckSubtitle =>
+      'Podcrtava tipfelere crvenom valovitom crtom, prijedlozi su u kontekstnom izborniku riječi. Provjerava se na jeziku aplikacije.';
+
+  @override
+  String get spellAddToDictionary => 'Dodaj u rječnik';
+
+  @override
+  String get spellIgnore => 'Zanemari';
+
+  @override
+  String get spellNoSuggestions => 'Nema prijedloga';
+
+  @override
+  String get spellDeleteRepeated => 'Izbriši ponovljenu riječ';
+
+  @override
   String get formatBold => 'Podebljano';
 
   @override

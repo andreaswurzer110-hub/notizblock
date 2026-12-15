@@ -726,6 +726,25 @@ class AppLocalizationsEn extends AppLocalizations {
       'Bold, italic, underline, color and size for selected text. Test feature: the list preview, printing and older app versions show plain text only.';
 
   @override
+  String get spellCheck => 'Check spelling';
+
+  @override
+  String get spellCheckSubtitle =>
+      'Underlines typos with a red wavy line; suggestions are in the word’s context menu. Checks in the app language.';
+
+  @override
+  String get spellAddToDictionary => 'Add to dictionary';
+
+  @override
+  String get spellIgnore => 'Ignore';
+
+  @override
+  String get spellNoSuggestions => 'No suggestions';
+
+  @override
+  String get spellDeleteRepeated => 'Delete repeated word';
+
+  @override
   String get formatBold => 'Bold';
 
   @override

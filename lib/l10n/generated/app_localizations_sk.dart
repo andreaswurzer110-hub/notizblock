@@ -727,6 +727,25 @@ class AppLocalizationsSk extends AppLocalizations {
       'Tučné, kurzíva, podčiarknutie, farba a veľkosť pre označený text. Testovacia funkcia: náhľad v zozname, tlač a staršie verzie aplikácie zobrazujú len obyčajný text.';
 
   @override
+  String get spellCheck => 'Kontrolovať pravopis';
+
+  @override
+  String get spellCheckSubtitle =>
+      'Podčiarkne preklepy červenou vlnovkou, návrhy nájdete v kontextovej ponuke slova. Kontroluje sa v jazyku aplikácie.';
+
+  @override
+  String get spellAddToDictionary => 'Pridať do slovníka';
+
+  @override
+  String get spellIgnore => 'Ignorovať';
+
+  @override
+  String get spellNoSuggestions => 'Žiadne návrhy';
+
+  @override
+  String get spellDeleteRepeated => 'Odstrániť opakované slovo';
+
+  @override
   String get formatBold => 'Tučné';
 
   @override

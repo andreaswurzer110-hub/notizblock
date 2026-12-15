@@ -105,6 +105,25 @@ Vollständige alte Fassung dieser Datei: `docs/archiv/CLAUDE.md.vollstaendig-202
 
 ## Offen fürs nächste Release
 
+- **1.39.0 (2026-12-15) – Rechtschreibprüfung, Windows + Android, NOCH NICHT ausgeliefert.** Andis
+  Wunsch: „das auch die Rechtschreibung geprüft wird und es dann so unterwellt ist wie bei dem Windows
+  Editor“ – „aber bitte wieder mit Schalter in den Einstellungen“. Einstellungen → Design →
+  „Rechtschreibung prüfen“ (pro Gerät, Standard aus). Windows = Prüfung von Windows selbst
+  (`windows/runner/spell_check.cpp`), Android = Prüfung des Handys (Gboard), Linux ohne (Schalter
+  fehlt). Details README „Rechtschreibprüfung“. Geprüft: `test/spell_check_test.dart` (17 Fälle), alle
+  Tests grün, Schalter bei großer Schrift in allen 25 Sprachen; **echter Windows-Runner** mit
+  Wegwerf-Einstieg: findet in Andis Satz genau „Notitzblock“ und „rechtschreibung“ wie der
+  Windows-Editor, Wellenlinie auch in fett/rot formatiertem Text, Kontextmenü mit „Notizblock /
+  Notizblocks / Notizblocke“, „Zum Wörterbuch hinzufügen“, „Ignorieren“. **Emulator** (Profil-x64,
+  read-only, Gboard): Linie und Menü beim langen Drücken gehen, aber Gboard prüfte dort mit falschen
+  Sprachen (offline, deutsches Wörterbuch fehlt wohl) → Qualität am echten Handy prüfen.
+  „Zum Wörterbuch hinzufügen“ ist nicht ausprobiert (hätte Andis Windows-Wörterbuch verändert).
+  Name `SpellingService`, weil Flutter selbst eine Klasse `SpellCheckService` hat.
+  Linux bleibt auf 1.38.1. Beim Ausliefern MS-Store-„Neuigkeiten“ (`store/store-texte.json`) anpassen.
+  **2026-12-15 auf Andis Wort („Ja, installieren“) nur hier lokal installiert** (`Release.ps1 -Plattform
+  Windows -SkipRelease -Force`, 1.39.0.0, nicht committet; alle 4 Notizzettel wieder da). Ändert sich bis
+  zum Ausliefern noch etwas, als Test-MSIX 1.39.0.1 installieren (wie bei 1.38.0).
+
 - **1.38.1 (2026-12-15) – Fehlerbehebung Windows + Linux.** Andi testete 1.38.0
   (Snap stable) in seiner Zorin-VM: „nach dem Neustart sind ein Widget und das Hauptfenster in Vollbild …
   merkt sich nicht mehr die Fenstergröße von den Widget und auch beim Tab-Modus das Tab ohne einer Notiz

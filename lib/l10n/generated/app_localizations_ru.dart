@@ -725,6 +725,25 @@ class AppLocalizationsRu extends AppLocalizations {
       'Жирный, курсив, подчёркивание, цвет и размер для выделенного текста. Тестовая функция: предпросмотр в списке, печать и старые версии приложения показывают только простой текст.';
 
   @override
+  String get spellCheck => 'Проверять орфографию';
+
+  @override
+  String get spellCheckSubtitle =>
+      'Подчёркивает опечатки красной волнистой линией, варианты — в контекстном меню слова. Проверка идёт на языке приложения.';
+
+  @override
+  String get spellAddToDictionary => 'Добавить в словарь';
+
+  @override
+  String get spellIgnore => 'Пропустить';
+
+  @override
+  String get spellNoSuggestions => 'Нет вариантов';
+
+  @override
+  String get spellDeleteRepeated => 'Удалить повторяющееся слово';
+
+  @override
   String get formatBold => 'Жирный';
 
   @override

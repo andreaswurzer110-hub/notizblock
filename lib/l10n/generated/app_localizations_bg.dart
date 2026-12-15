@@ -729,6 +729,25 @@ class AppLocalizationsBg extends AppLocalizations {
       'Удебелен, курсив, подчертан, цвят и размер за маркирания текст. Тестова функция: прегледът в списъка, печатът и по-старите версии на приложението показват само обикновен текст.';
 
   @override
+  String get spellCheck => 'Проверка на правописа';
+
+  @override
+  String get spellCheckSubtitle =>
+      'Подчертава печатните грешки с червена вълнообразна линия; предложенията са в контекстното меню на думата. Проверката е на езика на приложението.';
+
+  @override
+  String get spellAddToDictionary => 'Добавяне в речника';
+
+  @override
+  String get spellIgnore => 'Пренебрегване';
+
+  @override
+  String get spellNoSuggestions => 'Няма предложения';
+
+  @override
+  String get spellDeleteRepeated => 'Изтриване на повтарящата се дума';
+
+  @override
   String get formatBold => 'Удебелен';
 
   @override

@@ -13,6 +13,7 @@ Notizblock AW – eine schlichte, mehrsprachige Notiz-App mit Home-Screen-Widget
 
 - ✏️ **Notizen erstellen, bearbeiten, löschen** - Einfache Textnotizen
 - 🅱️ **Textformatierung (Testfunktion, seit 1.36.0)** - fett, kursiv, unterstrichen, Farbe und Größe für Text und Überschrift, auch in den Notizzetteln am PC und im Android-Widget; in den Einstellungen unter „Design“ einschalten
+- 🔤 **Rechtschreibprüfung (Windows/Android, seit 1.39.0)** - rote Wellenlinie unter Tippfehlern wie im Windows-Editor, Vorschläge im Kontextmenü des Wortes; in den Einstellungen unter „Design“ einschalten
 - 🗂️ **Tab-Modus (Windows/Linux, seit 1.38.0)** - Notizen öffnen im Hauptfenster als Tabs nebeneinander wie im Editor von Windows 11; in den Einstellungen unter „Desktop“ einschalten
 - 📌 **Anheften** - Wichtige Notizen oben fixieren
 - 🎨 **Farbauswahl** - 8 verschiedene Post-it Farben
@@ -266,6 +267,56 @@ Desktop → „Tab-Modus“ (pro Gerät, Standard aus; Android hat ihn nicht).
   `dbus-run-session`, `mutter --x11 --replace`, Mutter beim Start eines
   Zettels per `kill -STOP` 1 s anhalten; Lage per `xdotool getwindowgeometry`
   und `xprop _NET_WM_STATE`, Größe ändern per `wmctrl -e`.
+
+## Rechtschreibprüfung (Windows/Android, seit 1.39.0)
+
+Andis Wunsch: Tippfehler „so unterwellt wie beim Windows-Editor“, mit Schalter
+in den Einstellungen. Einstellungen → Design → „Rechtschreibung prüfen“, pro
+Gerät, **Standard aus**, nicht synchronisiert (`spell_check`). Gilt für
+Überschrift und Text von Textnotizen in Editor und Tab, im Notizzettel für den
+Text; nicht für Einkaufsliste und Autopool.
+
+- **Windows:** die Rechtschreibprüfung von Windows selbst (`ISpellChecker`,
+  dieselbe wie im Windows-Editor) über den Kanal `at.aw.notizblock/spellcheck`
+  in `windows/runner/spell_check.cpp`. „Zum Wörterbuch hinzufügen“ schreibt ins
+  Benutzerwörterbuch von Windows. Wörterbücher gibt es nur für installierte
+  Windows-Sprachen (auf Andis PC nur Deutsch: de-AT/-CH/-DE/-LI/-LU); fehlt
+  eins, bleibt der Text ohne Linie.
+- **Android:** die Rechtschreibprüfung des Handys (meist Gboard) über Flutters
+  Kanal `SpellCheck.initiateSpellCheck`. Wörter aufnehmen kann eine App dort
+  nicht (Gboard lernt sie beim Tippen) – nur „Ignorieren“. Im Emulator (offline)
+  prüfte Gboard mit falschen Sprachen („Fehlr“ → „Felt“, „Dehors“); wie gut es
+  ist, zeigt nur ein echtes Handy.
+- **Linux:** keine Prüfung, der Schalter fehlt dort (Wörterbücher müssten in den
+  Snap).
+- **Sprache:** die App-Sprache, mit dem Land der Gerätesprache, wenn die Sprache
+  passt (`spellLanguageFor`: de + Gerät de-AT → de-AT). Windows nimmt sonst die
+  nächste passende Variante (`de` → `de-DE`).
+- **Ablauf** (`lib/services/spell_check_service.dart`,
+  `FormattedTextController`): 400 ms nach dem Tippen wird geprüft, absatzweise
+  mit Zwischenspeicher (nur der geänderte Absatz geht neu an Windows), lange
+  Notizen in Häppchen zu 3000 Zeichen (Windows prüft im Plattform-Thread, rund
+  8 ms je 1000 Zeichen, der erste Aufruf ~250 ms). Fehlerstellen rücken beim
+  Tippen mit, Wörter im geänderten Bereich fallen bis zur nächsten Prüfung weg.
+  Das Wort an der Schreibmarke wird erst unterwellt, wenn es fertig ist
+  (Leerzeichen, Klick woanders). Adressen und E-Mails bleiben ohne Linie.
+- **Anzeige:** `TextFormat.spans(misspelled: …)` – rote Wellenlinie, auch in
+  formatiertem Text (eine eigene Unterstreichung weicht dort der Wellenlinie).
+- **Kontextmenü** (`lib/widgets/spell_context_menu.dart`): Rechtsklick nimmt das
+  Wort unter der Maus (die Schreibmarke bleibt stehen), am Handy das lange
+  gedrückte Wort. Oben bis zu 5 Vorschläge, dann „Zum Wörterbuch hinzufügen“
+  (nur Windows) und „Ignorieren“ (bis zum Beenden der App, je Prozess – jeder
+  Notizzettel ist einer), am PC nach einer Trennlinie die gewohnten Einträge.
+- **Tests:** `test/spell_check_test.dart` (Mitrücken, Wellenlinie, Dienst mit
+  Ersatz-Prüfung, Kontextmenü am PC und am Handy bei 1,5-facher Schrift); der
+  Schalter läuft in `text_scale_languages_test.dart` in allen 25 Sprachen mit.
+- **Echt prüfen ohne die installierte App anzufassen:** Wegwerf-Einstieg (eigene
+  `main` mit zwei Feldern) per `flutter build windows --debug -t <datei>`, die
+  Exe mit `--sticky-note` starten (Runner merkt sich dann keine Fensterlage),
+  Bild per `PrintWindow` – erst ~2 s nach dem letzten Schritt, sonst fehlt das
+  gerade geöffnete Menü. Ein Kontextmenü per Code öffnen braucht vorher eine
+  echte Auswahl-Änderung (`renderEditable.selectPositionAt`), sonst gibt es kein
+  Auswahl-Overlay.
 
 ## Sprachen
 

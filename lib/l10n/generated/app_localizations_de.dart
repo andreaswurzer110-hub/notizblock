@@ -730,6 +730,25 @@ class AppLocalizationsDe extends AppLocalizations {
       'Fett, kursiv, unterstrichen, Farbe und Größe für markierten Text. Testfunktion: Die Vorschau in der Liste, Drucken und ältere App-Versionen zeigen nur den reinen Text.';
 
   @override
+  String get spellCheck => 'Rechtschreibung prüfen';
+
+  @override
+  String get spellCheckSubtitle =>
+      'Unterstreicht Tippfehler mit einer roten Wellenlinie, Vorschläge stehen im Kontextmenü des Wortes. Geprüft wird in der App-Sprache.';
+
+  @override
+  String get spellAddToDictionary => 'Zum Wörterbuch hinzufügen';
+
+  @override
+  String get spellIgnore => 'Ignorieren';
+
+  @override
+  String get spellNoSuggestions => 'Keine Vorschläge';
+
+  @override
+  String get spellDeleteRepeated => 'Doppeltes Wort löschen';
+
+  @override
   String get formatBold => 'Fett';
 
   @override

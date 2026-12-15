@@ -727,6 +727,25 @@ class AppLocalizationsRo extends AppLocalizations {
       'Aldin, cursiv, subliniat, culoare și mărime pentru textul selectat. Funcție de test: previzualizarea din listă, tipărirea și versiunile mai vechi ale aplicației afișează doar textul simplu.';
 
   @override
+  String get spellCheck => 'Verifică ortografia';
+
+  @override
+  String get spellCheckSubtitle =>
+      'Subliniază greșelile de tastare cu o linie ondulată roșie; sugestiile sunt în meniul contextual al cuvântului. Verificarea se face în limba aplicației.';
+
+  @override
+  String get spellAddToDictionary => 'Adaugă în dicționar';
+
+  @override
+  String get spellIgnore => 'Ignoră';
+
+  @override
+  String get spellNoSuggestions => 'Nicio sugestie';
+
+  @override
+  String get spellDeleteRepeated => 'Șterge cuvântul repetat';
+
+  @override
   String get formatBold => 'Aldin';
 
   @override

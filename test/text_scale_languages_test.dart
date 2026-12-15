@@ -13,6 +13,7 @@ import 'package:notizblock/screens/autopool_scan_screen.dart';
 import 'package:notizblock/screens/settings_screen.dart';
 import 'package:notizblock/screens/sticky_note_screen.dart';
 import 'package:notizblock/services/database_service.dart';
+import 'package:notizblock/services/spell_check_service.dart';
 import 'package:notizblock/widgets/autopool_table.dart';
 import 'package:notizblock/widgets/shopping_list_view.dart';
 import 'package:notizblock/widgets/text_scale.dart';
@@ -23,6 +24,20 @@ import 'package:provider/provider.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
 import 'fake_scanner_platform.dart';
+
+/// Rechtschreibprüfung ohne Wirkung – nur damit der Schalter in den
+/// Einstellungen erscheint (in Tests gibt es sonst keinen Dienst).
+class _NoSpell implements SpellBackend {
+  @override
+  bool get canAddWords => false;
+  @override
+  Future<List<List<SpellIssue>>?> check(List<String> p, String l) async =>
+      [for (final _ in p) const <SpellIssue>[]];
+  @override
+  Future<List<String>> suggest(String w, String l) async => const [];
+  @override
+  Future<bool> addWord(String w, String l) async => false;
+}
 
 /// Wie Android ab Version 14 bei 200 % (siehe text_scale_test.dart).
 class _Android14 extends TextScaler {
@@ -231,10 +246,14 @@ void main() {
         tester.view.physicalSize = const Size(1080, 18000);
         tester.view.devicePixelRatio = 3.0;
         addTearDown(tester.view.reset);
+        // Schalter „Rechtschreibung prüfen“ (Windows + Android) mit prüfen.
+        SpellingService.debugInstance = SpellingService(_NoSpell());
+        addTearDown(() => SpellingService.debugInstance = null);
         await tester.pumpWidget(app(const SettingsScreen()));
         await tester.pump(const Duration(milliseconds: 100));
         expect(tester.takeException(), isNull, reason: what);
         expect(find.text(l10n.language), findsWidgets);
+        expect(find.text(l10n.spellCheck), findsOneWidget, reason: what);
         await tester.pumpWidget(const SizedBox());
       });
 

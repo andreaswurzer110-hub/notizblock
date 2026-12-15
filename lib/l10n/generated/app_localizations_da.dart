@@ -724,6 +724,25 @@ class AppLocalizationsDa extends AppLocalizations {
       'Fed, kursiv, understreget, farve og størrelse for markeret tekst. Testfunktion: forhåndsvisningen i listen, udskrivning og ældre appversioner viser kun ren tekst.';
 
   @override
+  String get spellCheck => 'Kontrollér stavning';
+
+  @override
+  String get spellCheckSubtitle =>
+      'Understreger slåfejl med en rød bølgelinje; forslag står i ordets genvejsmenu. Der kontrolleres på appens sprog.';
+
+  @override
+  String get spellAddToDictionary => 'Føj til ordbog';
+
+  @override
+  String get spellIgnore => 'Ignorer';
+
+  @override
+  String get spellNoSuggestions => 'Ingen forslag';
+
+  @override
+  String get spellDeleteRepeated => 'Slet gentaget ord';
+
+  @override
   String get formatBold => 'Fed';
 
   @override

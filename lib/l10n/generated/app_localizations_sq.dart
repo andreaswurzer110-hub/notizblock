@@ -726,6 +726,25 @@ class AppLocalizationsSq extends AppLocalizations {
       'Të trasha, të pjerrëta, të nënvizuara, ngjyrë dhe madhësi për tekstin e përzgjedhur. Funksion prove: pamja paraprake në listë, printimi dhe versionet e vjetra të aplikacionit shfaqin vetëm tekst të thjeshtë.';
 
   @override
+  String get spellCheck => 'Kontrollo drejtshkrimin';
+
+  @override
+  String get spellCheckSubtitle =>
+      'Nënvizon gabimet e shtypjes me një vijë të valëzuar të kuqe; sugjerimet janë në menynë e kontekstit të fjalës. Kontrollohet në gjuhën e aplikacionit.';
+
+  @override
+  String get spellAddToDictionary => 'Shto në fjalor';
+
+  @override
+  String get spellIgnore => 'Shpërfill';
+
+  @override
+  String get spellNoSuggestions => 'Nuk ka sugjerime';
+
+  @override
+  String get spellDeleteRepeated => 'Fshi fjalën e përsëritur';
+
+  @override
   String get formatBold => 'Të trasha';
 
   @override

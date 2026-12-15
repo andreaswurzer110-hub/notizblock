@@ -479,14 +479,20 @@ class TextFormat {
     return starts;
   }
 
+  /// Rote Wellenlinie unter falsch geschriebenen Wörtern (wie im
+  /// Windows-Editor und in Flutters eigener Rechtschreibprüfung).
+  static const Color misspelledColor = Color(0xFFE53935);
+
   /// Text mit Formatierung als [TextSpan]-Kinder (für Anzeige ohne Editor).
-  /// [composing] wird zusätzlich unterstrichen (Eingabe der Tastatur).
+  /// [composing] wird zusätzlich unterstrichen (Eingabe der Tastatur),
+  /// [misspelled] (sortiert, ohne Überlappung) bekommt eine rote Wellenlinie.
   static List<InlineSpan> spans(
     String text,
     List<CharStyle> styles,
     double baseFontSize, {
     Color? baseColor,
     TextRange composing = TextRange.empty,
+    List<TextRange> misspelled = const [],
   }) {
     final children = <InlineSpan>[];
     bool inComposing(int i) =>
@@ -496,12 +502,25 @@ class TextFormat {
         i < composing.end;
     CharStyle styleAt(int i) =>
         i < styles.length ? styles[i] : CharStyle.plain;
+    // Nächster Rechtschreibfehler; i wächst nur, also reicht ein Zeiger.
+    var m = 0;
+    bool inMisspelled(int i) {
+      while (m < misspelled.length && misspelled[m].end <= i) {
+        m++;
+      }
+      return m < misspelled.length && misspelled[m].start <= i;
+    }
+
     var i = 0;
     while (i < text.length) {
       final st = styleAt(i);
       final comp = inComposing(i);
+      final mis = inMisspelled(i);
       var j = i + 1;
-      while (j < text.length && styleAt(j) == st && inComposing(j) == comp) {
+      while (j < text.length &&
+          styleAt(j) == st &&
+          inComposing(j) == comp &&
+          inMisspelled(j) == mis) {
         j++;
       }
       var ts = st.toTextStyle(baseFontSize, baseColor: baseColor);
@@ -509,6 +528,12 @@ class TextFormat {
         ts = (ts ?? const TextStyle()).copyWith(
           decoration: TextDecoration.underline,
           decorationColor: ts?.color ?? baseColor,
+        );
+      } else if (mis) {
+        ts = (ts ?? const TextStyle()).copyWith(
+          decoration: TextDecoration.underline,
+          decorationStyle: TextDecorationStyle.wavy,
+          decorationColor: misspelledColor,
         );
       }
       children.add(TextSpan(text: text.substring(i, j), style: ts));

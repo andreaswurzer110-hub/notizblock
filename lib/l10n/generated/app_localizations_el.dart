@@ -733,6 +733,25 @@ class AppLocalizationsEl extends AppLocalizations {
       'Έντονα, πλάγια, υπογράμμιση, χρώμα και μέγεθος για το επιλεγμένο κείμενο. Δοκιμαστική λειτουργία: η προεπισκόπηση στη λίστα, η εκτύπωση και παλαιότερες εκδόσεις της εφαρμογής δείχνουν μόνο απλό κείμενο.';
 
   @override
+  String get spellCheck => 'Έλεγχος ορθογραφίας';
+
+  @override
+  String get spellCheckSubtitle =>
+      'Υπογραμμίζει τα τυπογραφικά λάθη με κόκκινη κυματιστή γραμμή· οι προτάσεις βρίσκονται στο μενού περιβάλλοντος της λέξης. Ο έλεγχος γίνεται στη γλώσσα της εφαρμογής.';
+
+  @override
+  String get spellAddToDictionary => 'Προσθήκη στο λεξικό';
+
+  @override
+  String get spellIgnore => 'Παράβλεψη';
+
+  @override
+  String get spellNoSuggestions => 'Δεν υπάρχουν προτάσεις';
+
+  @override
+  String get spellDeleteRepeated => 'Διαγραφή επαναλαμβανόμενης λέξης';
+
+  @override
   String get formatBold => 'Έντονα';
 
   @override

@@ -726,6 +726,25 @@ class AppLocalizationsEs extends AppLocalizations {
       'Negrita, cursiva, subrayado, color y tamaño para el texto seleccionado. Función de prueba: la vista previa de la lista, la impresión y las versiones anteriores de la app solo muestran texto sin formato.';
 
   @override
+  String get spellCheck => 'Revisar ortografía';
+
+  @override
+  String get spellCheckSubtitle =>
+      'Subraya las erratas con una línea ondulada roja; las sugerencias están en el menú contextual de la palabra. Se revisa en el idioma de la app.';
+
+  @override
+  String get spellAddToDictionary => 'Añadir al diccionario';
+
+  @override
+  String get spellIgnore => 'Ignorar';
+
+  @override
+  String get spellNoSuggestions => 'No hay sugerencias';
+
+  @override
+  String get spellDeleteRepeated => 'Eliminar palabra repetida';
+
+  @override
   String get formatBold => 'Negrita';
 
   @override

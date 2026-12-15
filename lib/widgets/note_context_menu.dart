@@ -3,6 +3,8 @@ import 'package:flutter/services.dart';
 import 'package:url_launcher/url_launcher.dart';
 import 'package:notizblock/l10n/generated/app_localizations.dart';
 
+import 'spell_context_menu.dart';
+
 // Kontextmenü für die Notiz-Textfelder: ergänzt die Standard-Aktionen
 // (Ausschneiden/Kopieren/Einfügen/Alles markieren) um einen Eintrag, der die
 // Auswahl im Browser öffnet. Sieht die Auswahl wie eine Web-Adresse aus ->
@@ -236,6 +238,18 @@ Widget buildNoteContextMenu(
         label: l10n.ctxPaste,
       ),
   ];
+
+  // Auf einem rot unterwellten Wort: Vorschläge der Rechtschreibprüfung
+  // obenauf (seit 1.39.0).
+  final issue = spellIssueForMenu(editableTextState);
+  if (issue != null) {
+    return SpellContextMenu(
+      key: ValueKey('${issue.start}-${issue.end}'),
+      editableTextState: editableTextState,
+      issue: issue,
+      otherItems: items,
+    );
+  }
 
   return AdaptiveTextSelectionToolbar.buttonItems(
     anchors: editableTextState.contextMenuAnchors,

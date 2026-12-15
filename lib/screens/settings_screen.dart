@@ -5,6 +5,7 @@ import '../providers/settings_provider.dart';
 import '../services/google_drive_service.dart';
 import '../services/autostart_service.dart';
 import '../services/support_service.dart';
+import '../services/spell_check_service.dart';
 import '../providers/notes_provider.dart';
 import '../widgets/color_picker.dart';
 import '../widgets/sheet_body.dart';
@@ -175,6 +176,19 @@ class _SettingsScreenState extends State<SettingsScreen> {
             onChanged: (v) =>
                 context.read<SettingsProvider>().setTextFormatting(v),
           ),
+
+          // Rechtschreibprüfung (Windows + Android; Linux hat keine Prüfung,
+          // dort fehlt der Schalter).
+          if (SpellingService.instance != null)
+            SwitchListTile(
+              secondary: const Icon(Icons.spellcheck),
+              title: Text(l10n.spellCheck),
+              subtitle: Text(l10n.spellCheckSubtitle),
+              isThreeLine: true,
+              value: settings.spellCheck,
+              onChanged: (v) =>
+                  context.read<SettingsProvider>().setSpellCheck(v),
+            ),
 
           const Divider(),
 

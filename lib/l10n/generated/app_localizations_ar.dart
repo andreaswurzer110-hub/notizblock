@@ -721,6 +721,25 @@ class AppLocalizationsAr extends AppLocalizations {
       'غامق ومائل وتسطير ولون وحجم للنص المحدد. ميزة تجريبية: المعاينة في القائمة والطباعة والإصدارات الأقدم من التطبيق تعرض النص العادي فقط.';
 
   @override
+  String get spellCheck => 'التدقيق الإملائي';
+
+  @override
+  String get spellCheckSubtitle =>
+      'يضع خطًا أحمر متموجًا تحت الأخطاء الإملائية، والاقتراحات في قائمة السياق الخاصة بالكلمة. يتم التدقيق بلغة التطبيق.';
+
+  @override
+  String get spellAddToDictionary => 'إضافة إلى القاموس';
+
+  @override
+  String get spellIgnore => 'تجاهل';
+
+  @override
+  String get spellNoSuggestions => 'لا توجد اقتراحات';
+
+  @override
+  String get spellDeleteRepeated => 'حذف الكلمة المكررة';
+
+  @override
   String get formatBold => 'غامق';
 
   @override

@@ -729,6 +729,25 @@ class AppLocalizationsHu extends AppLocalizations {
       'Félkövér, dőlt, aláhúzott, szín és méret a kijelölt szöveghez. Tesztfunkció: a lista előnézete, a nyomtatás és a régebbi alkalmazásverziók csak egyszerű szöveget mutatnak.';
 
   @override
+  String get spellCheck => 'Helyesírás-ellenőrzés';
+
+  @override
+  String get spellCheckSubtitle =>
+      'Piros hullámos vonallal húzza alá az elírásokat, a javaslatok a szó helyi menüjében vannak. Az alkalmazás nyelvén ellenőriz.';
+
+  @override
+  String get spellAddToDictionary => 'Hozzáadás a szótárhoz';
+
+  @override
+  String get spellIgnore => 'Kihagyás';
+
+  @override
+  String get spellNoSuggestions => 'Nincs javaslat';
+
+  @override
+  String get spellDeleteRepeated => 'Ismétlődő szó törlése';
+
+  @override
   String get formatBold => 'Félkövér';
 
   @override

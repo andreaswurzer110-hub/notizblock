@@ -22,6 +22,10 @@ class SettingsProvider with ChangeNotifier {
   // Tab-Modus (Windows/Linux, seit 1.38.0): Notizen öffnen im Hauptfenster als
   // Tabs nebeneinander wie im Windows-Editor. Pro Gerät, wie alle Einstellungen.
   static const String tabModeKey = 'tab_mode';
+  // Rechtschreibprüfung (seit 1.39.0, Windows + Android): rote Wellenlinie
+  // unter Tippfehlern in Textnotizen. Pro Gerät, Standard aus (Andis Wunsch:
+  // wie die Textformatierung über einen Schalter).
+  static const String spellCheckKey = 'spell_check';
 
   // null = Gerätesprache (seit 1.35.0 Standard, vorher fest Deutsch).
   Locale? _locale;
@@ -35,6 +39,7 @@ class SettingsProvider with ChangeNotifier {
   // Gleich beim Anlegen aus dem Store (am Desktop vor runApp geladen), damit das
   // Hauptfenster nicht erst die Liste und dann die Tabs baut.
   bool _tabMode = SettingsStore.getBool(tabModeKey) ?? false;
+  bool _spellCheck = false;
 
   // Getters
   /// Gewählte Sprache; null = Gerätesprache (MaterialApp löst sie dann über
@@ -48,6 +53,7 @@ class SettingsProvider with ChangeNotifier {
   double get noteFontScale => _noteFontScale;
   bool get textFormatting => _textFormatting;
   bool get tabMode => _tabMode;
+  bool get spellCheck => _spellCheck;
 
   // Unterstützte Sprachen (25, gemeinsame Vorgabe aller öffentlichen Apps:
   // Apps/Sprachen-Vorgabe.md).
@@ -244,6 +250,9 @@ class SettingsProvider with ChangeNotifier {
     // Tab-Modus (Desktop)
     _tabMode = SettingsStore.getBool(tabModeKey) ?? false;
 
+    // Rechtschreibprüfung
+    _spellCheck = SettingsStore.getBool(spellCheckKey) ?? false;
+
     notifyListeners();
   }
 
@@ -316,6 +325,13 @@ class SettingsProvider with ChangeNotifier {
   Future<void> setTabMode(bool value) async {
     _tabMode = value;
     await SettingsStore.setBool(tabModeKey, value);
+    notifyListeners();
+  }
+
+  // Rechtschreibprüfung ein-/ausschalten
+  Future<void> setSpellCheck(bool value) async {
+    _spellCheck = value;
+    await SettingsStore.setBool(spellCheckKey, value);
     notifyListeners();
   }
 }

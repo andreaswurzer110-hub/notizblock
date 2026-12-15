@@ -733,6 +733,25 @@ class AppLocalizationsFr extends AppLocalizations {
       'Gras, italique, souligné, couleur et taille pour le texte sélectionné. Fonction de test : l’aperçu dans la liste, l’impression et les anciennes versions de l’app n’affichent que le texte brut.';
 
   @override
+  String get spellCheck => 'Vérifier l’orthographe';
+
+  @override
+  String get spellCheckSubtitle =>
+      'Souligne les fautes de frappe d’une ligne ondulée rouge ; les suggestions sont dans le menu contextuel du mot. La vérification se fait dans la langue de l’app.';
+
+  @override
+  String get spellAddToDictionary => 'Ajouter au dictionnaire';
+
+  @override
+  String get spellIgnore => 'Ignorer';
+
+  @override
+  String get spellNoSuggestions => 'Aucune suggestion';
+
+  @override
+  String get spellDeleteRepeated => 'Supprimer le mot répété';
+
+  @override
   String get formatBold => 'Gras';
 
   @override

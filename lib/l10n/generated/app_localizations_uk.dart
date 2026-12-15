@@ -724,6 +724,25 @@ class AppLocalizationsUk extends AppLocalizations {
       'Жирний, курсив, підкреслення, колір і розмір для виділеного тексту. Тестова функція: попередній перегляд у списку, друк і старіші версії застосунку показують лише простий текст.';
 
   @override
+  String get spellCheck => 'Перевіряти правопис';
+
+  @override
+  String get spellCheckSubtitle =>
+      'Підкреслює одруківки червоною хвилястою лінією, варіанти — у контекстному меню слова. Перевірка йде мовою застосунку.';
+
+  @override
+  String get spellAddToDictionary => 'Додати до словника';
+
+  @override
+  String get spellIgnore => 'Пропустити';
+
+  @override
+  String get spellNoSuggestions => 'Немає варіантів';
+
+  @override
+  String get spellDeleteRepeated => 'Видалити повторене слово';
+
+  @override
   String get formatBold => 'Жирний';
 
   @override

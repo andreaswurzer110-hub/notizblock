@@ -729,6 +729,25 @@ class AppLocalizationsPt extends AppLocalizations {
       'Negrito, itálico, sublinhado, cor e tamanho para o texto selecionado. Função de teste: a pré-visualização na lista, a impressão e versões anteriores da app mostram apenas texto simples.';
 
   @override
+  String get spellCheck => 'Verificar ortografia';
+
+  @override
+  String get spellCheckSubtitle =>
+      'Sublinha os erros de digitação com uma linha ondulada vermelha; as sugestões estão no menu de contexto da palavra. A verificação usa o idioma da app.';
+
+  @override
+  String get spellAddToDictionary => 'Adicionar ao dicionário';
+
+  @override
+  String get spellIgnore => 'Ignorar';
+
+  @override
+  String get spellNoSuggestions => 'Sem sugestões';
+
+  @override
+  String get spellDeleteRepeated => 'Eliminar palavra repetida';
+
+  @override
   String get formatBold => 'Negrito';
 
   @override

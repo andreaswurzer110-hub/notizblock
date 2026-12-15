@@ -14,6 +14,7 @@ import '../services/database_service.dart';
 import '../services/sticky_note_service.dart';
 import '../services/google_drive_service.dart';
 import '../services/settings_store.dart';
+import '../services/spell_check_service.dart';
 import '../providers/settings_provider.dart';
 import '../providers/notes_provider.dart' show NotesProvider;
 import '../widgets/autopool_table.dart';
@@ -64,6 +65,8 @@ class _StickyNoteScreenState extends State<StickyNoteScreen>
   // Textformatierung (Testfunktion) eingeschaltet? Aus settings.json, wie die
   // Schriftgröße – die Hauptapp ist der Schreiber.
   bool _textFormatting = false;
+  // Rechtschreibprüfung (seit 1.39.0), Schalter aus der Hauptapp.
+  bool _spellCheck = false;
   // Ist dieses Fenster gerade das aktive? Nur dann zeigt der Notizzettel die
   // Formatleiste (wie die Windows-Kurznotizen) – inaktive Zettel bleiben
   // aufgeräumt. Fenster-Ereignisse plus Abfrage im 1-s-Takt, weil die
@@ -181,6 +184,11 @@ class _StickyNoteScreenState extends State<StickyNoteScreen>
     if (mounted && formatting != _textFormatting) {
       setState(() => _textFormatting = formatting);
       _pollWindowActive();
+    }
+    final spellCheck =
+        SettingsStore.getBool(SettingsProvider.spellCheckKey) ?? false;
+    if (mounted && spellCheck != _spellCheck) {
+      setState(() => _spellCheck = spellCheck);
     }
     stickyLocale.value = SettingsProvider.storedLocale();
   }
@@ -1136,6 +1144,15 @@ class _StickyNoteScreenState extends State<StickyNoteScreen>
         body: Center(child: CircularProgressIndicator()),
       );
     }
+
+    // Rechtschreibprüfung (seit 1.39.0) nur für den Text von Textnotizen –
+    // die Überschrift steht hier in der Titelleiste des Fensters.
+    _contentController.configureSpellCheck(
+      _spellCheck && _note != null && !_note!.isAutopool && !_note!.isShopping
+          ? SpellingService.instance
+          : null,
+      spellLanguageFor(Localizations.localeOf(context)),
+    );
 
     if (_note == null) {
       return Scaffold(

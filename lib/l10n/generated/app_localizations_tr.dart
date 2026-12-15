@@ -725,6 +725,25 @@ class AppLocalizationsTr extends AppLocalizations {
       'Seçili metin için kalın, italik, altı çizili, renk ve boyut. Test özelliği: listedeki önizleme, yazdırma ve eski uygulama sürümleri yalnızca düz metin gösterir.';
 
   @override
+  String get spellCheck => 'Yazımı denetle';
+
+  @override
+  String get spellCheckSubtitle =>
+      'Yazım hatalarının altını kırmızı dalgalı çizgiyle çizer; öneriler sözcüğün bağlam menüsündedir. Uygulamanın dilinde denetlenir.';
+
+  @override
+  String get spellAddToDictionary => 'Sözlüğe ekle';
+
+  @override
+  String get spellIgnore => 'Yoksay';
+
+  @override
+  String get spellNoSuggestions => 'Öneri yok';
+
+  @override
+  String get spellDeleteRepeated => 'Yinelenen sözcüğü sil';
+
+  @override
   String get formatBold => 'Kalın';
 
   @override

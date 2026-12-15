@@ -729,6 +729,25 @@ class AppLocalizationsIt extends AppLocalizations {
       'Grassetto, corsivo, sottolineato, colore e dimensione per il testo selezionato. Funzione di prova: l’anteprima nell’elenco, la stampa e le versioni precedenti dell’app mostrano solo il testo semplice.';
 
   @override
+  String get spellCheck => 'Controlla ortografia';
+
+  @override
+  String get spellCheckSubtitle =>
+      'Sottolinea gli errori di battitura con una linea ondulata rossa; i suggerimenti sono nel menu contestuale della parola. Il controllo avviene nella lingua dell’app.';
+
+  @override
+  String get spellAddToDictionary => 'Aggiungi al dizionario';
+
+  @override
+  String get spellIgnore => 'Ignora';
+
+  @override
+  String get spellNoSuggestions => 'Nessun suggerimento';
+
+  @override
+  String get spellDeleteRepeated => 'Elimina parola ripetuta';
+
+  @override
   String get formatBold => 'Grassetto';
 
   @override

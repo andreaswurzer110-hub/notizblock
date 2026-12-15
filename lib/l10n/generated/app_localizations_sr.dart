@@ -728,6 +728,25 @@ class AppLocalizationsSr extends AppLocalizations {
       'Подебљано, курзив, подвучено, боја и величина за означени текст. Пробна функција: преглед на листи, штампање и старије верзије апликације приказују само обичан текст.';
 
   @override
+  String get spellCheck => 'Провери правопис';
+
+  @override
+  String get spellCheckSubtitle =>
+      'Подвлачи грешке у куцању црвеном таласастом линијом, предлози су у контекстном менију речи. Провера се ради на језику апликације.';
+
+  @override
+  String get spellAddToDictionary => 'Додај у речник';
+
+  @override
+  String get spellIgnore => 'Занемари';
+
+  @override
+  String get spellNoSuggestions => 'Нема предлога';
+
+  @override
+  String get spellDeleteRepeated => 'Избриши поновљену реч';
+
+  @override
   String get formatBold => 'Подебљано';
 
   @override
@@ -1502,6 +1521,25 @@ class AppLocalizationsSrLatn extends AppLocalizationsSr {
   @override
   String get textFormattingSubtitle =>
       'Podebljano, kurziv, podvučeno, boja i veličina za označeni tekst. Probna funkcija: pregled na listi, štampanje i starije verzije aplikacije prikazuju samo običan tekst.';
+
+  @override
+  String get spellCheck => 'Proveri pravopis';
+
+  @override
+  String get spellCheckSubtitle =>
+      'Podvlači greške u kucanju crvenom talasastom linijom, predlozi su u kontekstnom meniju reči. Provera se radi na jeziku aplikacije.';
+
+  @override
+  String get spellAddToDictionary => 'Dodaj u rečnik';
+
+  @override
+  String get spellIgnore => 'Zanemari';
+
+  @override
+  String get spellNoSuggestions => 'Nema predloga';
+
+  @override
+  String get spellDeleteRepeated => 'Izbriši ponovljenu reč';
 
   @override
   String get formatBold => 'Podebljano';

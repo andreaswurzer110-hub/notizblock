@@ -730,6 +730,25 @@ class AppLocalizationsNl extends AppLocalizations {
       'Vet, cursief, onderstreept, kleur en grootte voor geselecteerde tekst. Testfunctie: de voorvertoning in de lijst, afdrukken en oudere appversies tonen alleen platte tekst.';
 
   @override
+  String get spellCheck => 'Spelling controleren';
+
+  @override
+  String get spellCheckSubtitle =>
+      'Onderstreept typfouten met een rode golflijn; suggesties staan in het contextmenu van het woord. Er wordt gecontroleerd in de taal van de app.';
+
+  @override
+  String get spellAddToDictionary => 'Toevoegen aan woordenlijst';
+
+  @override
+  String get spellIgnore => 'Negeren';
+
+  @override
+  String get spellNoSuggestions => 'Geen suggesties';
+
+  @override
+  String get spellDeleteRepeated => 'Herhaald woord verwijderen';
+
+  @override
   String get formatBold => 'Vet';
 
   @override

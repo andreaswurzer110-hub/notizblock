@@ -726,6 +726,25 @@ class AppLocalizationsSl extends AppLocalizations {
       'Krepko, ležeče, podčrtano, barva in velikost za označeno besedilo. Preizkusna funkcija: predogled na seznamu, tiskanje in starejše različice aplikacije prikazujejo le navadno besedilo.';
 
   @override
+  String get spellCheck => 'Preveri črkovanje';
+
+  @override
+  String get spellCheckSubtitle =>
+      'Tipkarske napake podčrta z rdečo valovito črto, predlogi so v priročnem meniju besede. Preverja se v jeziku aplikacije.';
+
+  @override
+  String get spellAddToDictionary => 'Dodaj v slovar';
+
+  @override
+  String get spellIgnore => 'Prezri';
+
+  @override
+  String get spellNoSuggestions => 'Ni predlogov';
+
+  @override
+  String get spellDeleteRepeated => 'Izbriši ponovljeno besedo';
+
+  @override
   String get formatBold => 'Krepko';
 
   @override

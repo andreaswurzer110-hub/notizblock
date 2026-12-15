@@ -727,6 +727,25 @@ class AppLocalizationsPl extends AppLocalizations {
       'Pogrubienie, kursywa, podkreślenie, kolor i rozmiar zaznaczonego tekstu. Funkcja testowa: podgląd na liście, drukowanie i starsze wersje aplikacji pokazują tylko zwykły tekst.';
 
   @override
+  String get spellCheck => 'Sprawdzaj pisownię';
+
+  @override
+  String get spellCheckSubtitle =>
+      'Podkreśla literówki czerwoną falistą linią, propozycje są w menu kontekstowym słowa. Sprawdzanie odbywa się w języku aplikacji.';
+
+  @override
+  String get spellAddToDictionary => 'Dodaj do słownika';
+
+  @override
+  String get spellIgnore => 'Ignoruj';
+
+  @override
+  String get spellNoSuggestions => 'Brak propozycji';
+
+  @override
+  String get spellDeleteRepeated => 'Usuń powtórzone słowo';
+
+  @override
   String get formatBold => 'Pogrubienie';
 
   @override

@@ -709,6 +709,24 @@ class AppLocalizationsZh extends AppLocalizations {
       '为选中的文本设置粗体、斜体、下划线、颜色和大小。测试功能：列表预览、打印和旧版应用只显示纯文本。';
 
   @override
+  String get spellCheck => '检查拼写';
+
+  @override
+  String get spellCheckSubtitle => '用红色波浪线标出拼写错误，建议显示在该词的上下文菜单中。按应用语言检查。';
+
+  @override
+  String get spellAddToDictionary => '添加到词典';
+
+  @override
+  String get spellIgnore => '忽略';
+
+  @override
+  String get spellNoSuggestions => '无建议';
+
+  @override
+  String get spellDeleteRepeated => '删除重复的词';
+
+  @override
   String get formatBold => '粗体';
 
   @override

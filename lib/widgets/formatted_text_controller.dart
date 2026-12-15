@@ -1,6 +1,10 @@
+import 'dart:async';
+
+import 'package:flutter/foundation.dart' show listEquals;
 import 'package:flutter/material.dart';
 
 import '../models/text_format.dart';
+import '../services/spell_check_service.dart';
 
 /// TextEditingController mit Textformatierung (fett, kursiv, unterstrichen,
 /// Farbe, Größe) für Textnotizen.
@@ -13,6 +17,10 @@ import '../models/text_format.dart';
 ///
 /// Ohne Formatierung zeichnet der Controller genau wie ein normaler
 /// TextEditingController.
+///
+/// Seit 1.39.0 unterstreicht er außerdem falsch geschriebene Wörter mit einer
+/// roten Wellenlinie ([configureSpellCheck]). Auch das läuft nebenher: der
+/// Text bleibt unberührt, nur die Anzeige bekommt die Linie.
 class FormattedTextController extends TextEditingController {
   /// [isTitle]: Controller der Überschrift – liest/schreibt deren Teil der
   /// gespeicherten Formatierung (`title`/`titleRuns`).
@@ -53,6 +61,9 @@ class FormattedTextController extends TextEditingController {
   set value(TextEditingValue newValue) {
     final old = super.value;
     if (newValue.text != _styledText) {
+      _spellTextChanged(_styledText, newValue.text,
+          typing: newValue.text.length > _styledText.length &&
+              newValue.selection.isCollapsed);
       _styles = TextFormat.realign(_styledText, _styles, newValue.text,
           insertStyle: _typingStyle);
       _styledText = newValue.text;
@@ -60,6 +71,9 @@ class FormattedTextController extends TextEditingController {
       // Nur die Schreibmarke bewegt → Vorwahl verwerfen, ab jetzt gilt wieder
       // der Stil an der neuen Stelle.
       _typingStyle = null;
+      // Wort fertig getippt und weitergeklickt → jetzt darf es unterstrichen
+      // werden.
+      _spellTyping = false;
     }
     super.value = newValue;
   }
@@ -101,6 +115,7 @@ class FormattedTextController extends TextEditingController {
   void _applyStyles(
       String text, List<CharStyle> styles, TextSelection? selection) {
     final changedFormat = TextFormat.runsKey(styles) != runsKey;
+    if (text != _styledText) _spellTextChanged(_styledText, text, typing: false);
     _styles = styles;
     _styledText = text;
     _typingStyle = null;
@@ -204,16 +219,18 @@ class FormattedTextController extends TextEditingController {
   }) {
     // Sicherheitsnetz: Stile immer passend zum angezeigten Text.
     if (_styledText != text) {
+      _spellTextChanged(_styledText, text, typing: false);
       _styles = TextFormat.realign(_styledText, _styles, text);
       _styledText = text;
-    }
-    if (!hasFormatting) {
-      return super.buildTextSpan(
-          context: context, style: style, withComposing: withComposing);
     }
     final composing = withComposing && value.isComposingRangeValid
         ? value.composing
         : TextRange.empty;
+    final misspelled = _visibleSpellRanges(composing);
+    if (!hasFormatting && misspelled.isEmpty) {
+      return super.buildTextSpan(
+          context: context, style: style, withComposing: withComposing);
+    }
     return TextSpan(
       style: style,
       children: TextFormat.spans(
@@ -222,7 +239,178 @@ class FormattedTextController extends TextEditingController {
         style?.fontSize ?? 14,
         baseColor: style?.color,
         composing: composing,
+        misspelled: misspelled,
       ),
     );
+  }
+
+  // --- Rechtschreibprüfung (seit 1.39.0) -----------------------------------
+
+  SpellingService? _spell;
+  String _spellLanguage = '';
+  List<SpellIssue> _spellIssues = const [];
+  Timer? _spellTimer;
+  int _spellRun = 0;
+  bool _disposed = false;
+
+  /// Letzte Änderung war Tippen an der Schreibmarke: das Wort direkt davor
+  /// wird noch geschrieben und erst unterstrichen, wenn es fertig ist (Leer-
+  /// oder Satzzeichen, Klick woanders) – wie im Windows-Editor.
+  bool _spellTyping = false;
+
+  /// Pause nach dem Tippen, bis neu geprüft wird.
+  static const Duration spellDelay = Duration(milliseconds: 400);
+
+  /// Gefundene Fehler (Positionen im aktuellen Text).
+  List<SpellIssue> get spellIssues => _spellIssues;
+
+  /// Prüfung dieses Feldes und Sprache (für Vorschläge im Kontextmenü).
+  SpellingService? get spellService => _spell;
+  String get spellLanguage => _spellLanguage;
+
+  /// Prüfung ein- ([service] gesetzt) oder ausschalten. Darf in `build`
+  /// aufgerufen werden: tut nur etwas, wenn sich Dienst oder Sprache ändern.
+  void configureSpellCheck(SpellingService? service, String language) {
+    if (_disposed) return;
+    if (identical(service, _spell) && language == _spellLanguage) return;
+    _spell?.removeListener(_onSpellServiceChanged);
+    _spell = service;
+    _spellLanguage = language;
+    _spell?.addListener(_onSpellServiceChanged);
+    _spellTimer?.cancel();
+    _spellRun++;
+    if (service == null) {
+      if (_spellIssues.isNotEmpty) {
+        _spellIssues = const [];
+        // Nicht mitten im build benachrichtigen.
+        scheduleMicrotask(_notifyIfAlive);
+      }
+      return;
+    }
+    _scheduleSpellCheck(Duration.zero);
+  }
+
+  /// Fehler, in dem [offset] liegt (Anfang bis Ende einschließlich).
+  SpellIssue? spellIssueAt(int offset) {
+    for (final issue in _spellIssues) {
+      if (issue.contains(offset)) return issue;
+    }
+    return null;
+  }
+
+  void _notifyIfAlive() {
+    if (!_disposed) notifyListeners();
+  }
+
+  // Wort aufgenommen/ignoriert (auch in einem anderen Feld) → neu prüfen.
+  void _onSpellServiceChanged() => _scheduleSpellCheck(Duration.zero);
+
+  void _scheduleSpellCheck(Duration delay) {
+    if (_spell == null || _disposed) return;
+    _spellTimer?.cancel();
+    _spellTimer = Timer(delay, _runSpellCheck);
+  }
+
+  Future<void> _runSpellCheck() async {
+    final service = _spell;
+    if (service == null || _disposed) return;
+    final checked = text;
+    final language = _spellLanguage;
+    final run = ++_spellRun;
+    final issues = await service.checkText(checked, language);
+    if (_disposed ||
+        run != _spellRun ||
+        !identical(service, _spell) ||
+        text != checked) {
+      return;
+    }
+    final next = issues ?? const <SpellIssue>[];
+    if (listEquals(next, _spellIssues)) return;
+    _spellIssues = next;
+    notifyListeners();
+  }
+
+  /// Text geändert: Fehler vor und nach der Änderung mitschieben, Wörter im
+  /// geänderten Bereich verwerfen (die prüft der nächste Durchgang).
+  void _spellTextChanged(String oldText, String newText,
+      {required bool typing}) {
+    _spellTyping = typing;
+    if (_spellIssues.isNotEmpty) {
+      _spellIssues = mapSpellIssues(_spellIssues, oldText, newText);
+    }
+    _scheduleSpellCheck(spellDelay);
+  }
+
+  static final RegExp _wordChar = RegExp(r"[\p{L}\p{N}\p{M}'’\-]", unicode: true);
+
+  static bool _isWordChar(String text, int index) =>
+      index >= 0 &&
+      index < text.length &&
+      _wordChar.hasMatch(text[index]);
+
+  /// Fehlerstellen von [oldText] auf [newText] übertragen.
+  @visibleForTesting
+  static List<SpellIssue> mapSpellIssues(
+      List<SpellIssue> issues, String oldText, String newText) {
+    final minLen =
+        oldText.length < newText.length ? oldText.length : newText.length;
+    var prefix = 0;
+    while (prefix < minLen &&
+        oldText.codeUnitAt(prefix) == newText.codeUnitAt(prefix)) {
+      prefix++;
+    }
+    var suffix = 0;
+    while (suffix < minLen - prefix &&
+        oldText.codeUnitAt(oldText.length - 1 - suffix) ==
+            newText.codeUnitAt(newText.length - 1 - suffix)) {
+      suffix++;
+    }
+    final oldEnd = oldText.length - suffix;
+    final newEnd = newText.length - suffix;
+    final delta = newText.length - oldText.length;
+    final out = <SpellIssue>[];
+    for (final issue in issues) {
+      if (issue.end < prefix ||
+          // Direkt dahinter geändert, aber nicht am Wort weitergeschrieben
+          // (Leerzeichen, Satzzeichen getippt).
+          (issue.end == prefix && !_isWordChar(newText, prefix))) {
+        out.add(issue);
+      } else if (issue.start > oldEnd ||
+          (issue.start == oldEnd && !_isWordChar(newText, newEnd - 1))) {
+        out.add(issue.shifted(delta));
+      }
+    }
+    return out;
+  }
+
+  /// Bereiche, die gerade eine Wellenlinie bekommen.
+  List<TextRange> _visibleSpellRanges(TextRange composing) {
+    if (_spellIssues.isEmpty || _spell == null) return const [];
+    final sel = selection;
+    final cursor = sel.isValid && sel.isCollapsed ? sel.baseOffset : -1;
+    final out = <TextRange>[];
+    for (final issue in _spellIssues) {
+      if (issue.end > text.length) continue;
+      // Wort wird gerade getippt.
+      if (_spellTyping && cursor == issue.end) continue;
+      // Wort steckt noch in der Eingabe der Tastatur (Android, IME).
+      if (composing.isValid &&
+          !composing.isCollapsed &&
+          issue.start < composing.end &&
+          composing.start < issue.end) {
+        continue;
+      }
+      out.add(TextRange(start: issue.start, end: issue.end));
+    }
+    return out;
+  }
+
+  @override
+  void dispose() {
+    _disposed = true;
+    _spellTimer?.cancel();
+    _spell?.removeListener(_onSpellServiceChanged);
+    _spell = null;
+    super.dispose();
   }
 }

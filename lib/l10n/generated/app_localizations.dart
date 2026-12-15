@@ -1435,6 +1435,42 @@ abstract class AppLocalizations {
   /// **'Fett, kursiv, unterstrichen, Farbe und Größe für markierten Text. Testfunktion: Die Vorschau in der Liste, Drucken und ältere App-Versionen zeigen nur den reinen Text.'**
   String get textFormattingSubtitle;
 
+  /// No description provided for @spellCheck.
+  ///
+  /// In de, this message translates to:
+  /// **'Rechtschreibung prüfen'**
+  String get spellCheck;
+
+  /// No description provided for @spellCheckSubtitle.
+  ///
+  /// In de, this message translates to:
+  /// **'Unterstreicht Tippfehler mit einer roten Wellenlinie, Vorschläge stehen im Kontextmenü des Wortes. Geprüft wird in der App-Sprache.'**
+  String get spellCheckSubtitle;
+
+  /// No description provided for @spellAddToDictionary.
+  ///
+  /// In de, this message translates to:
+  /// **'Zum Wörterbuch hinzufügen'**
+  String get spellAddToDictionary;
+
+  /// No description provided for @spellIgnore.
+  ///
+  /// In de, this message translates to:
+  /// **'Ignorieren'**
+  String get spellIgnore;
+
+  /// No description provided for @spellNoSuggestions.
+  ///
+  /// In de, this message translates to:
+  /// **'Keine Vorschläge'**
+  String get spellNoSuggestions;
+
+  /// No description provided for @spellDeleteRepeated.
+  ///
+  /// In de, this message translates to:
+  /// **'Doppeltes Wort löschen'**
+  String get spellDeleteRepeated;
+
   /// No description provided for @formatBold.
   ///
   /// In de, this message translates to:

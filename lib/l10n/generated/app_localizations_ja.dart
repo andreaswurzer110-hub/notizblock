@@ -713,6 +713,25 @@ class AppLocalizationsJa extends AppLocalizations {
       '選択したテキストに太字、斜体、下線、色、サイズを設定します。テスト機能：リストのプレビュー、印刷、古いバージョンのアプリではプレーンテキストのみ表示されます。';
 
   @override
+  String get spellCheck => 'スペルチェック';
+
+  @override
+  String get spellCheckSubtitle =>
+      '入力ミスに赤い波線を引きます。候補は単語のコンテキストメニューに表示されます。アプリの言語でチェックします。';
+
+  @override
+  String get spellAddToDictionary => '辞書に追加';
+
+  @override
+  String get spellIgnore => '無視';
+
+  @override
+  String get spellNoSuggestions => '候補なし';
+
+  @override
+  String get spellDeleteRepeated => '重複した単語を削除';
+
+  @override
   String get formatBold => '太字';
 
   @override

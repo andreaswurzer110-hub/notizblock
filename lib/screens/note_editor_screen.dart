@@ -9,6 +9,7 @@ import '../models/text_format.dart';
 import '../providers/notes_provider.dart';
 import '../providers/settings_provider.dart';
 import '../services/google_drive_service.dart';
+import '../services/spell_check_service.dart';
 import '../services/sticky_note_service.dart';
 import '../widgets/color_picker.dart';
 import '../widgets/conflict_banner.dart';
@@ -941,6 +942,14 @@ class _NoteEditorScreenState extends State<NoteEditorScreen>
     final fontScale = settings.noteFontScale;
     // Formatleiste (Testfunktion „Textformatierung“) nur bei Textnotizen.
     final showFormatBar = settings.textFormatting && _supportsFormat;
+    // Rechtschreibprüfung (seit 1.39.0, Schalter in den Einstellungen) für
+    // Überschrift und Text; geprüft wird in der App-Sprache.
+    final spellService = settings.spellCheck && _supportsFormat
+        ? SpellingService.instance
+        : null;
+    final spellLanguage = spellLanguageFor(Localizations.localeOf(context));
+    _titleController.configureSpellCheck(spellService, spellLanguage);
+    _contentController.configureSpellCheck(spellService, spellLanguage);
     // Textfarbe je nach Helligkeit der Notizfarbe (kräftige/dunkle Farben ->
     // heller Text), damit es immer lesbar bleibt.
     final noteTextColor =
