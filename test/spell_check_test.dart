@@ -110,7 +110,8 @@ void main() {
           misspelled: [const TextRange(start: 4, end: 15)]);
       final root = TextSpan(children: spans);
       expect(wavyParts(root), ['Notitzblock']);
-      final word = spans.cast<TextSpan>().firstWhere((s) => s.text == 'Notitzblock');
+      final word =
+          spans.cast<TextSpan>().firstWhere((s) => s.text == 'Notitzblock');
       expect(word.style!.fontWeight, FontWeight.bold);
     });
   });
@@ -124,11 +125,13 @@ void main() {
       expect(issues!.map((i) => text.substring(i.start, i.end)),
           ['Notitzblock', 'rechtschreibung']);
       // Leere Absätze werden gar nicht erst gefragt.
-      expect(backend.checked, ['Erste Zeile', 'ein Notitzblock', 'und rechtschreibung']);
+      expect(backend.checked,
+          ['Erste Zeile', 'ein Notitzblock', 'und rechtschreibung']);
 
       // Beim Tippen in einer Zeile wird nur diese neu geprüft.
       backend.checked.clear();
-      await service.checkText('Erste Zeile!\nein Notitzblock\n\nund rechtschreibung', 'de-AT');
+      await service.checkText(
+          'Erste Zeile!\nein Notitzblock\n\nund rechtschreibung', 'de-AT');
       expect(backend.checked, ['Erste Zeile!']);
     });
 
@@ -316,7 +319,9 @@ void main() {
       await tester.tap(find.text('Ignorieren'));
       await tester.pumpAndSettle();
       expect(c.spellIssues, isEmpty);
-    }, variant: TargetPlatformVariant.only(TargetPlatform.windows));
+    },
+        variant: const TargetPlatformVariant(
+            {TargetPlatform.windows, TargetPlatform.linux}));
 
     testWidgets('Rechtsklick auf ein richtiges Wort: gewohntes Menü',
         (tester) async {
@@ -327,10 +332,12 @@ void main() {
       await tester.pumpAndSettle();
       expect(find.text('Alle auswählen'), findsOneWidget);
       expect(find.text('Ignorieren'), findsNothing);
-    }, variant: TargetPlatformVariant.only(TargetPlatform.windows));
+    },
+        variant: const TargetPlatformVariant(
+            {TargetPlatform.windows, TargetPlatform.linux}));
   });
 
-  test('ohne Prüfung (Linux, Tests) gibt es keinen Dienst', () {
+  test('in Tests gibt es keinen Dienst (kein Kanal, keine Timer)', () {
     expect(SpellingService.instance, isNull);
     expect(debugDefaultTargetPlatformOverride, isNull);
   });

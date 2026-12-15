@@ -5,11 +5,15 @@ import 'dart:ui' as ui;
 import 'package:flutter/foundation.dart';
 import 'package:flutter/services.dart';
 
+import 'spell_check_linux.dart';
+
 /// Rechtschreibprüfung (seit 1.39.0): Windows nimmt die Prüfung von Windows
 /// selbst (dieselbe wie im Windows-Editor, `windows/runner/spell_check.cpp`),
 /// Android die Rechtschreibprüfung des Handys (Flutter-Kanal
-/// `SpellCheck.initiateSpellCheck`, meist die von Gboard). Linux hat keine →
-/// [SpellingService.instance] ist dort null und die Einstellung ausgeblendet.
+/// `SpellCheck.initiateSpellCheck`, meist die von Gboard), Linux seit 1.40.0
+/// Hunspell mit den Wörterbüchern im Snap (`hunspell.dart`). Fehlt die
+/// Prüfung, ist [SpellingService.instance] null und die Einstellung
+/// ausgeblendet.
 ///
 /// Geprüft wird absatzweise mit Zwischenspeicher: Beim Tippen wird nur der
 /// geänderte Absatz neu geprüft.
@@ -84,7 +88,7 @@ class SpellingService extends ChangeNotifier {
   static SpellingService? _instance;
   static bool _created = false;
 
-  /// Prüfung dieser Plattform oder null (Linux, Tests).
+  /// Prüfung dieser Plattform oder null (Tests, Linux ohne libhunspell).
   static SpellingService? get instance {
     if (!_created) {
       _created = true;
@@ -109,6 +113,9 @@ class SpellingService extends ChangeNotifier {
     if (Platform.isAndroid &&
         ui.PlatformDispatcher.instance.nativeSpellCheckServiceDefined) {
       return SpellingService(AndroidSpellBackend());
+    }
+    if (Platform.isLinux && LinuxSpellBackend.libraryAvailable) {
+      return SpellingService(LinuxSpellBackend());
     }
     return null;
   }

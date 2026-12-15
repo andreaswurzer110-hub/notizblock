@@ -24,6 +24,7 @@ description: |
   - Tabellen für Listen mit mehreren Spalten, z. B. Leseplan oder Geräteliste
   - Schnelle Suche in Titeln und Inhalten
   - Rückgängig und Wiederholen beim Schreiben
+  - Rechtschreibprüfung auf Wunsch – Tippfehler werden rot unterwellt
   - Frühere Versionen einer Notiz wiederherstellen
   - Drucken oder als PDF, Text- und Word-Datei speichern
   - Hell oder dunkel – folgt deinem System
@@ -167,3 +168,44 @@ parts:
       # damit der Store die volle Nummer inkl. Revision zeigt. pubspec `version:`
       # ist nur 3-teilig (semver), taugt dafür nicht.
       craftctl set version="$(sed -n 's/^[[:space:]]*msix_version:[[:space:]]*\([0-9.]*\).*/\1/p' pubspec.yaml)"
+
+  # Wörterbücher der Rechtschreibprüfung (seit 1.40.0, lib/services/hunspell.dart).
+  # Ein Snap darf die Wörterbücher des Systems (/usr/share/hunspell) nicht lesen –
+  # dafür bräuchte es system-files/mount-control mit Store-Freigabe (Firefox hat
+  # sie, wir nicht). Darum liegen sie im Snap: eins je App-Sprache, die es für
+  # Hunspell gibt (Albanisch, Chinesisch, Japanisch: keins). Kostet ~45 MB im
+  # Snap; gelesen wird nur das Wörterbuch der App-Sprache, der Start bleibt gleich.
+  # Die Bibliothek libhunspell bringt die gnome-42-2204-Laufzeit mit.
+  woerterbuecher:
+    plugin: nil
+    stage-packages:
+      - hunspell-ar
+      - hunspell-bg
+      - hunspell-cs
+      - hunspell-da
+      - hunspell-de-at
+      - hunspell-de-ch
+      - hunspell-de-de
+      - hunspell-el
+      - hunspell-en-gb
+      - hunspell-en-us
+      - hunspell-es
+      - hunspell-fr-classical
+      - hunspell-hr
+      - hunspell-hu
+      - hunspell-it
+      - hunspell-nl
+      - hunspell-pl
+      - hunspell-pt-br
+      - hunspell-pt-pt
+      - hunspell-ro
+      - hunspell-ru
+      - hunspell-sk
+      - hunspell-sl
+      - hunspell-sr
+      - hunspell-tr
+      - hunspell-uk
+    # Nur die Wörterbücher – nicht dictionaries-common samt Perl, das die
+    # Pakete als Abhängigkeit mitziehen.
+    stage:
+      - usr/share/hunspell

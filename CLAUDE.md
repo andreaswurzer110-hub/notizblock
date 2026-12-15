@@ -105,6 +105,18 @@ Vollständige alte Fassung dieser Datei: `docs/archiv/CLAUDE.md.vollstaendig-202
 
 ## Offen fürs nächste Release
 
+- **1.40.0 (2026-12-15) – Rechtschreibprüfung auch unter Linux, nur Linux.** Andi nach 1.39.0
+  („Auch für Linux bauen“). Hunspell per `dart:ffi` (`lib/services/hunspell.dart`) in einem eigenen
+  Isolate (`spell_check_linux.dart`); libhunspell aus der gnome-42-2204-Laufzeit, **Wörterbücher im Snap**
+  (Teil `woerterbuecher`, 22 Sprachen, Snap 18 → 45 MB) – ein Snap darf `/usr/share/hunspell` nicht lesen.
+  „Zum Wörterbuch hinzufügen“ → `spell_words.txt` im App-Ordner. Details README „Rechtschreibprüfung“.
+  Geprüft: `test/spell_check_linux_test.dart` (14 Fälle, davon 4 mit echtem Hunspell in WSL: de/el/pl,
+  eigene Wörter, Isolate), Kontextmenü-Tests auch als Linux, alle 417 Tests grün; **gebauter Snap in WSL**
+  (Xvfb + mutter, de-AT): Andis Satz → genau „Notitzblock“ + „rechtschreibung“ unterwellt, beim Öffnen
+  eines Tabs sofort geprüft, Rechtsklick → Vorschläge (Wortteile wie „-rechtschreibung“ gefiltert),
+  Ersetzen, „Zum Wörterbuch hinzufügen“ schreibt die Wortliste. Große Schrift: keine neue Oberfläche
+  (Schalter/Menü wie Windows, in den Tests). Windows/Android bleiben auf 1.39.0 (Code wirkt dort nicht).
+
 - **1.39.0 (2026-12-15) – Rechtschreibprüfung, Windows + Android.** Andis
   Wunsch: „das auch die Rechtschreibung geprüft wird und es dann so unterwellt ist wie bei dem Windows
   Editor“ – „aber bitte wieder mit Schalter in den Einstellungen“. Einstellungen → Design →
