@@ -119,8 +119,9 @@ Vollständige alte Fassung dieser Datei: `docs/archiv/CLAUDE.md.vollstaendig-202
   keine sichtbare Oberfläche geändert. Android bleibt auf 1.37.2. **Ausgeliefert 2026-12-15 auf Andis Wort
   („Ja, ausliefern“):** Commit `658458a`, hier installiert (1.38.1.0, alle 4 Notizzettel wieder da),
   Store-MSIX `E:\Notizblock-1.38.1.0-Store.msix` reicht Andi ein (ersetzt die 1.38.0-MSIX; Neuigkeiten
-  unverändert, Tab-Modus), Snap Rev. **62** in **edge**, stable bleibt Rev. 61 (1.38.0). Offen: Andis Test
-  in der Zorin-VM, danach stable auf sein Wort.
+  unverändert, Tab-Modus), Snap Rev. **62** in **edge**; nach Andis Test in der Zorin-VM („passt in der VM, auf
+  stable“) am selben Tag auch **stable** (Store: stable + edge = 1.38.1.0, Rev. 62). Offen: Andi reicht
+  die Store-MSIX ein.
 
 - **1.38.0 (2026-12-14) – Tab-Modus, Windows + Linux.** Andis Wunsch: „Tab Modus … vom Prinzip so wie
   der Editor bei W11 … die einfachen Funktionen beibehalten und nicht zu kompliziert“. Einstellungen →
