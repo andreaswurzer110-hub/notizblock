@@ -6,6 +6,7 @@ import 'package:flutter/foundation.dart';
 import 'package:flutter/services.dart';
 
 import 'spell_check_hunspell.dart';
+import 'spell_words.dart';
 
 /// Rechtschreibprüfung (seit 1.39.0): Windows nimmt die Prüfung von Windows
 /// selbst (dieselbe wie im Windows-Editor, `windows/runner/spell_check.cpp`),
@@ -99,6 +100,15 @@ class SpellingService extends ChangeNotifier {
     _instance = service;
   }
 
+  /// Der Abgleich hat Wörter anderer Geräte in die Wortliste geschrieben:
+  /// alle Felder neu prüfen. Legt die Prüfung nicht an (Hintergrund-Isolate).
+  static void ownWordsChanged() {
+    final service = _created ? _instance : null;
+    if (service == null) return;
+    service._ownWordsStamp = null;
+    service.notifyListeners();
+  }
+
   static SpellingService? _createForPlatform() {
     if (kIsWeb) return null;
     // In `flutter test` gibt es weder den Windows- noch den Android-Kanal;
@@ -124,6 +134,12 @@ class SpellingService extends ChangeNotifier {
   /// „Ignorieren“: gilt bis zum Beenden der App (wie im Windows-Editor).
   final Set<String> _ignored = {};
   final Set<String> _unsupported = {};
+
+  /// Eigene Wörter aus `spell_words.txt` (alle Geräte, seit 1.41.0). Hunspell
+  /// kennt sie selbst; Windows kennt nur die hier aufgenommenen, deshalb
+  /// filtert der Dienst sie für alle Plattformen.
+  Set<String> _ownWords = const {};
+  DateTime? _ownWordsStamp;
   bool _broken = false;
 
   /// Prüfungen nacheinander, damit Ergebnisse in der Reihenfolge der
@@ -145,6 +161,7 @@ class SpellingService extends ChangeNotifier {
   /// Prüfung möglich (Sprache fehlt, Kanal fehlt).
   Future<List<SpellIssue>?> checkText(String text, String language) async {
     if (_broken || _unsupported.contains(language)) return null;
+    await _refreshOwnWords();
     final paragraphs = text.split('\n');
     final local = <String, List<SpellIssue>>{};
     final missing = <String>[];
@@ -209,6 +226,25 @@ class SpellingService extends ChangeNotifier {
     return completer.future;
   }
 
+  /// Wortliste neu lesen, wenn sie sich geändert hat (anderes Fenster,
+  /// Abgleich mit anderen Geräten); dann auch die Ergebnisse verwerfen, damit
+  /// der Plattformteil die neuen Wörter mitprüft.
+  Future<void> _refreshOwnWords() async {
+    try {
+      final path = await SpellWords.path();
+      if (path == null) return;
+      final file = File(path);
+      final stamp = await file.exists() ? await file.lastModified() : null;
+      if (stamp == null || stamp == _ownWordsStamp) return;
+      _ownWordsStamp = stamp;
+      final words = await SpellWords.read();
+      if (words.length != _ownWords.length) _cache.clear();
+      _ownWords = words;
+    } catch (e) {
+      debugPrint('Rechtschreibprüfung (eigene Wörter): $e');
+    }
+  }
+
   static final RegExp _space = RegExp(r'\s');
 
   /// Ignorierte Wörter und alles, was nach Adresse aussieht (Web, E-Mail),
@@ -216,6 +252,10 @@ class SpellingService extends ChangeNotifier {
   bool _skip(String paragraph, SpellIssue issue) {
     final word = paragraph.substring(issue.start, issue.end);
     if (_ignored.contains(word)) return true;
+    // Wie Hunspell: ein klein aufgenommenes Wort gilt auch großgeschrieben.
+    if (_ownWords.contains(word) || _ownWords.contains(word.toLowerCase())) {
+      return true;
+    }
     var s = issue.start, e = issue.end;
     while (s > 0 && !_space.hasMatch(paragraph[s - 1])) {
       s--;
@@ -350,12 +390,15 @@ class WindowsSpellBackend implements SpellBackend {
     return list ?? const [];
   }
 
+  /// Ins Benutzerwörterbuch von Windows (wie im Windows-Editor) und in die
+  /// Wortliste der App, die der Abgleich mit den anderen Geräten teilt.
   @override
   Future<bool> addWord(String word, String language) async {
     final ok = await _channel.invokeMethod<bool>('add', {
       'language': language,
       'word': word,
     });
-    return ok ?? false;
+    final saved = await SpellWords.append([word]);
+    return (ok ?? false) || saved;
   }
 }

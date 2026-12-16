@@ -321,6 +321,28 @@ Text; nicht für Einkaufsliste und Autopool.
   gibt). „Zum Wörterbuch hinzufügen“ schreibt in `spell_words.txt` im
   App-Ordner (ein Wort je Zeile); andere Fenster (Notizzettel) übernehmen neue
   Wörter beim nächsten Prüfen.
+- **Eigene Wörter über Google Drive (alle Plattformen, seit 1.41.0).** Andi:
+  „wäre noch gut wenn sich das Wörterbuch auch über drive synct das ich das wort
+  nur einmal hinzufügen muss“. Die Wortliste `spell_words.txt` im App-Ordner gibt
+  es jetzt auf allen Plattformen (`lib/services/spell_words.dart`); Windows
+  schreibt ein aufgenommenes Wort zusätzlich zum Benutzerwörterbuch von Windows
+  hinein. Der Abgleich (`_syncSpellWords` in `google_drive_service.dart`) führt
+  sie mit `spell_words.json` im Drive-Ordner der App zusammen: **Vereinigung**,
+  die Liste wächst nur (es gibt kein Entfernen). Lokal wird nur angehängt, nie
+  neu geschrieben – so geht kein Wort verloren, das ein anderes Fenster
+  gleichzeitig aufnimmt. Scheitert der Download, wird nichts hochgeladen
+  (überschriebe sonst die Wörter der anderen Geräte). Läuft in jedem Prozess
+  (Hauptfenster, Notizzettel, Hintergrund-Abgleich am Handy), aber nicht bei
+  jedem 15-s-Abgleich: sofort, wenn hier ein Wort dazukam (Zeitstempel der
+  Datei), sonst höchstens alle 5 Minuten (`SpellWords.syncInterval`). Die
+  Prüfung (`SpellingService`) liest die Liste auf allen Plattformen und lässt
+  ihre Wörter aus – nötig für Windows, das nur die dort aufgenommenen kennt
+  (klein aufgenommen gilt auch großgeschrieben, wie bei Hunspell). Kommen beim
+  Abgleich Wörter dazu, prüfen die Felder sofort neu
+  (`SpellingService.ownWordsChanged`). Wörter, die vor 1.41.0 unter Windows
+  aufgenommen wurden, stehen nur im Windows-Wörterbuch und wandern nicht mit.
+  Tests: `test/spell_words_test.dart` (zwei Geräte über eine Drive-Datei,
+  gescheiterter Download, Abstand, Windows-Aufnahme, Prüfung lässt die Wörter aus).
 - **Hunspell nachgebessert (Android + Linux, seit 1.40.3).** Andi am Handy:
   „Audio“, „Do“ und „Doomsday“ rot unterwellt, „auch in der Windows App wird
   Doomsday erkannt“. Die Wörterbücher allein sind enger als die Prüfung von

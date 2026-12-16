@@ -16,6 +16,8 @@ import 'settings_store.dart';
 import 'conflict_store.dart';
 import 'device_info_service.dart';
 import 'sync_lock.dart';
+import 'spell_check_service.dart';
+import 'spell_words.dart';
 
 /// Maximale Dauer eines einzelnen Drive-HTTP-Requests (Verbindung + Senden +
 /// Antwort-Header) bzw. einer Stillstands-Pause im Download-Stream. Schutz gegen
@@ -116,6 +118,10 @@ class GoogleDriveService {
   static const String _foldersFileName = 'folders.json';
   static const String _foldersKey = 'folders';
   static const String _foldersModifiedKey = 'folders_modified_at';
+
+  // Eigene Wörter der Rechtschreibprüfung (seit 1.41.0), Vereinigung aller
+  // Geräte – siehe SpellWords.
+  static const String _spellWordsFileName = 'spell_words.json';
 
   // Historie-Aufbewahrung
   static const int _historyPerNote = 30; // Versionen pro Notiz
@@ -896,6 +902,9 @@ class GoogleDriveService {
       // ---- Ordnerliste abgleichen (leere/Reihenfolge-Ordner) ----
       await _syncFolderList(rootId);
 
+      // ---- Eigene Wörter der Rechtschreibprüfung ----
+      await _syncSpellWords(rootId);
+
       // ---- Historie kürzen (nur wenn sich etwas getan hat) ----
       if (uploaded > 0 || downloaded > 0) {
         await _pruneHistory(historyFolderId, tombFolderId);
@@ -1042,6 +1051,28 @@ class GoogleDriveService {
       }
     } catch (e) {
       debugPrint('Ordnerliste-Sync Fehler: $e');
+    }
+  }
+
+  /// Eigene Wörter („Zum Wörterbuch hinzufügen“) mit Drive abgleichen:
+  /// Vereinigung, die Liste wächst nur. Läuft in jedem Prozess (auch
+  /// Notizzettel und Hintergrund-Isolate) – die Wortliste ist eine eigene
+  /// Datei, nicht settings.json, und wird nur angehängt.
+  Future<void> _syncSpellWords(String rootId) async {
+    try {
+      await SpellWords.sync(
+        fetchRemote: () async {
+          final fileId = await _findFile(rootId, _spellWordsFileName);
+          if (fileId == null) return (exists: false, content: null);
+          return (exists: true, content: await _downloadFile(fileId));
+        },
+        upload: (content) async {
+          await _putFile(rootId, _spellWordsFileName, content);
+        },
+        onLocalChanged: SpellingService.ownWordsChanged,
+      );
+    } catch (e) {
+      debugPrint('Wörterbuch-Sync Fehler: $e');
     }
   }
 
