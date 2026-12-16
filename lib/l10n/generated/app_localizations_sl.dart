@@ -745,6 +745,20 @@ class AppLocalizationsSl extends AppLocalizations {
   String get spellDeleteRepeated => 'Izbriši ponovljeno besedo';
 
   @override
+  String get spellOwnWords => 'Lastne besede';
+
+  @override
+  String get spellOwnWordsSubtitle =>
+      'Ogled in odstranitev besed, dodanih v slovar';
+
+  @override
+  String get spellOwnWordsEmpty => 'Še ni lastnih besed';
+
+  @override
+  String get spellOwnWordsSynced =>
+      'Sinhronizira se z vašimi drugimi napravami prek Google Drive.';
+
+  @override
   String get formatBold => 'Krepko';
 
   @override

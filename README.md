@@ -328,7 +328,7 @@ Text; nicht für Einkaufsliste und Autopool.
   schreibt ein aufgenommenes Wort zusätzlich zum Benutzerwörterbuch von Windows
   hinein. Der Abgleich (`_syncSpellWords` in `google_drive_service.dart`) führt
   sie mit `spell_words.json` im Drive-Ordner der App zusammen: **Vereinigung**,
-  die Liste wächst nur (es gibt kein Entfernen). Lokal wird nur angehängt, nie
+  die Liste wächst nur (Entfernen gibt es seit 1.42.0, siehe unten). Lokal wird nur angehängt, nie
   neu geschrieben – so geht kein Wort verloren, das ein anderes Fenster
   gleichzeitig aufnimmt. Scheitert der Download, wird nichts hochgeladen
   (überschriebe sonst die Wörter der anderen Geräte). Läuft in jedem Prozess
@@ -343,6 +343,45 @@ Text; nicht für Einkaufsliste und Autopool.
   aufgenommen wurden, stehen nur im Windows-Wörterbuch und wandern nicht mit.
   Tests: `test/spell_words_test.dart` (zwei Geräte über eine Drive-Datei,
   gescheiterter Download, Abstand, Windows-Aufnahme, Prüfung lässt die Wörter aus).
+- **Eigene Wörter entfernen (alle Plattformen, seit 1.42.0).** Andi: „Es soll in
+  den Einstellungen noch eine Möglichkeit geben die selbst gespeicherten
+  Wörterbuchwörter zu bereinigen falls man ein falsche hinzugefügt hat“.
+  Einstellungen → Design → „Eigene Wörter“ (nur mit eingeschalteter Prüfung)
+  zeigt die Liste mit Papierkorb je Wort (`lib/screens/spell_words_screen.dart`).
+  - **Wortliste als Protokoll:** `spell_words.txt` bekommt je Änderung eine
+    Zeile `Wort<Tab>Zeitpunkt` bzw. `-Wort<Tab>Zeitpunkt` (entfernt); alte Zeilen
+    ohne Zeitpunkt (bis 1.41.0) gelten als aufgenommen. Je Wort zählt die
+    jüngste Zeile, bei gleichem Zeitpunkt gewinnt das Entfernen. Weiterhin nur
+    anhängen.
+  - **Drive:** `spell_words.json` trägt `words` (aktive Wörter, damit 1.41.0 sie
+    weiter liest) und `added`/`removed` mit Zeitpunkten. Je Wort gewinnt die
+    jüngste Änderung aller Geräte (`planSpellWordsSync`) – ein entferntes Wort
+    kommt also nicht vom anderen Gerät zurück. Eine Datei von 1.41.0 (nur
+    `words`) zählt als alt. **Übergang:** Ein Gerät mit 1.41.0 kennt das
+    Entfernen nicht, behält das Wort und schreibt beim Abgleich (höchstens alle
+    5 min) die Drive-Datei wieder nur mit `words`. Die Geräte mit 1.42.0 bleiben
+    trotzdem beim Entfernen (Zeile ohne Zeitpunkt ist älter) und schreiben die
+    Zeitpunkte wieder hinein – Ruhe ist, sobald alle Geräte 1.42.0 haben.
+  - **Hunspell** (Android, Linux): Nach einem Entfernen lädt der Prüf-Isolate
+    die Wörterbücher neu (`Hunspell_destroy`), statt `Hunspell_remove` zu nehmen
+    – das würde das Wort als verboten markieren, auch wenn das Wörterbuch es
+    kennt („Haus“ bliebe rot).
+  - **Windows:** Die Zeile fällt aus dem Benutzerwörterbuch
+    `%APPDATA%\Microsoft\Spelling\neutral\default.dic` (und dem der Sprache)
+    weg (`windows/runner/user_dictionary.cpp`). **Nicht** über
+    `ISpellChecker2::Remove`: ausprobiert, das trägt das Wort in die
+    Ausschlussliste `default.exc` ein – danach wäre es überall rot, auch im
+    Windows-Editor und auch, wenn Windows es ohnehin kennt. Die Prüfung von
+    Windows übernimmt die geänderte Datei sofort (auch in schon laufenden
+    Prozessen). Jedes Entfernen nimmt die App je Gerät nur einmal heraus
+    (`spell_words_forgotten.txt`), damit sie nicht gegen ein später im
+    Windows-Editor wieder aufgenommenes Wort kämpft.
+  - Tests: `test/spell_words_test.dart` (Protokoll, Abgleich nach jüngster
+    Änderung, Datei von 1.41.0, zwei Geräte entfernen und nehmen wieder auf,
+    Windows vergisst je Gerät einmal, Seite mit Löschen),
+    `test/spell_check_hunspell_test.dart` (echtes Hunspell in WSL: entferntes
+    Wort wieder rot, „Haus“ bleibt richtig), `text_scale_languages_test.dart`
+    (Zeile und Seite in allen 25 Sprachen bei großer Schrift).
 - **Hunspell nachgebessert (Android + Linux, seit 1.40.3).** Andi am Handy:
   „Audio“, „Do“ und „Doomsday“ rot unterwellt, „auch in der Windows App wird
   Doomsday erkannt“. Die Wörterbücher allein sind enger als die Prüfung von

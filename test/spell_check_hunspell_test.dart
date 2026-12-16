@@ -2,6 +2,7 @@ import 'dart:io';
 
 import 'package:flutter_test/flutter_test.dart';
 import 'package:notizblock/services/hunspell.dart';
+import 'package:notizblock/services/spell_words.dart';
 import 'package:notizblock/services/spell_check_hunspell.dart';
 import 'package:notizblock/services/spell_check_service.dart';
 
@@ -232,6 +233,30 @@ void main() {
       sleep(const Duration(milliseconds: 1100));
       again.addWord('Dubaro');
       expect(h.check(['Dubaro'], 'de-DE')!.single, isEmpty);
+    }, skip: skip);
+
+    test('Entfernen (1.42.0): Wort wieder rot, Wörterbuch-Wörter bleiben',
+        () {
+      final file = File('${tmp.path}/entfernen.txt');
+      // Alte Zeile ohne Zeitpunkt (bis 1.41.0) gilt weiter.
+      file.writeAsStringSync('Ypsertal\n');
+      final h =
+          HunspellChecker.open(wordsFile: file.path, directories: dirs)!;
+      expect(h.addWord('Dubaro'), isTrue);
+      expect(h.addWord('Haus'), isTrue); // kennt das Wörterbuch ohnehin
+      expect(h.check(['Ypsertal Dubaro Haus'], 'de-DE')!.single, isEmpty);
+      // Die Einstellungen (anderer Prozess) entfernen alle drei.
+      final t = DateTime.now().add(const Duration(seconds: 1));
+      file.writeAsStringSync(
+          [
+            for (final w in ['Ypsertal', 'Dubaro', 'Haus'])
+              SpellWords.logLine(w, t, removed: true),
+          ].join('\n'),
+          mode: FileMode.append);
+      // Nur die eigenen sind wieder rot; „Haus“ ist nicht verboten.
+      expect(h.check(['Ypsertal Dubaro Haus'], 'de-DE')!.single,
+          [0, 8, 9, 15]);
+      expect(h.suggest('Dubaro', 'de-DE'), isNot(contains('Dubaro')));
     }, skip: skip);
 
     test('über den Dienst im eigenen Isolate', () async {

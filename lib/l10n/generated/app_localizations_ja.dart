@@ -732,6 +732,18 @@ class AppLocalizationsJa extends AppLocalizations {
   String get spellDeleteRepeated => '重複した単語を削除';
 
   @override
+  String get spellOwnWords => '自分の単語';
+
+  @override
+  String get spellOwnWordsSubtitle => '辞書に追加した単語の確認と削除';
+
+  @override
+  String get spellOwnWordsEmpty => '追加した単語はまだありません';
+
+  @override
+  String get spellOwnWordsSynced => 'Google ドライブでほかの端末と同期されます。';
+
+  @override
   String get formatBold => '太字';
 
   @override

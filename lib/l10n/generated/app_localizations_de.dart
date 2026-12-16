@@ -749,6 +749,20 @@ class AppLocalizationsDe extends AppLocalizations {
   String get spellDeleteRepeated => 'Doppeltes Wort löschen';
 
   @override
+  String get spellOwnWords => 'Eigene Wörter';
+
+  @override
+  String get spellOwnWordsSubtitle =>
+      'Ins Wörterbuch aufgenommene Wörter ansehen und entfernen';
+
+  @override
+  String get spellOwnWordsEmpty => 'Noch keine eigenen Wörter';
+
+  @override
+  String get spellOwnWordsSynced =>
+      'Wird über Google Drive mit deinen anderen Geräten abgeglichen.';
+
+  @override
   String get formatBold => 'Fett';
 
   @override

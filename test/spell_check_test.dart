@@ -50,6 +50,14 @@ class FakeSpellBackend implements SpellBackend {
     added.add(word);
     return true;
   }
+
+  final List<String> forgotten = [];
+
+  @override
+  Future<void> forgetWords(List<String> words, String language) async {
+    forgotten.addAll(words);
+    added.removeAll(words);
+  }
 }
 
 const String andi = 'Ich möchte noch einbauen beim Notitzblock das auch die '

@@ -744,6 +744,20 @@ class AppLocalizationsTr extends AppLocalizations {
   String get spellDeleteRepeated => 'Yinelenen sözcüğü sil';
 
   @override
+  String get spellOwnWords => 'Kendi kelimeleriniz';
+
+  @override
+  String get spellOwnWordsSubtitle =>
+      'Sözlüğe eklediğiniz kelimeleri görüntüleyin ve kaldırın';
+
+  @override
+  String get spellOwnWordsEmpty => 'Henüz eklenmiş kelime yok';
+
+  @override
+  String get spellOwnWordsSynced =>
+      'Google Drive aracılığıyla diğer cihazlarınızla eşitlenir.';
+
+  @override
   String get formatBold => 'Kalın';
 
   @override

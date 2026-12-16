@@ -1471,6 +1471,30 @@ abstract class AppLocalizations {
   /// **'Doppeltes Wort löschen'**
   String get spellDeleteRepeated;
 
+  /// No description provided for @spellOwnWords.
+  ///
+  /// In de, this message translates to:
+  /// **'Eigene Wörter'**
+  String get spellOwnWords;
+
+  /// No description provided for @spellOwnWordsSubtitle.
+  ///
+  /// In de, this message translates to:
+  /// **'Ins Wörterbuch aufgenommene Wörter ansehen und entfernen'**
+  String get spellOwnWordsSubtitle;
+
+  /// No description provided for @spellOwnWordsEmpty.
+  ///
+  /// In de, this message translates to:
+  /// **'Noch keine eigenen Wörter'**
+  String get spellOwnWordsEmpty;
+
+  /// No description provided for @spellOwnWordsSynced.
+  ///
+  /// In de, this message translates to:
+  /// **'Wird über Google Drive mit deinen anderen Geräten abgeglichen.'**
+  String get spellOwnWordsSynced;
+
   /// No description provided for @formatBold.
   ///
   /// In de, this message translates to:

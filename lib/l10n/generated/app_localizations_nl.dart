@@ -749,6 +749,20 @@ class AppLocalizationsNl extends AppLocalizations {
   String get spellDeleteRepeated => 'Herhaald woord verwijderen';
 
   @override
+  String get spellOwnWords => 'Eigen woorden';
+
+  @override
+  String get spellOwnWordsSubtitle =>
+      'Woorden bekijken en verwijderen die je aan de woordenlijst hebt toegevoegd';
+
+  @override
+  String get spellOwnWordsEmpty => 'Nog geen eigen woorden';
+
+  @override
+  String get spellOwnWordsSynced =>
+      'Wordt via Google Drive met je andere apparaten gesynchroniseerd.';
+
+  @override
   String get formatBold => 'Vet';
 
   @override

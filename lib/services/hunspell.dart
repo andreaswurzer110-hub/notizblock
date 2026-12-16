@@ -4,6 +4,8 @@ import 'dart:io';
 
 import 'package:ffi/ffi.dart';
 
+import 'spell_words.dart';
+
 /// Rechtschreibprüfung mit Hunspell, dieselbe Prüfung wie in LibreOffice,
 /// Firefox und GNOME.
 /// - Linux (seit 1.40.0): Die Bibliothek bringt die GNOME-Laufzeit des Snaps
@@ -269,6 +271,8 @@ DynamicLibrary? openHunspellLibrary([Map<String, String>? environment]) {
 }
 
 typedef _CreateN = Pointer<Void> Function(Pointer<Utf8>, Pointer<Utf8>);
+typedef _DestroyN = Void Function(Pointer<Void>);
+typedef _DestroyD = void Function(Pointer<Void>);
 typedef _WordN = Int32 Function(Pointer<Void>, Pointer<Uint8>);
 typedef _WordD = int Function(Pointer<Void>, Pointer<Uint8>);
 typedef _EncodingN = Pointer<Uint8> Function(Pointer<Void>);
@@ -395,6 +399,7 @@ class _Dictionary {
 class HunspellChecker {
   HunspellChecker._(DynamicLibrary lib, this._dictionaries, this._wordsFile)
       : _create = lib.lookupFunction<_CreateN, _CreateN>('Hunspell_create'),
+        _destroy = lib.lookupFunction<_DestroyN, _DestroyD>('Hunspell_destroy'),
         _spell = lib.lookupFunction<_WordN, _WordD>('Hunspell_spell'),
         _add = lib.lookupFunction<_WordN, _WordD>('Hunspell_add'),
         _encoding = lib.lookupFunction<_EncodingN, _EncodingN>(
@@ -421,6 +426,7 @@ class HunspellChecker {
   final Map<String, String> _dictionaries;
   final String? _wordsFile;
   final _CreateN _create;
+  final _DestroyD _destroy;
   final _WordD _spell;
   final _WordD _add;
   final _EncodingN _encoding;
@@ -433,7 +439,7 @@ class HunspellChecker {
 
   /// Eigene Wörter („Zum Wörterbuch hinzufügen“), eins je Zeile.
   final Set<String> _ownWords = {};
-  DateTime? _wordsStamp;
+  String? _wordsStamp;
 
   Iterable<String> get dictionaryNames => _dictionaries.keys;
 
@@ -477,39 +483,54 @@ class HunspellChecker {
     }
   }
 
-  /// Wortliste neu lesen, wenn ein anderes Fenster (Notizzettel) etwas
-  /// aufgenommen hat.
+  /// Wortliste neu lesen, wenn ein anderes Fenster (Notizzettel), der
+  /// Abgleich oder die Einstellungen etwas geändert haben. Neue Wörter kommen
+  /// in die geladenen Wörterbücher; ist eins entfernt worden (seit 1.42.0),
+  /// werden sie neu geladen – `Hunspell_remove` würde das Wort sonst ganz
+  /// verbieten, auch wenn das Wörterbuch es kennt.
   void _refreshOwnWords() {
     final path = _wordsFile;
     if (path == null) return;
     final file = File(path);
-    DateTime? stamp;
-    try {
-      stamp = file.existsSync() ? file.lastModifiedSync() : null;
-    } on FileSystemException {
-      return;
-    }
+    final stamp = SpellWords.stampOf(file);
     if (stamp == null || stamp == _wordsStamp) return;
     _wordsStamp = stamp;
+    final Set<String> words;
     try {
-      for (final line in file.readAsLinesSync()) {
-        final w = line.trim();
-        if (w.isNotEmpty && _ownWords.add(w)) {
-          for (final d in _byName.values) {
-            _withWord(d, w, (p) => _add(d.handle, p));
-          }
+      words = SpellWords.activeWords(
+          SpellWords.parseLog(file.readAsStringSync()));
+    } on FileSystemException {
+      return; // beim nächsten Mal wieder
+    }
+    if (_ownWords.difference(words).isNotEmpty) {
+      // Entfernt: Wörterbücher schließen, sie laden beim nächsten Prüfen neu
+      // (mit den geltenden eigenen Wörtern, siehe _load).
+      for (final d in _byName.values) {
+        _destroy(d.handle);
+      }
+      _byName.clear();
+      _byLanguage.clear();
+      _extraByLanguage.clear();
+      _ownWords
+        ..clear()
+        ..addAll(words);
+      return;
+    }
+    for (final w in words) {
+      if (_ownWords.add(w)) {
+        for (final d in _byName.values) {
+          _withWord(d, w, (p) => _add(d.handle, p));
         }
       }
-    } on FileSystemException {
-      // beim nächsten Mal wieder
     }
   }
 
   /// Prüft Absätze; null = kein Wörterbuch für diese Sprache.
   List<List<int>>? check(List<String> paragraphs, String language) {
+    // Zuerst: kann geladene Wörterbücher schließen (Wort entfernt).
+    _refreshOwnWords();
     final dict = _dictionaryFor(language);
     if (dict == null) return null;
-    _refreshOwnWords();
     final extras = _extrasFor(language);
     return [
       for (final p in paragraphs)
@@ -542,6 +563,7 @@ class HunspellChecker {
       _withWord(dict, word, (p) => _spell(dict.handle, p) != 0);
 
   List<String> suggest(String word, String language, {int max = 6}) {
+    _refreshOwnWords();
     final dict = _dictionaryFor(language);
     if (dict == null) return const [];
     return _withWord(dict, _normalize(word), (p) {
@@ -574,14 +596,16 @@ class HunspellChecker {
   /// und in alle geladenen Wörterbücher.
   bool addWord(String word) {
     final w = word.trim();
-    if (w.isEmpty) return false;
+    if (!SpellWords.isValidWord(w)) return false;
     final path = _wordsFile;
     if (path != null) {
       try {
         final file = File(path);
         file.parent.createSync(recursive: true);
-        file.writeAsStringSync('$w\n', mode: FileMode.append, flush: true);
-        _wordsStamp = file.lastModifiedSync();
+        file.writeAsStringSync('${SpellWords.logLine(w, DateTime.now())}\n',
+            mode: FileMode.append, flush: true);
+        // _wordsStamp bleibt: die nächste Prüfung liest die Datei neu und
+        // sieht so auch, was andere Fenster kurz davor geschrieben haben.
       } on FileSystemException {
         return false;
       }

@@ -745,6 +745,20 @@ class AppLocalizationsCs extends AppLocalizations {
   String get spellDeleteRepeated => 'Odstranit opakované slovo';
 
   @override
+  String get spellOwnWords => 'Vlastní slova';
+
+  @override
+  String get spellOwnWordsSubtitle =>
+      'Zobrazit a odebrat slova přidaná do slovníku';
+
+  @override
+  String get spellOwnWordsEmpty => 'Zatím žádná vlastní slova';
+
+  @override
+  String get spellOwnWordsSynced =>
+      'Synchronizuje se s vašimi dalšími zařízeními přes Google Drive.';
+
+  @override
   String get formatBold => 'Tučné';
 
   @override

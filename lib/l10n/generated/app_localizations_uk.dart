@@ -743,6 +743,20 @@ class AppLocalizationsUk extends AppLocalizations {
   String get spellDeleteRepeated => 'Видалити повторене слово';
 
   @override
+  String get spellOwnWords => 'Власні слова';
+
+  @override
+  String get spellOwnWordsSubtitle =>
+      'Перегляд і вилучення слів, доданих до словника';
+
+  @override
+  String get spellOwnWordsEmpty => 'Ще немає власних слів';
+
+  @override
+  String get spellOwnWordsSynced =>
+      'Синхронізується з іншими пристроями через Google Диск.';
+
+  @override
   String get formatBold => 'Жирний';
 
   @override

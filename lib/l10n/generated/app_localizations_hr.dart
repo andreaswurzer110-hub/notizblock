@@ -746,6 +746,20 @@ class AppLocalizationsHr extends AppLocalizations {
   String get spellDeleteRepeated => 'Izbriši ponovljenu riječ';
 
   @override
+  String get spellOwnWords => 'Vlastite riječi';
+
+  @override
+  String get spellOwnWordsSubtitle =>
+      'Pregled i uklanjanje riječi dodanih u rječnik';
+
+  @override
+  String get spellOwnWordsEmpty => 'Još nema vlastitih riječi';
+
+  @override
+  String get spellOwnWordsSynced =>
+      'Sinkronizira se s vašim drugim uređajima putem Google Drivea.';
+
+  @override
   String get formatBold => 'Podebljano';
 
   @override

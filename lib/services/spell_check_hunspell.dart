@@ -173,6 +173,10 @@ class HunspellSpellBackend implements SpellBackend {
   @override
   Future<bool> addWord(String word, String language) async =>
       (await _call('add', language, word)) == true;
+
+  /// Nichts zu tun: der Worker liest die Wortliste vor jeder Prüfung neu.
+  @override
+  Future<void> forgetWords(List<String> words, String language) async {}
 }
 
 /// Läuft im eigenen Isolate: hält Hunspell und beantwortet Anfragen der Reihe

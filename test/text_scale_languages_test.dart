@@ -11,9 +11,11 @@ import 'package:notizblock/providers/notes_provider.dart';
 import 'package:notizblock/providers/settings_provider.dart';
 import 'package:notizblock/screens/autopool_scan_screen.dart';
 import 'package:notizblock/screens/settings_screen.dart';
+import 'package:notizblock/screens/spell_words_screen.dart';
 import 'package:notizblock/screens/sticky_note_screen.dart';
 import 'package:notizblock/services/database_service.dart';
 import 'package:notizblock/services/spell_check_service.dart';
+import 'package:notizblock/services/spell_words.dart';
 import 'package:notizblock/widgets/autopool_table.dart';
 import 'package:notizblock/widgets/shopping_list_view.dart';
 import 'package:notizblock/widgets/text_scale.dart';
@@ -37,6 +39,9 @@ class _NoSpell implements SpellBackend {
   Future<List<String>> suggest(String w, String l) async => const [];
   @override
   Future<bool> addWord(String w, String l) async => false;
+
+  @override
+  Future<void> forgetWords(List<String> w, String l) async {}
 }
 
 /// Wie Android ab Version 14 bei 200 % (siehe text_scale_test.dart).
@@ -254,6 +259,51 @@ void main() {
         expect(tester.takeException(), isNull, reason: what);
         expect(find.text(l10n.language), findsWidgets);
         expect(find.text(l10n.spellCheck), findsOneWidget, reason: what);
+        // Zeile „Eigene Wörter“ (1.42.0) erscheint mit eingeschalteter Prüfung.
+        final settings = Provider.of<SettingsProvider>(
+            tester.element(find.byType(SettingsScreen)),
+            listen: false);
+        await tester.runAsync(() => settings.setSpellCheck(true));
+        await tester.pump(const Duration(milliseconds: 100));
+        expect(tester.takeException(), isNull, reason: what);
+        expect(find.text(l10n.spellOwnWords), findsOneWidget, reason: what);
+        await tester.runAsync(() => settings.setSpellCheck(false));
+        await tester.pumpWidget(const SizedBox());
+      });
+
+      testWidgets('$what: Eigene Wörter', (tester) async {
+        await loadFonts(tester);
+        phone(tester);
+        final dir = Directory.systemTemp.createTempSync('nb_words_');
+        SpellWords.debugDirectory = dir.path;
+        addTearDown(() {
+          SpellWords.debugDirectory = null;
+          dir.deleteSync(recursive: true);
+        });
+        // Leer: Hinweis statt Liste.
+        await tester.runAsync(() async {
+          await tester.pumpWidget(app(const SpellWordsScreen(synced: true)));
+          await Future<void>.delayed(const Duration(milliseconds: 50));
+        });
+        await tester.pump();
+        expect(tester.takeException(), isNull, reason: what);
+        expect(find.text(l10n.spellOwnWordsEmpty), findsOneWidget);
+        fullyVisible(tester, l10n.spellOwnWords, 360, reason: what);
+        // Mit Wörtern, eins davon sehr lang.
+        await tester.runAsync(() async {
+          await SpellWords.add([
+            'Ypsertal', 'Dubaro', 'ACP',
+            'Donaudampfschifffahrtsgesellschaftskapitän',
+          ]);
+          await tester.pumpWidget(const SizedBox());
+          await tester.pumpWidget(app(const SpellWordsScreen(synced: true)));
+          await Future<void>.delayed(const Duration(milliseconds: 50));
+        });
+        await tester.pump();
+        expect(tester.takeException(), isNull, reason: what);
+        expect(find.text('Ypsertal'), findsOneWidget);
+        expect(find.text(l10n.spellOwnWordsSynced), findsOneWidget);
+        expect(find.byIcon(Icons.delete_outline), findsNWidgets(4));
         await tester.pumpWidget(const SizedBox());
       });
 

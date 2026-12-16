@@ -748,6 +748,20 @@ class AppLocalizationsBg extends AppLocalizations {
   String get spellDeleteRepeated => 'Изтриване на повтарящата се дума';
 
   @override
+  String get spellOwnWords => 'Собствени думи';
+
+  @override
+  String get spellOwnWordsSubtitle =>
+      'Преглед и премахване на думи, добавени в речника';
+
+  @override
+  String get spellOwnWordsEmpty => 'Все още няма собствени думи';
+
+  @override
+  String get spellOwnWordsSynced =>
+      'Синхронизира се с другите ви устройства чрез Google Drive.';
+
+  @override
   String get formatBold => 'Удебелен';
 
   @override

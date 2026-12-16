@@ -10,6 +10,7 @@ import '../providers/notes_provider.dart';
 import '../widgets/color_picker.dart';
 import '../widgets/sheet_body.dart';
 import 'archive_screen.dart';
+import 'spell_words_screen.dart';
 import 'package:notizblock/l10n/generated/app_localizations.dart';
 import 'package:url_launcher/url_launcher.dart';
 import 'package:in_app_purchase/in_app_purchase.dart' show ProductDetails;
@@ -188,6 +189,20 @@ class _SettingsScreenState extends State<SettingsScreen> {
               value: settings.spellCheck,
               onChanged: (v) =>
                   context.read<SettingsProvider>().setSpellCheck(v),
+            ),
+          // Eigene Wörter ansehen und entfernen (seit 1.42.0).
+          if (SpellingService.instance != null && settings.spellCheck)
+            ListTile(
+              leading: const Icon(Icons.menu_book_outlined),
+              title: Text(l10n.spellOwnWords),
+              subtitle: Text(l10n.spellOwnWordsSubtitle),
+              trailing: const Icon(Icons.chevron_right),
+              onTap: () => Navigator.of(context).push(
+                MaterialPageRoute(
+                  builder: (_) =>
+                      SpellWordsScreen(synced: driveService.isSignedIn),
+                ),
+              ),
             ),
 
           const Divider(),

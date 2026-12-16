@@ -745,6 +745,20 @@ class AppLocalizationsSq extends AppLocalizations {
   String get spellDeleteRepeated => 'Fshi fjalën e përsëritur';
 
   @override
+  String get spellOwnWords => 'Fjalët e tua';
+
+  @override
+  String get spellOwnWordsSubtitle =>
+      'Shiko dhe hiq fjalët e shtuara në fjalor';
+
+  @override
+  String get spellOwnWordsEmpty => 'Ende nuk ka fjalë të shtuara';
+
+  @override
+  String get spellOwnWordsSynced =>
+      'Sinkronizohet me pajisjet e tjera përmes Google Drive.';
+
+  @override
   String get formatBold => 'Të trasha';
 
   @override

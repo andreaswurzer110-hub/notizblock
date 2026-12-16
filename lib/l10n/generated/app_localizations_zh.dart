@@ -727,6 +727,18 @@ class AppLocalizationsZh extends AppLocalizations {
   String get spellDeleteRepeated => '删除重复的词';
 
   @override
+  String get spellOwnWords => '自定义词语';
+
+  @override
+  String get spellOwnWordsSubtitle => '查看并移除已添加到词典的词语';
+
+  @override
+  String get spellOwnWordsEmpty => '还没有自定义词语';
+
+  @override
+  String get spellOwnWordsSynced => '通过 Google 云端硬盘与你的其他设备同步。';
+
+  @override
   String get formatBold => '粗体';
 
   @override

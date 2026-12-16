@@ -746,6 +746,20 @@ class AppLocalizationsRo extends AppLocalizations {
   String get spellDeleteRepeated => 'Șterge cuvântul repetat';
 
   @override
+  String get spellOwnWords => 'Cuvinte proprii';
+
+  @override
+  String get spellOwnWordsSubtitle =>
+      'Vezi și elimină cuvintele adăugate în dicționar';
+
+  @override
+  String get spellOwnWordsEmpty => 'Încă nu există cuvinte proprii';
+
+  @override
+  String get spellOwnWordsSynced =>
+      'Se sincronizează cu celelalte dispozitive prin Google Drive.';
+
+  @override
   String get formatBold => 'Aldin';
 
   @override

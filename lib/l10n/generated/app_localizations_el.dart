@@ -752,6 +752,20 @@ class AppLocalizationsEl extends AppLocalizations {
   String get spellDeleteRepeated => 'Διαγραφή επαναλαμβανόμενης λέξης';
 
   @override
+  String get spellOwnWords => 'Δικές σας λέξεις';
+
+  @override
+  String get spellOwnWordsSubtitle =>
+      'Προβολή και αφαίρεση λέξεων που προστέθηκαν στο λεξικό';
+
+  @override
+  String get spellOwnWordsEmpty => 'Δεν υπάρχουν ακόμη δικές σας λέξεις';
+
+  @override
+  String get spellOwnWordsSynced =>
+      'Συγχρονίζεται με τις άλλες συσκευές σας μέσω Google Drive.';
+
+  @override
   String get formatBold => 'Έντονα';
 
   @override

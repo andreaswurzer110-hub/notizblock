@@ -743,6 +743,20 @@ class AppLocalizationsDa extends AppLocalizations {
   String get spellDeleteRepeated => 'Slet gentaget ord';
 
   @override
+  String get spellOwnWords => 'Egne ord';
+
+  @override
+  String get spellOwnWordsSubtitle =>
+      'Se og fjern ord, du har føjet til ordbogen';
+
+  @override
+  String get spellOwnWordsEmpty => 'Ingen egne ord endnu';
+
+  @override
+  String get spellOwnWordsSynced =>
+      'Synkroniseres med dine andre enheder via Google Drive.';
+
+  @override
   String get formatBold => 'Fed';
 
   @override

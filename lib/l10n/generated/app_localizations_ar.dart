@@ -740,6 +740,20 @@ class AppLocalizationsAr extends AppLocalizations {
   String get spellDeleteRepeated => 'حذف الكلمة المكررة';
 
   @override
+  String get spellOwnWords => 'كلماتك';
+
+  @override
+  String get spellOwnWordsSubtitle =>
+      'عرض الكلمات المضافة إلى القاموس وإزالتها';
+
+  @override
+  String get spellOwnWordsEmpty => 'لا توجد كلمات مضافة بعد';
+
+  @override
+  String get spellOwnWordsSynced =>
+      'تتم المزامنة مع أجهزتك الأخرى عبر Google Drive.';
+
+  @override
   String get formatBold => 'غامق';
 
   @override

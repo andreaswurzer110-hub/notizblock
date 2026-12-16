@@ -748,6 +748,20 @@ class AppLocalizationsHu extends AppLocalizations {
   String get spellDeleteRepeated => 'Ismétlődő szó törlése';
 
   @override
+  String get spellOwnWords => 'Saját szavak';
+
+  @override
+  String get spellOwnWordsSubtitle =>
+      'A szótárba felvett szavak megtekintése és eltávolítása';
+
+  @override
+  String get spellOwnWordsEmpty => 'Még nincsenek saját szavak';
+
+  @override
+  String get spellOwnWordsSynced =>
+      'A Google Drive-on keresztül szinkronizálódik a többi eszközöddel.';
+
+  @override
   String get formatBold => 'Félkövér';
 
   @override

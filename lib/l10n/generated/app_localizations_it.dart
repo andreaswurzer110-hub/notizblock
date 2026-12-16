@@ -748,6 +748,20 @@ class AppLocalizationsIt extends AppLocalizations {
   String get spellDeleteRepeated => 'Elimina parola ripetuta';
 
   @override
+  String get spellOwnWords => 'Le tue parole';
+
+  @override
+  String get spellOwnWordsSubtitle =>
+      'Visualizza e rimuovi le parole aggiunte al dizionario';
+
+  @override
+  String get spellOwnWordsEmpty => 'Nessuna parola aggiunta';
+
+  @override
+  String get spellOwnWordsSynced =>
+      'Sincronizzate con gli altri tuoi dispositivi tramite Google Drive.';
+
+  @override
   String get formatBold => 'Grassetto';
 
   @override

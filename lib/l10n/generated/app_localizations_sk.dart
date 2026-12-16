@@ -746,6 +746,20 @@ class AppLocalizationsSk extends AppLocalizations {
   String get spellDeleteRepeated => 'Odstrániť opakované slovo';
 
   @override
+  String get spellOwnWords => 'Vlastné slová';
+
+  @override
+  String get spellOwnWordsSubtitle =>
+      'Zobraziť a odstrániť slová pridané do slovníka';
+
+  @override
+  String get spellOwnWordsEmpty => 'Zatiaľ žiadne vlastné slová';
+
+  @override
+  String get spellOwnWordsSynced =>
+      'Synchronizuje sa s vašimi ďalšími zariadeniami cez Google Drive.';
+
+  @override
   String get formatBold => 'Tučné';
 
   @override

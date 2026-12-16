@@ -1,5 +1,7 @@
 #include "spell_check.h"
 
+#include "user_dictionary.h"
+
 #include <flutter/standard_method_codec.h>
 #include <objbase.h>
 #include <wchar.h>
@@ -217,6 +219,26 @@ void SpellCheckChannel::Handle(
     const bool ok =
         checker != nullptr && !word.empty() && SUCCEEDED(checker->Add(word.c_str()));
     result->Success(EncodableValue(ok));
+    return;
+  }
+
+  // In den Einstellungen entfernte eigene Wörter (seit 1.42.0) auch aus dem
+  // Benutzerwörterbuch von Windows nehmen – als Zeile aus default.dic, nicht
+  // per ISpellChecker2::Remove (siehe user_dictionary.h). Wörter, die dort
+  // nicht stehen, stören nicht.
+  if (method == "remove") {
+    std::vector<std::wstring> list;
+    const EncodableValue* words = Arg(*args, "words");
+    const auto* items = words ? std::get_if<EncodableList>(words) : nullptr;
+    if (items != nullptr) {
+      for (const auto& item : *items) {
+        const auto* s = std::get_if<std::string>(&item);
+        if (s != nullptr && !s->empty()) list.push_back(Utf8ToWide(*s));
+      }
+    }
+    const std::wstring folder = resolved.empty() ? language : resolved;
+    result->Success(
+        EncodableValue(RemoveFromUserDictionaries(folder, list)));
     return;
   }
 

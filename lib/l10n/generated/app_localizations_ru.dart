@@ -744,6 +744,20 @@ class AppLocalizationsRu extends AppLocalizations {
   String get spellDeleteRepeated => 'Удалить повторяющееся слово';
 
   @override
+  String get spellOwnWords => 'Свои слова';
+
+  @override
+  String get spellOwnWordsSubtitle =>
+      'Просмотр и удаление слов, добавленных в словарь';
+
+  @override
+  String get spellOwnWordsEmpty => 'Пока нет своих слов';
+
+  @override
+  String get spellOwnWordsSynced =>
+      'Синхронизируется с другими устройствами через Google Диск.';
+
+  @override
   String get formatBold => 'Жирный';
 
   @override

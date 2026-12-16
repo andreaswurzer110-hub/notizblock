@@ -119,8 +119,8 @@ class GoogleDriveService {
   static const String _foldersKey = 'folders';
   static const String _foldersModifiedKey = 'folders_modified_at';
 
-  // Eigene Wörter der Rechtschreibprüfung (seit 1.41.0), Vereinigung aller
-  // Geräte – siehe SpellWords.
+  // Eigene Wörter der Rechtschreibprüfung (seit 1.41.0, Entfernen seit
+  // 1.42.0), je Wort gilt die jüngste Änderung aller Geräte – siehe SpellWords.
   static const String _spellWordsFileName = 'spell_words.json';
 
   // Historie-Aufbewahrung

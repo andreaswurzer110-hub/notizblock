@@ -746,6 +746,20 @@ class AppLocalizationsPl extends AppLocalizations {
   String get spellDeleteRepeated => 'Usuń powtórzone słowo';
 
   @override
+  String get spellOwnWords => 'Własne słowa';
+
+  @override
+  String get spellOwnWordsSubtitle =>
+      'Przeglądaj i usuwaj słowa dodane do słownika';
+
+  @override
+  String get spellOwnWordsEmpty => 'Brak własnych słów';
+
+  @override
+  String get spellOwnWordsSynced =>
+      'Synchronizowane z innymi urządzeniami przez Google Drive.';
+
+  @override
   String get formatBold => 'Pogrubienie';
 
   @override

@@ -747,6 +747,20 @@ class AppLocalizationsSr extends AppLocalizations {
   String get spellDeleteRepeated => 'Избриши поновљену реч';
 
   @override
+  String get spellOwnWords => 'Сопствене речи';
+
+  @override
+  String get spellOwnWordsSubtitle =>
+      'Преглед и уклањање речи додатих у речник';
+
+  @override
+  String get spellOwnWordsEmpty => 'Још нема сопствених речи';
+
+  @override
+  String get spellOwnWordsSynced =>
+      'Синхронизује се са осталим уређајима преко Google Drive-а.';
+
+  @override
   String get formatBold => 'Подебљано';
 
   @override
@@ -1540,6 +1554,20 @@ class AppLocalizationsSrLatn extends AppLocalizationsSr {
 
   @override
   String get spellDeleteRepeated => 'Izbriši ponovljenu reč';
+
+  @override
+  String get spellOwnWords => 'Sopstvene reči';
+
+  @override
+  String get spellOwnWordsSubtitle =>
+      'Pregled i uklanjanje reči dodatih u rečnik';
+
+  @override
+  String get spellOwnWordsEmpty => 'Još nema sopstvenih reči';
+
+  @override
+  String get spellOwnWordsSynced =>
+      'Sinhronizuje se sa ostalim uređajima preko Google Drive-a.';
 
   @override
   String get formatBold => 'Podebljano';

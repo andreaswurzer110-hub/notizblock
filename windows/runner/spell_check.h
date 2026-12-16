@@ -23,6 +23,7 @@
 //           Positionen in UTF-16-Einheiten wie Dart-Strings.
 //  suggest {language, word} -> [Vorschläge]
 //  add     {language, word} -> bool (Benutzerwörterbuch von Windows)
+//  remove  {language, words: [..]} -> int (Zeilen aus default.dic, 1.42.0)
 class SpellCheckChannel {
  public:
   explicit SpellCheckChannel(flutter::BinaryMessenger* messenger);

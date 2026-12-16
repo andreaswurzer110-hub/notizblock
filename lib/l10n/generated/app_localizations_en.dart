@@ -745,6 +745,20 @@ class AppLocalizationsEn extends AppLocalizations {
   String get spellDeleteRepeated => 'Delete repeated word';
 
   @override
+  String get spellOwnWords => 'Your words';
+
+  @override
+  String get spellOwnWordsSubtitle =>
+      'View and remove words you added to the dictionary';
+
+  @override
+  String get spellOwnWordsEmpty => 'No words added yet';
+
+  @override
+  String get spellOwnWordsSynced =>
+      'Synced with your other devices via Google Drive.';
+
+  @override
   String get formatBold => 'Bold';
 
   @override

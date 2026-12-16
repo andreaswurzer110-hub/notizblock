@@ -752,6 +752,20 @@ class AppLocalizationsFr extends AppLocalizations {
   String get spellDeleteRepeated => 'Supprimer le mot répété';
 
   @override
+  String get spellOwnWords => 'Vos mots';
+
+  @override
+  String get spellOwnWordsSubtitle =>
+      'Afficher et supprimer les mots ajoutés au dictionnaire';
+
+  @override
+  String get spellOwnWordsEmpty => 'Aucun mot ajouté pour l’instant';
+
+  @override
+  String get spellOwnWordsSynced =>
+      'Synchronisé avec vos autres appareils via Google Drive.';
+
+  @override
   String get formatBold => 'Gras';
 
   @override

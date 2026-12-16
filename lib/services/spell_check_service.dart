@@ -76,6 +76,11 @@ abstract class SpellBackend {
   bool get canAddWords;
 
   Future<bool> addWord(String word, String language);
+
+  /// Entfernte eigene Wörter vergessen (seit 1.42.0). Windows: aus dem
+  /// Benutzerwörterbuch von Windows nehmen. Hunspell liest die Wortliste
+  /// selbst neu und braucht das nicht.
+  Future<void> forgetWords(List<String> words, String language);
 }
 
 class SpellingService extends ChangeNotifier {
@@ -139,7 +144,13 @@ class SpellingService extends ChangeNotifier {
   /// kennt sie selbst; Windows kennt nur die hier aufgenommenen, deshalb
   /// filtert der Dienst sie für alle Plattformen.
   Set<String> _ownWords = const {};
-  DateTime? _ownWordsStamp;
+  String? _ownWordsStamp;
+
+  /// Entfernte eigene Wörter (seit 1.42.0) als Schlüssel
+  /// ([SpellWords.forgetKey]) → Wort, und die Entfernungen, die dieses Gerät
+  /// dem Plattformteil schon gemeldet hat (Datei, gilt über den Neustart).
+  Map<String, String> _removedWords = const {};
+  Set<String>? _forgotten;
   bool _broken = false;
 
   /// Prüfungen nacheinander, damit Ergebnisse in der Reihenfolge der
@@ -162,6 +173,7 @@ class SpellingService extends ChangeNotifier {
   Future<List<SpellIssue>?> checkText(String text, String language) async {
     if (_broken || _unsupported.contains(language)) return null;
     await _refreshOwnWords();
+    await _forgetRemoved(language);
     final paragraphs = text.split('\n');
     final local = <String, List<SpellIssue>>{};
     final missing = <String>[];
@@ -231,17 +243,41 @@ class SpellingService extends ChangeNotifier {
   /// der Plattformteil die neuen Wörter mitprüft.
   Future<void> _refreshOwnWords() async {
     try {
-      final path = await SpellWords.path();
-      if (path == null) return;
-      final file = File(path);
-      final stamp = await file.exists() ? await file.lastModified() : null;
+      final stamp = await SpellWords.stamp();
       if (stamp == null || stamp == _ownWordsStamp) return;
       _ownWordsStamp = stamp;
-      final words = await SpellWords.read();
-      if (words.length != _ownWords.length) _cache.clear();
+      final log = await SpellWords.readLog();
+      final words = SpellWords.activeWords(log);
+      if (!setEquals(words, _ownWords)) _cache.clear();
       _ownWords = words;
+      _removedWords = {
+        for (final e in log.entries)
+          if (e.value.removed) SpellWords.forgetKey(e.key, e.value.time): e.key,
+      };
     } catch (e) {
       debugPrint('Rechtschreibprüfung (eigene Wörter): $e');
+    }
+  }
+
+  /// Entfernte Wörter dem Plattformteil melden (Windows: auch Wörter, die ein
+  /// anderes Gerät entfernt hat und die hier im Windows-Wörterbuch stehen).
+  Future<void> _forgetRemoved(String language) async {
+    if (_removedWords.isEmpty) return;
+    final done = _forgotten ??= await SpellWords.readForgotten();
+    final pending = [
+      for (final key in _removedWords.keys)
+        if (!done.contains(key)) key,
+    ];
+    if (pending.isEmpty) return;
+    done.addAll(pending);
+    try {
+      await _backend.forgetWords(
+          [for (final key in pending) _removedWords[key]!]..sort(), language);
+      await SpellWords.markForgotten(pending);
+      _cache.clear();
+    } catch (e) {
+      // Nicht gemerkt: beim nächsten Start noch einmal.
+      debugPrint('Rechtschreibprüfung (Wort entfernen): $e');
     }
   }
 
@@ -305,6 +341,17 @@ class SpellingService extends ChangeNotifier {
     if (!ok) _ignored.add(word);
     _cache.clear();
     notifyListeners();
+  }
+
+  /// Eigenes Wort wieder entfernen (Einstellungen → Eigene Wörter, seit
+  /// 1.42.0); danach prüfen alle Felder neu. false = nicht gespeichert.
+  Future<bool> removeWord(String word) async {
+    final ok = await SpellWords.remove(word);
+    _ignored.remove(word);
+    _ownWordsStamp = null;
+    _cache.clear();
+    notifyListeners();
+    return ok;
   }
 
   /// Wort bis zum Beenden der App nicht mehr unterstreichen.
@@ -398,7 +445,15 @@ class WindowsSpellBackend implements SpellBackend {
       'language': language,
       'word': word,
     });
-    final saved = await SpellWords.append([word]);
+    final saved = await SpellWords.add([word]);
     return (ok ?? false) || saved;
+  }
+
+  @override
+  Future<void> forgetWords(List<String> words, String language) async {
+    await _channel.invokeMethod<int>('remove', {
+      'language': language,
+      'words': words,
+    });
   }
 }
