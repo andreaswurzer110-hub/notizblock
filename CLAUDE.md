@@ -122,7 +122,11 @@ Vollständige alte Fassung dieser Datei: `docs/archiv/CLAUDE.md.vollstaendig-202
   „rechtschreibung“, „falsh“ unterwellt, nur `de_AT` entpackt, langes Drücken → „Fehl / Fehler / Fehle /
   Fehlt“, ⋮ → „Zum Wörterbuch hinzufügen“ (schreibt `files/spell_words.txt`, Linie weg), Vorschlag
   „Notizblock“ ersetzt. Windows bleibt 1.39.0, Linux 1.40.0 (der Codec ändert dort nichts am
-  Ergebnis, kommt mit dem nächsten Linux-Release).
+  Ergebnis, kommt mit dem nächsten Linux-Release). Release-APK (x64) startet und unterwellt, alle 421
+  Tests grün. **Ausgeliefert 2026-12-16 auf Andis Wort („Ja, hochladen“):** Commit `197b0c3`, Play
+  **interner Test** (`+14001`, Tag `v1.40.1.0`, AAB 102,6 MB statt 77 MB, Store-Upload-Lauf grün).
+  Die Wörterbücher sind in `.gitattributes` als `-text` markiert (keine Zeilenend-Umwandlung).
+  Offen: Andis Test am Handy mit seiner Tastatur; Play-Produktion auf sein Wort.
 
 - **1.40.0 (2026-12-15) – Rechtschreibprüfung auch unter Linux, nur Linux.** Andi nach 1.39.0
   („Auch für Linux bauen“). Hunspell per `dart:ffi` (`lib/services/hunspell.dart`) in einem eigenen
