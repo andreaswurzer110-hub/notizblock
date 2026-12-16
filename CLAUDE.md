@@ -105,6 +105,25 @@ Vollständige alte Fassung dieser Datei: `docs/archiv/CLAUDE.md.vollstaendig-202
 
 ## Offen fürs nächste Release
 
+- **1.40.1 (2026-12-16) – nur Android: Rechtschreibprüfung mit Hunspell statt Gboard.** Andi nach
+  1.39.0 am Handy: „da wird nichts unterwellt“ (Schalter an, Phone-Connect-Tastatur). Ursache im
+  Emulator nachgestellt: Gboards Prüfung antwortet nur, solange Gboard die aktive Tastatur ist
+  („Failed to reset decoder“), Flutter zeigt den Schalter trotzdem. Jetzt wie unter Linux: Hunspell
+  1.7.2 (`android/app/src/main/cpp`, Gradle `externalNativeBuild`), 27 Wörterbücher im APK
+  (`assets/hunspell`, aus den Ubuntu-22.04-Paketen des Snap-Baus, Lizenzen in
+  `assets/hunspell-lizenzen`, APK ~28 MB größer), entpackt wird nur das der App-Sprache
+  (`SpellDictionaries.kt`). `g_convert` durch `SingleByteCodec` ersetzt (am Handy gibt es kein glib),
+  `spell_check_linux.dart` heißt jetzt `spell_check_hunspell.dart` (`HunspellSpellBackend`), der
+  Gboard-Teil ist weg. Details README „Rechtschreibprüfung“. Andi wählte „fest einbauen“ statt
+  Wörterbuch bei Bedarf laden. Geprüft: `test/spell_check_hunspell_test.dart` in WSL (19 Fälle mit
+  echtem Hunspell: Entpacken wie am Handy, alle 27 Wörterbücher laden und finden Unsinn, el/pl/sl über
+  den neuen Codec), neuer Handy-Test „Zum Wörterbuch hinzufügen“ bei 1,5-facher Schrift; **Emulator**
+  (Profil-x64, read-only) **mit eigener Tastatur** (`at.aw.tastatur`): genau „Fehlr“, „Notitzblock“,
+  „rechtschreibung“, „falsh“ unterwellt, nur `de_AT` entpackt, langes Drücken → „Fehl / Fehler / Fehle /
+  Fehlt“, ⋮ → „Zum Wörterbuch hinzufügen“ (schreibt `files/spell_words.txt`, Linie weg), Vorschlag
+  „Notizblock“ ersetzt. Windows bleibt 1.39.0, Linux 1.40.0 (der Codec ändert dort nichts am
+  Ergebnis, kommt mit dem nächsten Linux-Release).
+
 - **1.40.0 (2026-12-15) – Rechtschreibprüfung auch unter Linux, nur Linux.** Andi nach 1.39.0
   („Auch für Linux bauen“). Hunspell per `dart:ffi` (`lib/services/hunspell.dart`) in einem eigenen
   Isolate (`spell_check_linux.dart`); libhunspell aus der gnome-42-2204-Laufzeit, **Wörterbücher im Snap**

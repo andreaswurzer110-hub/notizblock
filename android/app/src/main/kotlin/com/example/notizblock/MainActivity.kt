@@ -128,6 +128,8 @@ class MainActivity : FlutterActivity() {
                 else -> result.notImplemented()
             }
         }
+
+        SpellDictionaries(applicationContext).register(flutterEngine.dartExecutor.binaryMessenger)
     }
 
     // ------------------------------------------------------- Autopool-Scanner: Foto

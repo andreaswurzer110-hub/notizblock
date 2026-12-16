@@ -8,7 +8,7 @@ import 'package:notizblock/services/spell_check_service.dart';
 import 'package:notizblock/widgets/formatted_text_controller.dart';
 import 'package:notizblock/widgets/note_context_menu.dart';
 
-/// Ersatz für die Windows-/Android-Prüfung: kennt ein paar falsche Wörter –
+/// Ersatz für die echte Prüfung (Windows, Hunspell): kennt ein paar falsche Wörter –
 /// die zwei aus Andis Beispielsatz, die auch der Windows-Editor unterwellt.
 class FakeSpellBackend implements SpellBackend {
   FakeSpellBackend({this.canAdd = true});
@@ -283,6 +283,29 @@ void main() {
       expect(c.selection, TextSelection.collapsed(offset: start + 10));
       await tester.pump(FormattedTextController.spellDelay * 2);
       expect(c.spellIssues, hasLength(1));
+    }, variant: TargetPlatformVariant.only(TargetPlatform.android));
+
+    testWidgets('Handy: Zum Wörterbuch hinzufügen (seit 1.40.1)',
+        (tester) async {
+      tester.view.physicalSize = const Size(1080, 2340);
+      tester.view.devicePixelRatio = 3.0;
+      addTearDown(tester.view.reset);
+      final (c, backend) =
+          await pumpField(tester, scaler: const TextScaler.linear(1.5));
+      await tester
+          .longPressAt(wordCenter(tester, andi.indexOf('rechtschreibung') + 4));
+      await tester.pumpAndSettle();
+      // Bei großer Schrift steckt der Eintrag hinter „⋮“.
+      if (find.text('Zum Wörterbuch hinzufügen').evaluate().isEmpty) {
+        await tester.tap(find.byIcon(Icons.more_vert));
+        await tester.pumpAndSettle();
+      }
+      await tester.tap(find.text('Zum Wörterbuch hinzufügen'));
+      await tester.pumpAndSettle();
+      expect(backend.added, {'rechtschreibung'});
+      expect(c.text, andi);
+      expect(c.spellIssues.map((i) => andi.substring(i.start, i.end)),
+          ['Notitzblock']);
     }, variant: TargetPlatformVariant.only(TargetPlatform.android));
 
     testWidgets('PC: Rechtsklick zeigt Vorschläge, Wörterbuch, Ignorieren',

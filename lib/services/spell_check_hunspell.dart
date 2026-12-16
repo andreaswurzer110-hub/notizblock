@@ -2,31 +2,74 @@ import 'dart:async';
 import 'dart:isolate';
 
 import 'package:flutter/foundation.dart';
+import 'package:flutter/services.dart';
 import 'package:path/path.dart' as p;
 import 'package:path_provider/path_provider.dart';
 
 import 'hunspell.dart';
 import 'spell_check_service.dart';
 
-/// Linux: Hunspell (siehe `hunspell.dart`) in einem eigenen Isolate, damit
-/// Laden und Vorschläge das Tippen nicht aufhalten. Jeder Prozess (Hauptfenster,
-/// jeder Notizzettel) hat seinen eigenen; die Wortliste „Zum Wörterbuch
-/// hinzufügen“ teilen sie sich über `spell_words.txt` im App-Ordner.
-class LinuxSpellBackend implements SpellBackend {
+/// Wörterbücher, die erst bei Bedarf als Datei bereitgestellt werden
+/// (Android: im APK, siehe `SpellDictionaries.kt`).
+abstract class DictionaryAssets {
+  /// Ordner, in den entpackt wird, und alle vorhandenen Namen (`de_AT`, …).
+  Future<({String dir, List<String> names})> list();
+
+  /// Sorgt dafür, dass `<dir>/<name>.aff` und `.dic` da sind.
+  Future<bool> extract(String name);
+}
+
+/// Android: Kanal `at.aw.notizblock/hunspell` (`SpellDictionaries.kt`).
+class AndroidDictionaryAssets implements DictionaryAssets {
+  const AndroidDictionaryAssets();
+
+  static const _channel = MethodChannel('at.aw.notizblock/hunspell');
+
+  @override
+  Future<({String dir, List<String> names})> list() async {
+    final r = await _channel.invokeMapMethod<String, Object?>('list');
+    return (
+      dir: r?['dir'] as String? ?? '',
+      names: [for (final n in (r?['names'] as List?) ?? const []) n as String],
+    );
+  }
+
+  @override
+  Future<bool> extract(String name) async =>
+      await _channel.invokeMethod<bool>('extract', name) ?? false;
+}
+
+/// Hunspell (siehe `hunspell.dart`) in einem eigenen Isolate, damit Laden und
+/// Vorschläge das Tippen nicht aufhalten. Linux (seit 1.40.0): Wörterbücher
+/// im Snap. Android (seit 1.40.1): Wörterbücher im APK über [DictionaryAssets],
+/// entpackt wird nur das gerade gebrauchte.
+///
+/// Jeder Prozess (Hauptfenster, jeder Notizzettel) hat seinen eigenen; die
+/// Wortliste „Zum Wörterbuch hinzufügen“ teilen sie sich über
+/// `spell_words.txt` im App-Ordner.
+class HunspellSpellBackend implements SpellBackend {
   /// [wordsFile]: eigene Wortliste; ohne Angabe `spell_words.txt` im
-  /// App-Ordner (Tests geben eine eigene an).
-  LinuxSpellBackend({String? wordsFile, List<String>? directories})
+  /// App-Ordner (Tests geben eine eigene an). [directories]: wo Wörterbücher
+  /// liegen (Linux). [assets]: Wörterbücher, die erst entpackt werden.
+  HunspellSpellBackend(
+      {String? wordsFile, List<String>? directories, DictionaryAssets? assets})
       : _wordsFile = wordsFile,
-        _directories = directories;
+        _directories = directories,
+        _assets = assets;
 
   /// Gibt es libhunspell? Sonst bleibt die Einstellung ausgeblendet.
   static bool get libraryAvailable => openHunspellLibrary() != null;
 
   final String? _wordsFile;
   final List<String>? _directories;
+  final DictionaryAssets? _assets;
   Future<SendPort>? _worker;
   final Map<int, Completer<Object?>> _pending = {};
   int _nextId = 0;
+
+  /// Nur mit [_assets]: alle Namen und die schon bereitgestellten Sprachen.
+  List<String> _assetNames = const [];
+  final Map<String, Future<void>> _prepared = {};
 
   @override
   bool get canAddWords => true;
@@ -40,6 +83,15 @@ class LinuxSpellBackend implements SpellBackend {
       } catch (e) {
         debugPrint('Rechtschreibprüfung: kein App-Ordner ($e)');
       }
+    }
+    Map<String, String>? dictionaries;
+    final assets = _assets;
+    if (assets != null) {
+      final found = await assets.list();
+      _assetNames = found.names;
+      dictionaries = {
+        for (final n in found.names) n: p.join(found.dir, n),
+      };
     }
     final replies = ReceivePort();
     final ready = Completer<SendPort>();
@@ -59,14 +111,33 @@ class LinuxSpellBackend implements SpellBackend {
     });
     await Isolate.spawn(
       _workerMain,
-      [replies.sendPort, words, _directories],
+      [replies.sendPort, words, _directories, dictionaries],
       debugName: 'Rechtschreibprüfung',
     );
     return ready.future;
   }
 
+  /// Wörterbuch der Sprache entpacken, bevor der Arbeiter es lädt. Dieselbe
+  /// Wahl wie im Arbeiter (`pickDictionary` über dieselben Namen).
+  Future<void> _prepare(String language) {
+    final assets = _assets;
+    if (assets == null) return Future<void>.value();
+    return _prepared[language] ??= () async {
+      final name = pickDictionary(language, _assetNames);
+      if (name != null && !await assets.extract(name)) {
+        throw StateError('Wörterbuch $name nicht entpackt');
+      }
+    }()
+        .catchError((Object e) {
+      // Beim nächsten Mal neu versuchen.
+      _prepared.remove(language);
+      throw e;
+    });
+  }
+
   Future<Object?> _call(String op, String language, Object payload) async {
     final port = await (_worker ??= _start());
+    if (op != 'add') await _prepare(language);
     final id = _nextId++;
     final c = Completer<Object?>();
     _pending[id] = c;
@@ -105,6 +176,7 @@ void _workerMain(List<Object?> args) {
   final reply = args[0] as SendPort;
   final wordsFile = args[1] as String?;
   final directories = (args[2] as List?)?.cast<String>();
+  final dictionaries = (args[3] as Map?)?.cast<String, String>();
   final port = ReceivePort();
   reply.send(port.sendPort);
   HunspellChecker? checker;
@@ -116,7 +188,9 @@ void _workerMain(List<Object?> args) {
       if (!opened) {
         opened = true;
         checker = HunspellChecker.open(
-            wordsFile: wordsFile, directories: directories);
+            wordsFile: wordsFile,
+            directories: directories,
+            dictionaries: dictionaries);
       }
       final h = checker;
       final op = m[1] as String;

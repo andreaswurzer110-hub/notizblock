@@ -5,15 +5,15 @@ import 'dart:ui' as ui;
 import 'package:flutter/foundation.dart';
 import 'package:flutter/services.dart';
 
-import 'spell_check_linux.dart';
+import 'spell_check_hunspell.dart';
 
 /// Rechtschreibprüfung (seit 1.39.0): Windows nimmt die Prüfung von Windows
 /// selbst (dieselbe wie im Windows-Editor, `windows/runner/spell_check.cpp`),
-/// Android die Rechtschreibprüfung des Handys (Flutter-Kanal
-/// `SpellCheck.initiateSpellCheck`, meist die von Gboard), Linux seit 1.40.0
-/// Hunspell mit den Wörterbüchern im Snap (`hunspell.dart`). Fehlt die
-/// Prüfung, ist [SpellingService.instance] null und die Einstellung
-/// ausgeblendet.
+/// Linux (seit 1.40.0) und Android (seit 1.40.1) Hunspell mit eigenen
+/// Wörterbüchern (`hunspell.dart`, `spell_check_hunspell.dart`). Android nahm
+/// in 1.39.0 die Prüfung von Gboard – die antwortet aber nur, solange Gboard
+/// die aktive Tastatur ist. Fehlt die Prüfung, ist [SpellingService.instance]
+/// null und die Einstellung ausgeblendet.
 ///
 /// Geprüft wird absatzweise mit Zwischenspeicher: Beim Tippen wird nur der
 /// geänderte Absatz neu geprüft.
@@ -26,7 +26,6 @@ class SpellIssue {
     this.end, {
     this.replacement,
     this.deleteWord = false,
-    this.suggestions,
   });
 
   final int start;
@@ -38,15 +37,11 @@ class SpellIssue {
   /// Windows: doppeltes Wort – der Vorschlag ist Löschen.
   final bool deleteWord;
 
-  /// Android liefert die Vorschläge gleich mit.
-  final List<String>? suggestions;
-
   SpellIssue shifted(int delta) => delta == 0
       ? this
       : SpellIssue(start + delta, end + delta,
           replacement: replacement,
-          deleteWord: deleteWord,
-          suggestions: suggestions);
+          deleteWord: deleteWord);
 
   bool contains(int offset) => start <= offset && offset <= end;
 
@@ -110,12 +105,12 @@ class SpellingService extends ChangeNotifier {
     // ohne diese Ausnahme hingen in jedem Widget-Test Timer der Prüfung.
     if (Platform.environment.containsKey('FLUTTER_TEST')) return null;
     if (Platform.isWindows) return SpellingService(WindowsSpellBackend());
-    if (Platform.isAndroid &&
-        ui.PlatformDispatcher.instance.nativeSpellCheckServiceDefined) {
-      return SpellingService(AndroidSpellBackend());
+    if (Platform.isAndroid && HunspellSpellBackend.libraryAvailable) {
+      return SpellingService(
+          HunspellSpellBackend(assets: const AndroidDictionaryAssets()));
     }
-    if (Platform.isLinux && LinuxSpellBackend.libraryAvailable) {
-      return SpellingService(LinuxSpellBackend());
+    if (Platform.isLinux && HunspellSpellBackend.libraryAvailable) {
+      return SpellingService(HunspellSpellBackend());
     }
     return null;
   }
@@ -131,8 +126,8 @@ class SpellingService extends ChangeNotifier {
   final Set<String> _unsupported = {};
   bool _broken = false;
 
-  /// Prüfungen nacheinander: Android bricht eine zweite gleichzeitige Anfrage
-  /// ab („canceled due to pending request“).
+  /// Prüfungen nacheinander, damit Ergebnisse in der Reihenfolge der
+  /// Änderungen ankommen.
   Future<void> _queue = Future<void>.value();
 
   /// Größe eines Aufrufs: lange Notizen in Häppchen, damit das Fenster
@@ -241,7 +236,6 @@ class SpellingService extends ChangeNotifier {
     if (issue.replacement != null && issue.replacement!.isNotEmpty) {
       return [issue.replacement!];
     }
-    if (issue.suggestions != null) return issue.suggestions;
     return _suggestions[_key(language, word)];
   }
 
@@ -364,70 +358,4 @@ class WindowsSpellBackend implements SpellBackend {
     });
     return ok ?? false;
   }
-}
-
-/// Android: Rechtschreibprüfung des Handys (Einstellungen → Sprache →
-/// Rechtschreibprüfung, meist Gboard). Wörter aufnehmen kann eine App dort
-/// nicht – Gboard lernt sie beim Tippen.
-class AndroidSpellBackend implements SpellBackend {
-  @override
-  bool get canAddWords => false;
-
-  static ui.Locale _locale(String tag) {
-    final parts = tag.split('-');
-    if (parts.length >= 3) {
-      return ui.Locale.fromSubtags(
-          languageCode: parts[0], scriptCode: parts[1], countryCode: parts[2]);
-    }
-    if (parts.length == 2) {
-      return parts[1].length == 4
-          ? ui.Locale.fromSubtags(languageCode: parts[0], scriptCode: parts[1])
-          : ui.Locale(parts[0], parts[1]);
-    }
-    return ui.Locale(tag);
-  }
-
-  @override
-  Future<List<List<SpellIssue>>?> check(
-      List<String> paragraphs, String language) async {
-    final joined = paragraphs.join('\n');
-    // Je Aufruf ein eigener Dienst: der von Flutter mischt sonst Ergebnisse
-    // früherer Texte hinein.
-    final spans = await DefaultSpellCheckService()
-        .fetchSpellCheckSuggestions(_locale(language), joined);
-    if (spans == null) throw StateError('Prüfung abgebrochen');
-    final starts = <int>[];
-    var offset = 0;
-    for (final p in paragraphs) {
-      starts.add(offset);
-      offset += p.length + 1;
-    }
-    final out = [for (final _ in paragraphs) <SpellIssue>[]];
-    for (final span in spans) {
-      final s = span.range.start, e = span.range.end;
-      if (s < 0 || e <= s || e > joined.length) continue;
-      // Absatz finden, in dem das Wort liegt.
-      var k = starts.length - 1;
-      while (k > 0 && starts[k] > s) {
-        k--;
-      }
-      final local = s - starts[k];
-      final localEnd = e - starts[k];
-      if (localEnd > paragraphs[k].length) continue;
-      out[k].add(SpellIssue(local, localEnd,
-          suggestions: List.unmodifiable(span.suggestions.take(6))));
-    }
-    return out;
-  }
-
-  @override
-  Future<List<String>> suggest(String word, String language) async {
-    final spans = await DefaultSpellCheckService()
-        .fetchSpellCheckSuggestions(_locale(language), word);
-    if (spans == null || spans.isEmpty) return const [];
-    return spans.first.suggestions.take(6).toList();
-  }
-
-  @override
-  Future<bool> addWord(String word, String language) async => false;
 }

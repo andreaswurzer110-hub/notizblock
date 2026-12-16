@@ -4,14 +4,18 @@ import 'dart:io';
 
 import 'package:ffi/ffi.dart';
 
-/// Rechtschreibprüfung unter Linux (seit 1.40.0): Hunspell, dieselbe Prüfung
-/// wie in LibreOffice, Firefox und GNOME. Die Bibliothek bringt die
-/// GNOME-Laufzeit des Snaps mit (`gnome-42-2204`), die Wörterbücher liegen im
-/// Snap unter `$SNAP/usr/share/hunspell` (Teil `woerterbuecher` in
-/// `snap/snapcraft.yaml`). Ein Snap darf die Wörterbücher des Systems nicht
-/// lesen (dafür bräuchte es eine Store-Freigabe).
+/// Rechtschreibprüfung mit Hunspell, dieselbe Prüfung wie in LibreOffice,
+/// Firefox und GNOME.
+/// - Linux (seit 1.40.0): Die Bibliothek bringt die GNOME-Laufzeit des Snaps
+///   mit (`gnome-42-2204`), die Wörterbücher liegen im Snap unter
+///   `$SNAP/usr/share/hunspell` (Teil `woerterbuecher` in
+///   `snap/snapcraft.yaml`). Ein Snap darf die Wörterbücher des Systems nicht
+///   lesen (dafür bräuchte es eine Store-Freigabe).
+/// - Android (seit 1.40.1): `libhunspell.so` wird aus
+///   `android/app/src/main/cpp` gebaut, die Wörterbücher liegen im APK
+///   (`assets/hunspell`, dieselben wie im Snap).
 ///
-/// Bewusst ohne Flutter: läuft im eigenen Isolate (`spell_check_linux.dart`),
+/// Bewusst ohne Flutter: läuft im eigenen Isolate (`spell_check_hunspell.dart`),
 /// weil das Laden eines Wörterbuchs bis ~170 ms dauert (Griechisch) und
 /// Vorschläge spürbar rechnen.
 
@@ -172,6 +176,13 @@ Map<String, String> scanDictionaries(List<String> directories) {
 
 /// libhunspell öffnen oder null (nicht installiert).
 DynamicLibrary? openHunspellLibrary([Map<String, String>? environment]) {
+  if (Platform.isAndroid) {
+    try {
+      return DynamicLibrary.open('libhunspell.so');
+    } on ArgumentError {
+      return null;
+    }
+  }
   final env = environment ?? Platform.environment;
   final snap = env['SNAP'];
   for (final name in [
@@ -205,28 +216,113 @@ typedef _FreeListN = Void Function(
     Pointer<Void>, Pointer<Pointer<Pointer<Uint8>>>, Int32);
 typedef _FreeListD = void Function(
     Pointer<Void>, Pointer<Pointer<Pointer<Uint8>>>, int);
-typedef _ConvertN = Pointer<Uint8> Function(Pointer<Uint8>, IntPtr,
-    Pointer<Utf8>, Pointer<Utf8>, Pointer<Void>, Pointer<Void>, Pointer<Void>);
-typedef _ConvertD = Pointer<Uint8> Function(Pointer<Uint8>, int, Pointer<Utf8>,
-    Pointer<Utf8>, Pointer<Void>, Pointer<Void>, Pointer<Void>);
-typedef _FreeN = Void Function(Pointer<Void>);
-typedef _FreeD = void Function(Pointer<Void>);
+
+/// Zeichen für die Bytes 0xA0–0xFF der Einbyte-Zeichensätze, die die
+/// mitgelieferten Wörterbücher brauchen (el: ISO8859-7, pl/sl: ISO8859-2).
+/// Darunter ist Byte = Zeichen. Bis 1.40.0 rechnete glib um (`g_convert`),
+/// das gibt es am Handy nicht.
+const Map<String, List<int>> _singleByteTables = {
+  'ISO88592': [
+    0x00A0, 0x0104, 0x02D8, 0x0141, 0x00A4, 0x013D, 0x015A, 0x00A7,
+    0x00A8, 0x0160, 0x015E, 0x0164, 0x0179, 0x00AD, 0x017D, 0x017B,
+    0x00B0, 0x0105, 0x02DB, 0x0142, 0x00B4, 0x013E, 0x015B, 0x02C7,
+    0x00B8, 0x0161, 0x015F, 0x0165, 0x017A, 0x02DD, 0x017E, 0x017C,
+    0x0154, 0x00C1, 0x00C2, 0x0102, 0x00C4, 0x0139, 0x0106, 0x00C7,
+    0x010C, 0x00C9, 0x0118, 0x00CB, 0x011A, 0x00CD, 0x00CE, 0x010E,
+    0x0110, 0x0143, 0x0147, 0x00D3, 0x00D4, 0x0150, 0x00D6, 0x00D7,
+    0x0158, 0x016E, 0x00DA, 0x0170, 0x00DC, 0x00DD, 0x0162, 0x00DF,
+    0x0155, 0x00E1, 0x00E2, 0x0103, 0x00E4, 0x013A, 0x0107, 0x00E7,
+    0x010D, 0x00E9, 0x0119, 0x00EB, 0x011B, 0x00ED, 0x00EE, 0x010F,
+    0x0111, 0x0144, 0x0148, 0x00F3, 0x00F4, 0x0151, 0x00F6, 0x00F7,
+    0x0159, 0x016F, 0x00FA, 0x0171, 0x00FC, 0x00FD, 0x0163, 0x02D9,
+  ],
+  'ISO88597': [
+    0x00A0, 0x2018, 0x2019, 0x00A3, 0x20AC, 0x20AF, 0x00A6, 0x00A7,
+    0x00A8, 0x00A9, 0x037A, 0x00AB, 0x00AC, 0x00AD, 0xFFFD, 0x2015,
+    0x00B0, 0x00B1, 0x00B2, 0x00B3, 0x0384, 0x0385, 0x0386, 0x00B7,
+    0x0388, 0x0389, 0x038A, 0x00BB, 0x038C, 0x00BD, 0x038E, 0x038F,
+    0x0390, 0x0391, 0x0392, 0x0393, 0x0394, 0x0395, 0x0396, 0x0397,
+    0x0398, 0x0399, 0x039A, 0x039B, 0x039C, 0x039D, 0x039E, 0x039F,
+    0x03A0, 0x03A1, 0xFFFD, 0x03A3, 0x03A4, 0x03A5, 0x03A6, 0x03A7,
+    0x03A8, 0x03A9, 0x03AA, 0x03AB, 0x03AC, 0x03AD, 0x03AE, 0x03AF,
+    0x03B0, 0x03B1, 0x03B2, 0x03B3, 0x03B4, 0x03B5, 0x03B6, 0x03B7,
+    0x03B8, 0x03B9, 0x03BA, 0x03BB, 0x03BC, 0x03BD, 0x03BE, 0x03BF,
+    0x03C0, 0x03C1, 0x03C2, 0x03C3, 0x03C4, 0x03C5, 0x03C6, 0x03C7,
+    0x03C8, 0x03C9, 0x03CA, 0x03CB, 0x03CC, 0x03CD, 0x03CE, 0xFFFD,
+  ],
+  'ISO885915': [
+    0x00A0, 0x00A1, 0x00A2, 0x00A3, 0x20AC, 0x00A5, 0x0160, 0x00A7,
+    0x0161, 0x00A9, 0x00AA, 0x00AB, 0x00AC, 0x00AD, 0x00AE, 0x00AF,
+    0x00B0, 0x00B1, 0x00B2, 0x00B3, 0x017D, 0x00B5, 0x00B6, 0x00B7,
+    0x017E, 0x00B9, 0x00BA, 0x00BB, 0x0152, 0x0153, 0x0178, 0x00BF,
+    0x00C0, 0x00C1, 0x00C2, 0x00C3, 0x00C4, 0x00C5, 0x00C6, 0x00C7,
+    0x00C8, 0x00C9, 0x00CA, 0x00CB, 0x00CC, 0x00CD, 0x00CE, 0x00CF,
+    0x00D0, 0x00D1, 0x00D2, 0x00D3, 0x00D4, 0x00D5, 0x00D6, 0x00D7,
+    0x00D8, 0x00D9, 0x00DA, 0x00DB, 0x00DC, 0x00DD, 0x00DE, 0x00DF,
+    0x00E0, 0x00E1, 0x00E2, 0x00E3, 0x00E4, 0x00E5, 0x00E6, 0x00E7,
+    0x00E8, 0x00E9, 0x00EA, 0x00EB, 0x00EC, 0x00ED, 0x00EE, 0x00EF,
+    0x00F0, 0x00F1, 0x00F2, 0x00F3, 0x00F4, 0x00F5, 0x00F6, 0x00F7,
+    0x00F8, 0x00F9, 0x00FA, 0x00FB, 0x00FC, 0x00FD, 0x00FE, 0x00FF,
+  ],
+};
+
+/// Einbyte-Zeichensatz ↔ Text.
+class SingleByteCodec {
+  SingleByteCodec._(List<int> high) {
+    for (var i = 0; i < 0x100; i++) {
+      final c = i < 0xA0 ? i : high[i - 0xA0];
+      _chars[i] = c;
+      if (c != 0xFFFD) _bytes.putIfAbsent(c, () => i);
+    }
+  }
+
+  final List<int> _chars = List<int>.filled(0x100, 0);
+  final Map<int, int> _bytes = {};
+
+  static final Map<String, SingleByteCodec?> _cache = {};
+
+  /// Codec zum Namen aus der `.aff` (`ISO8859-2`, `iso-8859-7`, …) oder null.
+  static SingleByteCodec? forName(String name) {
+    final key = name.toUpperCase().replaceAll(RegExp('[^A-Z0-9]'), '');
+    return _cache.putIfAbsent(key, () {
+      if (key == 'ISO88591' || key == 'LATIN1') {
+        return SingleByteCodec._(List<int>.generate(0x60, (i) => 0xA0 + i));
+      }
+      final table = _singleByteTables[key];
+      return table == null ? null : SingleByteCodec._(table);
+    });
+  }
+
+  /// null, wenn ein Zeichen fehlt (griechisches Wort, polnisches Wörterbuch).
+  List<int>? encode(String text) {
+    final out = <int>[];
+    for (final r in text.runes) {
+      final b = _bytes[r];
+      if (b == null || b == 0) return null;
+      out.add(b);
+    }
+    return out;
+  }
+
+  String decode(List<int> bytes) =>
+      String.fromCharCodes([for (final b in bytes) _chars[b & 0xFF]]);
+}
 
 class _Dictionary {
   _Dictionary(this.handle, String encoding)
-      : encoding = _codeset(encoding),
-        isUtf8 = _codeset(encoding) == 'UTF-8';
+      : isUtf8 = _isUtf8(encoding),
+        codec = _isUtf8(encoding) ? null : SingleByteCodec.forName(encoding);
 
   final Pointer<Void> handle;
-  final String encoding;
   final bool isUtf8;
 
-  /// Hunspell meldet manche Zeichensätze anders, als iconv sie kennt.
-  static String _codeset(String name) {
+  /// null bei UTF-8 und bei unbekanntem Zeichensatz (dann gilt jedes Wort als
+  /// richtig – lieber nichts unterstreichen als alles).
+  final SingleByteCodec? codec;
+
+  static bool _isUtf8(String name) {
     final n = name.trim().toUpperCase();
-    if (n == 'UTF-8' || n == 'UTF8') return 'UTF-8';
-    if (n.startsWith('MICROSOFT-CP')) return 'CP${n.substring(12)}';
-    return n;
+    return n == 'UTF-8' || n == 'UTF8';
   }
 }
 
@@ -243,12 +339,19 @@ class HunspellChecker {
         _freeList =
             lib.lookupFunction<_FreeListN, _FreeListD>('Hunspell_free_list');
 
-  /// null, wenn libhunspell fehlt.
-  static HunspellChecker? open({String? wordsFile, List<String>? directories}) {
+  /// null, wenn libhunspell fehlt. [dictionaries] (Name → Pfad ohne Endung)
+  /// statt einer Suche in [directories]: am Handy, wo die Dateien erst bei
+  /// Bedarf entpackt werden.
+  static HunspellChecker? open(
+      {String? wordsFile,
+      List<String>? directories,
+      Map<String, String>? dictionaries}) {
     final lib = openHunspellLibrary();
     if (lib == null) return null;
     return HunspellChecker._(
-        lib, scanDictionaries(directories ?? hunspellDirectories()), wordsFile);
+        lib,
+        dictionaries ?? scanDictionaries(directories ?? hunspellDirectories()),
+        wordsFile);
   }
 
   final Map<String, String> _dictionaries;
@@ -259,8 +362,6 @@ class HunspellChecker {
   final _EncodingN _encoding;
   final _SuggestD _suggest;
   final _FreeListD _freeList;
-  _ConvertD? _convert;
-  _FreeD? _gFree;
 
   /// Je Sprache das geladene Wörterbuch (null = keins vorhanden).
   final Map<String, _Dictionary?> _byLanguage = {};
@@ -404,56 +505,38 @@ class HunspellChecker {
   /// nicht darstellbar ist.
   T? _withWord<T>(
       _Dictionary dict, String word, T Function(Pointer<Uint8>) body) {
-    final utf8Word = word.toNativeUtf8();
+    final List<int>? bytes;
+    if (dict.isUtf8) {
+      bytes = utf8.encode(word);
+    } else {
+      bytes = dict.codec?.encode(word);
+    }
+    if (bytes == null) return null;
+    final native = malloc<Uint8>(bytes.length + 1);
     try {
-      if (dict.isUtf8) return body(utf8Word.cast<Uint8>());
-      final converted =
-          _gConvert(utf8Word.cast<Uint8>(), dict.encoding, 'UTF-8');
-      if (converted == nullptr) return null;
-      try {
-        return body(converted);
-      } finally {
-        _gFree!(converted.cast<Void>());
-      }
+      native.asTypedList(bytes.length).setAll(0, bytes);
+      native[bytes.length] = 0;
+      return body(native);
     } finally {
-      malloc.free(utf8Word);
+      malloc.free(native);
     }
   }
 
   String? _decode(_Dictionary dict, Pointer<Uint8> s) {
     if (s == nullptr) return null;
-    if (dict.isUtf8) return _cString(s);
-    final converted = _gConvert(s, 'UTF-8', dict.encoding);
-    if (converted == nullptr) return null;
-    try {
-      return _cString(converted);
-    } finally {
-      _gFree!(converted.cast<Void>());
-    }
+    final bytes = _cBytes(s);
+    if (dict.isUtf8) return utf8.decode(bytes, allowMalformed: true);
+    return dict.codec?.decode(bytes);
   }
 
-  Pointer<Uint8> _gConvert(Pointer<Uint8> text, String to, String from) {
-    if (_convert == null) {
-      final glib = DynamicLibrary.open('libglib-2.0.so.0');
-      _convert = glib.lookupFunction<_ConvertN, _ConvertD>('g_convert');
-      _gFree = glib.lookupFunction<_FreeN, _FreeD>('g_free');
-    }
-    final toPtr = to.toNativeUtf8();
-    final fromPtr = from.toNativeUtf8();
-    try {
-      return _convert!(text, -1, toPtr, fromPtr, nullptr, nullptr, nullptr);
-    } finally {
-      malloc
-        ..free(toPtr)
-        ..free(fromPtr);
-    }
-  }
+  static String _cString(Pointer<Uint8> s) =>
+      utf8.decode(_cBytes(s), allowMalformed: true);
 
-  static String _cString(Pointer<Uint8> s) {
+  static List<int> _cBytes(Pointer<Uint8> s) {
     var len = 0;
     while (s[len] != 0) {
       len++;
     }
-    return utf8.decode(s.asTypedList(len), allowMalformed: true);
+    return s.asTypedList(len);
   }
 }

@@ -2,3 +2,7 @@
 # (core.autocrlf=true auf diesem PC) wuerden die Shell-Teile zerlegen.
 *.sh text eol=lf
 snap/snapcraft.yaml text eol=lf
+
+# Woerterbuecher der Rechtschreibpruefung (Android) unveraendert lassen - Hunspell
+# liest sie Byte fuer Byte, einige sind ISO-8859-kodiert.
+android/app/src/main/assets/hunspell/** -text

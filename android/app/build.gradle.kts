@@ -41,6 +41,22 @@ android {
         targetSdk = flutter.targetSdkVersion
         versionCode = flutter.versionCode
         versionName = flutter.versionName
+
+        // libhunspell.so für die Rechtschreibprüfung; C++-Laufzeit fest
+        // eingebaut, damit keine libc++_shared.so mit muss.
+        externalNativeBuild {
+            cmake {
+                arguments += "-DANDROID_STL=c++_static"
+            }
+        }
+    }
+
+    // Rechtschreibprüfung (seit 1.40.1): Hunspell aus src/main/cpp/hunspell.
+    externalNativeBuild {
+        cmake {
+            path = file("src/main/cpp/CMakeLists.txt")
+            version = "3.22.1"
+        }
     }
 
     signingConfigs {

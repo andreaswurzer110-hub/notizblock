@@ -13,7 +13,7 @@ Notizblock AW – eine schlichte, mehrsprachige Notiz-App mit Home-Screen-Widget
 
 - ✏️ **Notizen erstellen, bearbeiten, löschen** - Einfache Textnotizen
 - 🅱️ **Textformatierung (Testfunktion, seit 1.36.0)** - fett, kursiv, unterstrichen, Farbe und Größe für Text und Überschrift, auch in den Notizzetteln am PC und im Android-Widget; in den Einstellungen unter „Design“ einschalten
-- 🔤 **Rechtschreibprüfung (Windows/Android seit 1.39.0, Linux seit 1.40.0)** - rote Wellenlinie unter Tippfehlern wie im Windows-Editor, Vorschläge im Kontextmenü des Wortes; in den Einstellungen unter „Design“ einschalten
+- 🔤 **Rechtschreibprüfung (Windows seit 1.39.0, Linux seit 1.40.0, Android seit 1.40.1 mit eigener Prüfung)** - rote Wellenlinie unter Tippfehlern wie im Windows-Editor, Vorschläge im Kontextmenü des Wortes; in den Einstellungen unter „Design“ einschalten
 - 🗂️ **Tab-Modus (Windows/Linux, seit 1.38.0)** - Notizen öffnen im Hauptfenster als Tabs nebeneinander wie im Editor von Windows 11; in den Einstellungen unter „Desktop“ einschalten
 - 📌 **Anheften** - Wichtige Notizen oben fixieren
 - 🎨 **Farbauswahl** - 8 verschiedene Post-it Farben
@@ -268,7 +268,7 @@ Desktop → „Tab-Modus“ (pro Gerät, Standard aus; Android hat ihn nicht).
   Zettels per `kill -STOP` 1 s anhalten; Lage per `xdotool getwindowgeometry`
   und `xprop _NET_WM_STATE`, Größe ändern per `wmctrl -e`.
 
-## Rechtschreibprüfung (Windows/Android seit 1.39.0, Linux seit 1.40.0)
+## Rechtschreibprüfung (Windows seit 1.39.0, Linux seit 1.40.0, Android seit 1.40.1)
 
 Andis Wunsch: Tippfehler „so unterwellt wie beim Windows-Editor“, mit Schalter
 in den Einstellungen. Einstellungen → Design → „Rechtschreibung prüfen“, pro
@@ -282,14 +282,27 @@ Text; nicht für Einkaufsliste und Autopool.
   Benutzerwörterbuch von Windows. Wörterbücher gibt es nur für installierte
   Windows-Sprachen (auf Andis PC nur Deutsch: de-AT/-CH/-DE/-LI/-LU); fehlt
   eins, bleibt der Text ohne Linie.
-- **Android:** die Rechtschreibprüfung des Handys (meist Gboard) über Flutters
-  Kanal `SpellCheck.initiateSpellCheck`. Wörter aufnehmen kann eine App dort
-  nicht (Gboard lernt sie beim Tippen) – nur „Ignorieren“. Im Emulator (offline)
-  prüfte Gboard mit falschen Sprachen („Fehlr“ → „Felt“, „Dehors“); wie gut es
-  ist, zeigt nur ein echtes Handy.
+- **Android (seit 1.40.1): Hunspell wie unter Linux, nicht mehr Gboard.** In 1.39.0
+  nahm die App Gboards Rechtschreibprüfung (Flutters `SpellCheck.initiateSpellCheck`).
+  Andi am Handy: „da wird nichts unterwellt“ – **Gboards Prüfung antwortet nur,
+  solange Gboard die aktive Tastatur ist**; mit einer anderen Tastatur (Andis
+  Phone-Connect-Tastatur) meldet sie „Failed to reset decoder“ und liefert keine
+  Fehler. Der Schalter erschien trotzdem, weil Flutter nur prüft, ob Gboards
+  Prüfung eingeschaltet ist. Im Emulator nachgestellt; mit Gboard als Tastatur
+  ging es (offline mit falscher Sprache). Jetzt: `libhunspell.so` wird von Gradle
+  aus `android/app/src/main/cpp/hunspell` gebaut (Hunspell 1.7.2 unverändert,
+  `externalNativeBuild`, C++-Laufzeit statisch, 16-KB-Seiten), die Wörterbücher
+  liegen im APK unter `assets/hunspell` (dieselben 27 wie im Snap, aus den
+  Ubuntu-22.04-Paketen, Lizenztexte in `assets/hunspell-lizenzen`; APK ~21 MB
+  größer). Hunspell braucht echte Dateien: `SpellDictionaries.kt` (Kanal
+  `at.aw.notizblock/hunspell`) entpackt nur das Wörterbuch der App-Sprache nach
+  `noBackupFilesDir/hunspell`, nach einem App-Update neu. Dart wählt es mit
+  derselben `pickDictionary` wie der Arbeiter (`DictionaryAssets` in
+  `spell_check_hunspell.dart`). „Zum Wörterbuch hinzufügen“ geht damit auch am
+  Handy.
 - **Linux (seit 1.40.0, Andi: „Auch für Linux bauen“):** Hunspell – dieselbe
   Prüfung wie LibreOffice/Firefox – per `dart:ffi` (`lib/services/hunspell.dart`)
-  in einem eigenen Isolate (`spell_check_linux.dart`): ein Wörterbuch laden dauert
+  in einem eigenen Isolate (`spell_check_hunspell.dart`): ein Wörterbuch laden dauert
   bis ~170 ms (Griechisch), Vorschläge rechnen spürbar. libhunspell bringt die
   gnome-42-2204-Laufzeit mit. **Wörterbücher liegen im Snap** (Teil
   `woerterbuecher` in `snap/snapcraft.yaml`, ~45 MB): Ein Snap darf
@@ -301,8 +314,9 @@ Text; nicht für Einkaufsliste und Autopool.
   einzelne Buchstaben, alles mit Ziffern, Abkürzungen in Großbuchstaben („ACP“,
   „PC“). Bindestrich-Wörter gelten, wenn das Ganze oder jeder Teil stimmt
   („Notizblock-App“). Wörterbücher mit 8-Bit-Zeichensatz (Griechisch ISO 8859-7,
-  Polnisch/Slowenisch ISO 8859-2, Portugiesisch-BR Latin-1) über `g_convert`
-  aus GLib. „Zum Wörterbuch hinzufügen“ schreibt in `spell_words.txt` im
+  Polnisch/Slowenisch ISO 8859-2) rechnet die App selbst um (`SingleByteCodec`
+  in `hunspell.dart`; bis 1.40.0 `g_convert` aus GLib, das es am Handy nicht
+  gibt). „Zum Wörterbuch hinzufügen“ schreibt in `spell_words.txt` im
   App-Ordner (ein Wort je Zeile); andere Fenster (Notizzettel) übernehmen neue
   Wörter beim nächsten Prüfen.
 - **Sprache:** die App-Sprache, mit dem Land der Gerätesprache, wenn die Sprache
@@ -321,16 +335,19 @@ Text; nicht für Einkaufsliste und Autopool.
 - **Kontextmenü** (`lib/widgets/spell_context_menu.dart`): Rechtsklick nimmt das
   Wort unter der Maus (die Schreibmarke bleibt stehen), am Handy das lange
   gedrückte Wort. Oben bis zu 5 Vorschläge, dann „Zum Wörterbuch hinzufügen“
-  (Windows, Linux) und „Ignorieren“ (bis zum Beenden der App, je Prozess – jeder
+  (Windows, Linux, seit 1.40.1 auch Android) und „Ignorieren“ (bis zum Beenden der App, je Prozess – jeder
   Notizzettel ist einer), am PC nach einer Trennlinie die gewohnten Einträge.
 - **Tests:** `test/spell_check_test.dart` (Mitrücken, Wellenlinie, Dienst mit
   Ersatz-Prüfung, Kontextmenü am PC – Windows und Linux – und am Handy bei
   1,5-facher Schrift); der Schalter läuft in `text_scale_languages_test.dart` in
-  allen 25 Sprachen mit. `test/spell_check_linux_test.dart`: Wörter zerlegen,
-  Wörterbuch zur Sprache, Ordner; die Gruppe „echtes Hunspell“ läuft nur unter
-  Linux – in WSL: `apt install libhunspell-1.7-0 hunspell-de-de hunspell-el
-  hunspell-pl`, Projekt per rsync nach `~/…` kopieren, dort `~/flutter/bin/flutter
-  test test/spell_check_linux_test.dart`.
+  allen 25 Sprachen mit. `test/spell_check_hunspell_test.dart`: Wörter zerlegen,
+  Wörterbuch zur Sprache, Ordner, Zeichensätze; die Gruppe „echtes Hunspell“
+  läuft nur unter Linux – in WSL: `apt install libhunspell-1.7-0 hunspell-de-de
+  hunspell-el hunspell-pl`, Projekt per rsync nach `~/…` kopieren (dazu
+  `android/app/src/main/assets/hunspell`), dort `~/flutter/bin/flutter test
+  test/spell_check_hunspell_test.dart`. Sie prüft auch das Entpacken wie am Handy
+  (`_FakeAssets`) und dass alle 27 Wörterbücher der Android-App laden und
+  Unsinn finden (das ukrainische lässt lateinische Wörter durch).
 - **Echt prüfen ohne die installierte App anzufassen:** Wegwerf-Einstieg (eigene
   `main` mit zwei Feldern) per `flutter build windows --debug -t <datei>`, die
   Exe mit `--sticky-note` starten (Runner merkt sich dann keine Fensterlage),

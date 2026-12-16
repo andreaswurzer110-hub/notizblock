@@ -2,15 +2,18 @@ import 'dart:io';
 
 import 'package:flutter_test/flutter_test.dart';
 import 'package:notizblock/services/hunspell.dart';
-import 'package:notizblock/services/spell_check_linux.dart';
+import 'package:notizblock/services/spell_check_hunspell.dart';
 import 'package:notizblock/services/spell_check_service.dart';
 
-/// Rechtschreibprüfung unter Linux (Hunspell, seit 1.40.0).
+/// Rechtschreibprüfung mit Hunspell: Linux (seit 1.40.0), Android (seit
+/// 1.40.1).
 ///
 /// Die Gruppe „echtes Hunspell“ läuft nur unter Linux mit installierter
 /// libhunspell und Wörterbüchern (in WSL: `libhunspell-1.7-0` +
 /// `hunspell-de-de`, `-el`, `-pl`); Wörterbuch-Ordner per
-/// `HUNSPELL_TEST_DIR`, sonst die üblichen Orte.
+/// `HUNSPELL_TEST_DIR`, sonst die üblichen Orte. Die mitgelieferten
+/// Wörterbücher der Android-App (`android/app/src/main/assets/hunspell`)
+/// prüft sie mit, wenn der Ordner da ist.
 void main() {
   List<String> words(String text, List<int> flat) => [
         for (var i = 0; i + 1 < flat.length; i += 2)
@@ -140,6 +143,29 @@ void main() {
         '${a.path.replaceAll('\\', '/')}/de_DE');
   });
 
+  group('Einbyte-Zeichensätze (ohne glib, auch am Handy)', () {
+    test('Polnisch und Slowenisch: ISO 8859-2', () {
+      final c = SingleByteCodec.forName('ISO8859-2')!;
+      expect(c.encode('Zażółć'), [90, 97, 191, 243, 179, 230]);
+      expect(c.decode([90, 97, 191, 243, 179, 230]), 'Zażółć');
+      expect(SingleByteCodec.forName('iso-8859-2'), same(c));
+    });
+
+    test('Griechisch: ISO 8859-7', () {
+      final c = SingleByteCodec.forName('ISO8859-7')!;
+      const bytes = [202, 225, 235, 231, 236, 221, 241, 225];
+      expect(c.encode('Καλημέρα'), bytes);
+      expect(c.decode(bytes), 'Καλημέρα');
+    });
+
+    test('nicht darstellbar oder unbekannt', () {
+      expect(SingleByteCodec.forName('ISO8859-2')!.encode('Καλημέρα'), isNull);
+      expect(SingleByteCodec.forName('ISO8859-1')!.encode('Grüße'),
+          [71, 114, 252, 223, 101]);
+      expect(SingleByteCodec.forName('KOI8-R'), isNull);
+    });
+  });
+
   group('echtes Hunspell', () {
     final available = Platform.isLinux && openHunspellLibrary() != null;
     final testDir = Platform.environment['HUNSPELL_TEST_DIR'];
@@ -210,7 +236,7 @@ void main() {
 
     test('über den Dienst im eigenen Isolate', () async {
       final backend =
-          LinuxSpellBackend(wordsFile: '${tmp.path}/w.txt', directories: dirs);
+          HunspellSpellBackend(wordsFile: '${tmp.path}/w.txt', directories: dirs);
       final service = SpellingService(backend);
       final issues = (await service.checkText(satz, 'de-AT'))!;
       expect(issues.map((i) => satz.substring(i.start, i.end)),
@@ -225,5 +251,88 @@ void main() {
           isNot(contains('Notitzblock')));
       expect(await service.checkText('こんにちは', 'ja'), isNull);
     }, skip: skip);
+
+    test('Android: nur das gebrauchte Wörterbuch wird entpackt', () async {
+      final assets = _FakeAssets(scanDictionaries(dirs), '${tmp.path}/apk');
+      final service = SpellingService(HunspellSpellBackend(
+          wordsFile: '${tmp.path}/w.txt', assets: assets));
+      final issues = (await service.checkText(satz, 'de-DE'))!;
+      expect(issues.map((i) => satz.substring(i.start, i.end)),
+          containsAll(['Notitzblock', 'rechtschreibung']));
+      expect(assets.extracted, ['de_DE']);
+      expect(File('${tmp.path}/apk/de_DE.dic').existsSync(), isTrue);
+      // Ohne Wörterbuch: nichts entpacken, keine Prüfung.
+      expect(await service.checkText('こんにちは', 'ja'), isNull);
+      expect(assets.extracted, ['de_DE']);
+      // Ein Fehler beim Entpacken wird beim nächsten Mal neu versucht.
+      final broken = _FakeAssets(scanDictionaries(dirs), '${tmp.path}/apk2')
+        ..fail = true;
+      final backend = HunspellSpellBackend(
+          wordsFile: '${tmp.path}/w2.txt', assets: broken);
+      await expectLater(backend.check(['Fehlr'], 'de-DE'), throwsStateError);
+      broken.fail = false;
+      expect((await backend.check(['Fehlr'], 'de-DE'))!.single, hasLength(1));
+    }, skip: skip);
+
+    test('alle Wörterbücher der Android-App laden und prüfen', () {
+      const apk = 'android/app/src/main/assets/hunspell';
+      if (!Directory(apk).existsSync()) {
+        markTestSkipped('Ordner $apk fehlt');
+        return;
+      }
+      final found = scanDictionaries([apk]);
+      expect(found.length, 27);
+      final h = HunspellChecker.open(directories: const [apk])!;
+      for (final name in found.keys) {
+        final tag = name.replaceAll('_', '-');
+        expect(pickDictionary(tag, found.keys), name, reason: name);
+        // Unsinn in der Schrift der Sprache (das ukrainische Wörterbuch
+        // lässt lateinische Wörter durch).
+        final unsinn = switch (name.split('_').first) {
+          'bg' || 'ru' || 'uk' => 'Щжзщжк',
+          'sr' => name.contains('Latn') ? 'Xqzvwk' : 'Щжзщжк',
+          'el' => 'Ξψζξψκ',
+          'ar' => 'ثقثقثق',
+          _ => 'Xqzvwk',
+        };
+        final r = h.check([unsinn], tag);
+        expect(r, isNotNull, reason: name);
+        expect(r!.single, [0, 6], reason: name);
+      }
+      expect(h.check(['Ich schreibe eine Notiz'], 'de-AT')!.single, isEmpty);
+      expect(h.check(['I write a note'], 'en-US')!.single, isEmpty);
+      expect(h.check(['Καλημέρα'], 'el')!.single, isEmpty);
+      expect(h.check(['notatki'], 'pl')!.single, isEmpty);
+      expect(h.check(['Dober dan'], 'sl')!.single, isEmpty);
+      expect(h.check(['привет'], 'ru')!.single, isEmpty);
+      expect(h.suggest('notatkii', 'pl'), contains('notatki'));
+      expect(h.suggest('Fehlr', 'de-AT'), contains('Fehler'));
+    }, skip: skip == false ? false : 'nur unter Linux mit libhunspell');
   });
+}
+
+/// Wie `SpellDictionaries.kt`: Wörterbücher erst bei Bedarf in einen Ordner
+/// kopieren.
+class _FakeAssets implements DictionaryAssets {
+  _FakeAssets(this.source, this.dir);
+
+  final Map<String, String> source;
+  final String dir;
+  final List<String> extracted = [];
+  bool fail = false;
+
+  @override
+  Future<({String dir, List<String> names})> list() async =>
+      (dir: dir, names: source.keys.toList());
+
+  @override
+  Future<bool> extract(String name) async {
+    if (fail) return false;
+    Directory(dir).createSync(recursive: true);
+    for (final ext in ['aff', 'dic']) {
+      File('${source[name]}.$ext').copySync('$dir/$name.$ext');
+    }
+    extracted.add(name);
+    return true;
+  }
 }
