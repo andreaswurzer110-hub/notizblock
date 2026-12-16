@@ -319,6 +319,22 @@ Text; nicht für Einkaufsliste und Autopool.
   gibt). „Zum Wörterbuch hinzufügen“ schreibt in `spell_words.txt` im
   App-Ordner (ein Wort je Zeile); andere Fenster (Notizzettel) übernehmen neue
   Wörter beim nächsten Prüfen.
+- **Hunspell nachgebessert (Android + Linux, seit 1.40.3).** Andi am Handy:
+  „Audio“, „Do“ und „Doomsday“ rot unterwellt, „auch in der Windows App wird
+  Doomsday erkannt“. Die Wörterbücher allein sind enger als die Prüfung von
+  Windows. Was das Wörterbuch der Sprache nicht kennt, gilt jetzt auch als
+  richtig, wenn es (1) mit Punkt eine Abkürzung ist („bzw“, „usw“, „Sa“),
+  (2) **Englisch** ist (`fallbackDictionaries`: en_US + en_GB für jede andere
+  Sprache – „Audio“, „Doomsday“, „App“, „Cloud“, „Email“, „Do“) oder (3) im
+  Deutschen eine **Zusammensetzung** aus einem bekannten Wort und einem
+  Hauptwort (`isGermanCompound`: „Sabbatschule“, „Notizzettel“,
+  „Missionsbericht“ mit Fugen-s – das Wörterbuch setzt nur Wörter mit eigenem
+  Kennzeichen zusammen). Ein Zeitwort in der Grundform zählt nicht als zweiter
+  Teil, damit fehlende Leerzeichen rot bleiben („Wasserkaufen“). Tippfehler wie
+  „Fehlr“, „Notitzblock“, „Sabatschule“ bleiben rot; Vorschläge kommen weiter
+  nur aus dem Wörterbuch der Sprache. Am Handy werden dafür die zwei englischen
+  Wörterbücher mit entpackt (de_AT + en_US + en_GB = 3,2 MB). Windows ist nicht
+  betroffen (eigene Prüfung von Windows).
 - **Sprache:** die App-Sprache, mit dem Land der Gerätesprache, wenn die Sprache
   passt (`spellLanguageFor`: de + Gerät de-AT → de-AT). Windows nimmt sonst die
   nächste passende Variante (`de` → `de-DE`).

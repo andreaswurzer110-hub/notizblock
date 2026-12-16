@@ -127,6 +127,11 @@ class HunspellSpellBackend implements SpellBackend {
       if (name != null && !await assets.extract(name)) {
         throw StateError('Wörterbuch $name nicht entpackt');
       }
+      // Zweitsprache Englisch (seit 1.40.3) – nur ein Zusatz: klappt das
+      // Entpacken nicht, prüft die App ohne sie.
+      for (final extra in fallbackDictionaries(language, _assetNames)) {
+        await assets.extract(extra);
+      }
     }()
         .catchError((Object e) {
       // Beim nächsten Mal neu versuchen.

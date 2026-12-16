@@ -259,11 +259,16 @@ void main() {
       final issues = (await service.checkText(satz, 'de-DE'))!;
       expect(issues.map((i) => satz.substring(i.start, i.end)),
           containsAll(['Notitzblock', 'rechtschreibung']));
-      expect(assets.extracted, ['de_DE']);
+      // Dazu die Zweitsprache Englisch (seit 1.40.3), sonst nichts.
+      final expected = [
+        'de_DE',
+        ...fallbackDictionaries('de-DE', scanDictionaries(dirs).keys),
+      ];
+      expect(assets.extracted, expected);
       expect(File('${tmp.path}/apk/de_DE.dic').existsSync(), isTrue);
       // Ohne Wörterbuch: nichts entpacken, keine Prüfung.
       expect(await service.checkText('こんにちは', 'ja'), isNull);
-      expect(assets.extracted, ['de_DE']);
+      expect(assets.extracted, expected);
       // Ein Fehler beim Entpacken wird beim nächsten Mal neu versucht.
       final broken = _FakeAssets(scanDictionaries(dirs), '${tmp.path}/apk2')
         ..fail = true;
@@ -308,6 +313,60 @@ void main() {
       expect(h.suggest('notatkii', 'pl'), contains('notatki'));
       expect(h.suggest('Fehlr', 'de-AT'), contains('Fehler'));
     }, skip: skip == false ? false : 'nur unter Linux mit libhunspell');
+
+    test('Englisch, Abkürzungen ohne Punkt, Zusammensetzungen (1.40.3)', () {
+      const apk = 'android/app/src/main/assets/hunspell';
+      if (!Directory(apk).existsSync()) {
+        markTestSkipped('Ordner $apk fehlt');
+        return;
+      }
+      final h = HunspellChecker.open(directories: const [apk])!;
+      // Andis Notiz vom Handy: „Audio“, „Do“ und „Doomsday“ waren rot.
+      const notiz = 'Glas entsorgen Predigt Audio hochladen Do: Wasser kaufen '
+          'klein für Kino Kino Doomsday 16:00 Uhr';
+      expect(h.check([notiz], 'de-AT')!.single, isEmpty);
+      for (final w in [
+        'App', 'Cloud', 'Email', 'bzw', 'usw', 'evtl', 'Sa', 'Mo', //
+        'Sabbatschule', 'Notizzettel', 'Missionsbericht',
+      ]) {
+        expect(h.check([w], 'de-AT')!.single, isEmpty, reason: w);
+      }
+      // Tippfehler bleiben rot.
+      for (final w in [
+        'Fehlr', 'Notitzblock', 'rechtschreibung', 'falsh', 'Tipfeler', //
+        'Wasserkaufen', 'Sabatschule', 'Notizzetel', 'Gemeindausflug',
+      ]) {
+        expect(h.check([w], 'de-AT')!.single, isNotEmpty, reason: w);
+      }
+      // Andere Sprachen bekommen Englisch auch, Englisch selbst nicht Deutsch.
+      expect(h.check(['Doomsday'], 'fr')!.single, isEmpty);
+      expect(h.check(['Wasser'], 'en-US')!.single, isNotEmpty);
+    }, skip: skip == false ? false : 'nur unter Linux mit libhunspell');
+  });
+
+  group('Zweitsprache und Zusammensetzungen (ohne Hunspell)', () {
+    test('Englisch als Zweitsprache, nicht für Englisch selbst', () {
+      const names = ['de_AT', 'en_US', 'en_GB', 'fr'];
+      expect(fallbackDictionaries('de-AT', names), ['en_US', 'en_GB']);
+      expect(fallbackDictionaries('fr', names), ['en_US', 'en_GB']);
+      expect(fallbackDictionaries('en-GB', names), isEmpty);
+      expect(fallbackDictionaries('de', const ['de_DE', 'en_GB']), ['en_GB']);
+    });
+
+    test('Zusammensetzung: zweiter Teil ein Hauptwort, kein Zeitwort', () {
+      const known = {
+        'Sabbat', 'Schule', 'Notiz', 'Zettel', 'Mission', 'Bericht', //
+        'Wasser', 'Kaufen', 'kaufen', 'Garten', 'schule',
+      };
+      bool k(String w) => known.contains(w);
+      expect(isGermanCompound('Sabbatschule', k), isTrue);
+      expect(isGermanCompound('Notizzettel', k), isTrue);
+      expect(isGermanCompound('Missionsbericht', k), isTrue); // Fugen-s
+      expect(isGermanCompound('Wasserkaufen', k), isFalse); // Zeitwort
+      expect(isGermanCompound('sabbatschule', k), isFalse); // klein
+      expect(isGermanCompound('Sabatschule', k), isFalse);
+      expect(isGermanCompound('Gartenzwerg', k), isFalse);
+    });
   });
 }
 

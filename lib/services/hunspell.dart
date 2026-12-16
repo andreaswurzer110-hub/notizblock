@@ -124,6 +124,58 @@ String? pickDictionary(String languageTag, Iterable<String> available) {
   return any.isEmpty ? null : any.first;
 }
 
+/// Englisch als Zweitsprache (seit 1.40.3): Was das Wörterbuch der Sprache
+/// nicht kennt, ist auch richtig, wenn es Englisch ist. Andi am Handy:
+/// „Audio“ und „Doomsday“ waren rot unterwellt (Windows kennt beide);
+/// ebenso „App“, „Cloud“, „Email“ und „Do“ (Donnerstag). Englische Wörter
+/// stehen in Notizen jeder Sprache.
+List<String> fallbackDictionaries(
+    String languageTag, Iterable<String> available) {
+  final lang = languageTag.replaceAll('_', '-').split('-').first.toLowerCase();
+  if (lang == 'en') return const [];
+  final names = available.toSet();
+  return [
+    for (final n in const ['en_US', 'en_GB'])
+      if (names.contains(n)) n,
+  ];
+}
+
+/// Deutsche Zusammensetzung aus zwei bekannten Wörtern, deren zweites ein
+/// Hauptwort ist (seit 1.40.3): „Sabbatschule“, „Notizzettel“,
+/// „Missionsbericht“. Das Wörterbuch setzt nur Wörter mit eigenem Kennzeichen
+/// zusammen, „Sabbat“ und „Notiz“ haben keins. Hauptwort heißt: groß
+/// geschrieben bekannt, aber kein Zeitwort in der Grundform – so bleibt
+/// „Wasserkaufen“ (fehlendes Leerzeichen) falsch. [known] prüft nur gegen das
+/// deutsche Wörterbuch.
+bool isGermanCompound(String word, bool Function(String word) known) {
+  if (word.length < 6 || !_isUpper(word[0])) return false;
+  for (var i = 3; i <= word.length - 4; i++) {
+    final right = word.substring(i);
+    if (!_isLower(right[0])) continue;
+    if (!_isNoun(right[0].toUpperCase() + right.substring(1), known)) continue;
+    final left = word.substring(0, i);
+    if (known(left)) return true;
+    // Fugen-s: „Missions|bericht“
+    if (left.length > 3 &&
+        left.endsWith('s') &&
+        known(left.substring(0, left.length - 1))) {
+      return true;
+    }
+  }
+  return false;
+}
+
+bool _isUpper(String c) => c != c.toLowerCase() && c == c.toUpperCase();
+bool _isLower(String c) => c != c.toUpperCase() && c == c.toLowerCase();
+
+bool _isNoun(String word, bool Function(String word) known) {
+  if (word.length < 4 || !known(word)) return false;
+  final low = word.toLowerCase();
+  final infinitive =
+      low.endsWith('en') || low.endsWith('ln') || low.endsWith('rn');
+  return !(infinitive && known(low));
+}
+
 /// Ordner mit Wörterbüchern, der erste Fund gewinnt: zuerst die im Snap,
 /// dann die üblichen Orte eines normalen Linux.
 List<String> hunspellDirectories([Map<String, String>? environment]) {
@@ -376,31 +428,41 @@ class HunspellChecker {
   _Dictionary? _dictionaryFor(String language) {
     if (_byLanguage.containsKey(language)) return _byLanguage[language];
     final name = pickDictionary(language, _dictionaries.keys);
-    _Dictionary? dict;
-    if (name != null) {
-      dict = _byName[name];
-      if (dict == null) {
-        final base = _dictionaries[name]!;
-        final aff = '$base.aff'.toNativeUtf8();
-        final dic = '$base.dic'.toNativeUtf8();
-        try {
-          final handle = _create(aff, dic);
-          if (handle != nullptr) {
-            dict = _Dictionary(handle, _cString(_encoding(handle)));
-            _byName[name] = dict;
-            for (final w in _ownWords) {
-              _withWord(dict, w, (p) => _add(dict!.handle, p));
-            }
-          }
-        } finally {
-          malloc
-            ..free(aff)
-            ..free(dic);
-        }
-      }
-    }
+    final dict = name == null ? null : _load(name);
     _byLanguage[language] = dict;
     return dict;
+  }
+
+  /// Wörterbücher der Zweitsprache (siehe [fallbackDictionaries]).
+  final Map<String, List<_Dictionary>> _extraByLanguage = {};
+
+  List<_Dictionary> _extrasFor(String language) =>
+      _extraByLanguage[language] ??= [
+        for (final n in fallbackDictionaries(language, _dictionaries.keys))
+          if (_load(n) case final d?) d,
+      ];
+
+  _Dictionary? _load(String name) {
+    final cached = _byName[name];
+    if (cached != null) return cached;
+    final base = _dictionaries[name];
+    if (base == null) return null;
+    final aff = '$base.aff'.toNativeUtf8();
+    final dic = '$base.dic'.toNativeUtf8();
+    try {
+      final handle = _create(aff, dic);
+      if (handle == nullptr) return null;
+      final dict = _Dictionary(handle, _cString(_encoding(handle)));
+      _byName[name] = dict;
+      for (final w in _ownWords) {
+        _withWord(dict, w, (p) => _add(dict.handle, p));
+      }
+      return dict;
+    } finally {
+      malloc
+        ..free(aff)
+        ..free(dic);
+    }
   }
 
   /// Wortliste neu lesen, wenn ein anderes Fenster (Notizzettel) etwas
@@ -436,17 +498,33 @@ class HunspellChecker {
     final dict = _dictionaryFor(language);
     if (dict == null) return null;
     _refreshOwnWords();
+    final extras = _extrasFor(language);
+    final german = language.toLowerCase().startsWith('de');
     return [
-      for (final p in paragraphs) hunspellIssues(p, (w) => _isCorrect(dict, w)),
+      for (final p in paragraphs)
+        hunspellIssues(p, (w) => _isCorrect(dict, extras, german, w)),
     ];
   }
 
-  bool _isCorrect(_Dictionary dict, String word) {
+  bool _isCorrect(
+      _Dictionary dict, List<_Dictionary> extras, bool german, String word) {
     if (_ownWords.contains(word)) return true;
     // Nicht im Zeichensatz des Wörterbuchs darstellbar (griechisches Wort in
     // deutschem Text): nicht unterstreichen.
-    return _withWord(dict, word, (p) => _spell(dict.handle, p) != 0) ?? true;
+    final known = _spellIn(dict, word);
+    if (known != false) return true;
+    // Abkürzung ohne Punkt („bzw“, „usw“, „Sa“): das Wörterbuch kennt sie
+    // nur mit Punkt (seit 1.40.3).
+    if (_spellIn(dict, '$word.') == true) return true;
+    for (final e in extras) {
+      if (_spellIn(e, word) == true) return true;
+    }
+    return german && isGermanCompound(word, (w) => _spellIn(dict, w) == true);
   }
+
+  /// true/false, null = im Zeichensatz des Wörterbuchs nicht darstellbar.
+  bool? _spellIn(_Dictionary dict, String word) =>
+      _withWord(dict, word, (p) => _spell(dict.handle, p) != 0);
 
   List<String> suggest(String word, String language, {int max = 6}) {
     final dict = _dictionaryFor(language);
