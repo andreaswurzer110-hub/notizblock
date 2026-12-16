@@ -28,6 +28,7 @@ import '../widgets/print_menu.dart';
 import '../widgets/sheet_body.dart';
 import '../widgets/version_history.dart';
 import '../utils/date_display.dart';
+import '../utils/edit_history.dart';
 import '../utils/prozess_start.dart';
 import '../utils/sync_text.dart';
 
@@ -126,10 +127,11 @@ class _StickyNoteScreenState extends State<StickyNoteScreen>
       DateTime.now().difference(_lastTyped!) < const Duration(seconds: 5);
 
   // Lokale Rückgängig-Funktion (nur Inhalt; Titel steckt in der Fenstertitelleiste).
-  final List<String> _undoStack = [];
-  // Wiederholen-Stapel: rückgängig gemachte Stände, um sie erneut anzuwenden.
-  final List<String> _redoStack = [];
-  String _lastCheckpoint = '';
+  // Ein Schritt je Wort, je Einfügen/Löschen/Formatieren und je Tipp-Pause,
+  // bis zu 1000 Schritte (seit 1.40.2, siehe EditHistory). Autopool und
+  // Einkaufsliste: ein Schritt je Pause wie bisher.
+  final EditHistory<String> _history =
+      EditHistory('', sizeOf: (s) => s.length);
   Timer? _undoCheckpointTimer;
   bool _restoringSnapshot = false;
 
@@ -294,8 +296,9 @@ class _StickyNoteScreenState extends State<StickyNoteScreen>
       );
       _titleController.setTextAndFormat(note.title, note.autopoolData);
       _formatBaseline = _noteFormatData();
-      // Undo-Basis an externen Stand angleichen (kein Rückspringen auf Vor-Sync).
-      _lastCheckpoint = _textSnapshot();
+      // Rückgängig beginnt beim fremden Stand neu (siehe EditHistory.reset).
+      _undoCheckpointTimer?.cancel();
+      _history.reset(_textSnapshot());
     }
     // Titel-Controller (nicht sichtbar) für korrektes Speichern aktuell halten.
     if (titleChanged) _titleController.text = note.title;
@@ -323,7 +326,8 @@ class _StickyNoteScreenState extends State<StickyNoteScreen>
         _formatBaseline = _noteFormatData();
         _autopoolJson = _note!.autopoolData;
         _shoppingJson = _note!.autopoolData;
-        _lastCheckpoint = isText ? _textSnapshot() : _note!.autopoolData;
+        _undoCheckpointTimer?.cancel();
+        _history.reset(isText ? _textSnapshot() : _note!.autopoolData);
         if (_isDesktop) {
           await windowManager.setTitle(_windowTitle(_note!));
         }
@@ -473,14 +477,8 @@ class _StickyNoteScreenState extends State<StickyNoteScreen>
     _stickyAutoSyncTimer?.cancel();
     _stickyAutoSyncTimer =
         Timer(const Duration(seconds: 2), _runStickyAutoSync);
-    // Undo-Checkpoint nach kurzer Tipp-Pause (nicht bei jedem Zeichen).
-    if (!_restoringSnapshot) {
-      // Echte Eingabe verwirft die Wiederholen-Historie.
-      if (_redoStack.isNotEmpty) _redoStack.clear();
-      _undoCheckpointTimer?.cancel();
-      _undoCheckpointTimer =
-          Timer(const Duration(milliseconds: 600), _commitCheckpoint);
-    }
+    // Rückgängig-Verlauf (beim Wiederherstellen selbst nichts eintragen).
+    if (!_restoringSnapshot) _recordChange();
     // Undo-Button-Status aktualisieren.
     if (mounted) setState(() {});
   }
@@ -518,53 +516,55 @@ class _StickyNoteScreenState extends State<StickyNoteScreen>
     }
   }
 
-  // Aktuellen Stand als Undo-Schritt ablegen (vorigen Checkpoint stapeln).
-  void _commitCheckpoint() {
-    final current = _currentSnapshot;
-    if (current == _lastCheckpoint) return;
-    _undoStack.add(_lastCheckpoint);
-    if (_undoStack.length > 50) _undoStack.removeAt(0);
-    _lastCheckpoint = current;
-    if (mounted) setState(() {});
+  // Änderung in den Rückgängig-Verlauf eintragen: bei Text je Wort, je
+  // Einfügen/Löschen/Formatieren; immer auch nach einer Tipp-Pause.
+  void _recordChange() {
+    final now = _currentSnapshot;
+    final before = _history.last;
+    if (now == before) return;
+    EditKind? kind; // Autopool/Einkaufsliste: nur die Pause zählt
+    if (_note?.isAutopool != true && _note?.isShopping != true) {
+      final a = _snapshotText(before);
+      final b = _snapshotText(now);
+      kind = a == b ? EditKind.other : classifyEdit(a, b);
+    }
+    _history.changed(now, kind: kind);
+    _undoCheckpointTimer?.cancel();
+    _undoCheckpointTimer = Timer(const Duration(seconds: 1), () {
+      _history.commit();
+      if (mounted) setState(() {});
+    });
   }
 
-  bool get _canUndo =>
-      _undoStack.isNotEmpty || _currentSnapshot != _lastCheckpoint;
+  // Text eines Rückgängig-Stands (mit Formatierung: aus deren Daten).
+  static String _snapshotText(String snapshot) => snapshot.startsWith(_fmtMark)
+      ? TextFormat.textOf(snapshot.substring(1))
+      : snapshot;
 
-  bool get _canRedo => _redoStack.isNotEmpty;
+  bool get _canUndo => _history.canUndo(_currentSnapshot);
 
-  // Letzte Änderung rückgängig machen: zuerst noch nicht gestapelte Eingaben bis
-  // zum letzten Checkpoint, danach Schritt für Schritt den Stapel hinunter.
-  // Der jeweils verlassene Stand wandert auf den Wiederholen-Stapel.
+  bool get _canRedo => _history.canRedo;
+
+  // Letzten Schritt zurücknehmen (Knopf oder Strg+Z); der verlassene Stand
+  // wandert auf den Wiederholen-Stapel.
   void _undo() {
     _undoCheckpointTimer?.cancel();
     final current = _currentSnapshot;
-    String? target;
-    if (current != _lastCheckpoint) {
-      target = _lastCheckpoint;
-      _redoStack.add(current);
-    } else if (_undoStack.isNotEmpty) {
-      target = _undoStack.removeLast();
-      _redoStack.add(_lastCheckpoint);
-      _lastCheckpoint = target;
-    }
-    if (target == null) return;
-    _applySnapshot(target);
+    final target = _history.undo(current);
+    if (target != null) _applySnapshot(target, current);
   }
 
-  // Rückgängig gemachte Änderung wiederherstellen (Gegenstück zu _undo).
+  // Zurückgenommenen Schritt wiederherstellen (Knopf, Strg+Y, Strg+Umschalt+Z).
   void _redo() {
     _undoCheckpointTimer?.cancel();
-    if (_redoStack.isEmpty) return;
-    final target = _redoStack.removeLast();
-    _undoStack.add(_lastCheckpoint);
-    _lastCheckpoint = target;
-    _applySnapshot(target);
+    final current = _currentSnapshot;
+    final target = _history.redo();
+    if (target != null) _applySnapshot(target, current);
   }
 
   // Stand in das Inhaltsfeld schreiben und speichern + syncen (onChanged feuert
   // bei programmatischer Änderung nicht von selbst).
-  void _applySnapshot(String target) {
+  void _applySnapshot(String target, String from) {
     _restoringSnapshot = true;
     if (_note?.isAutopool == true || _note?.isShopping == true) {
       // Autopool/Einkaufsliste: Struktur-Stand setzen (setData feuert kein
@@ -585,9 +585,11 @@ class _StickyNoteScreenState extends State<StickyNoteScreen>
       if (mounted) setState(() {});
       return;
     }
-    final text =
-        target.startsWith(_fmtMark) ? TextFormat.textOf(target.substring(1)) : target;
-    _applyTextSnapshot(target, TextSelection.collapsed(offset: text.length));
+    // Schreibmarke an die geänderte Stelle (vorher immer ans Textende).
+    _applyTextSnapshot(
+        target,
+        caretAfterChange(_snapshotText(from), _snapshotText(target),
+            _contentController.selection));
     _onTextChanged();
     _restoringSnapshot = false;
   }
@@ -662,12 +664,7 @@ class _StickyNoteScreenState extends State<StickyNoteScreen>
     _stickyAutoSyncTimer?.cancel();
     _stickyAutoSyncTimer =
         Timer(const Duration(seconds: 2), _runStickyAutoSync);
-    if (!_restoringSnapshot) {
-      if (_redoStack.isNotEmpty) _redoStack.clear();
-      _undoCheckpointTimer?.cancel();
-      _undoCheckpointTimer =
-          Timer(const Duration(milliseconds: 600), _commitCheckpoint);
-    }
+    if (!_restoringSnapshot) _recordChange();
     if (mounted) setState(() {});
   }
 
@@ -681,12 +678,7 @@ class _StickyNoteScreenState extends State<StickyNoteScreen>
     _stickyAutoSyncTimer?.cancel();
     _stickyAutoSyncTimer =
         Timer(const Duration(seconds: 2), _runStickyAutoSync);
-    if (!_restoringSnapshot) {
-      if (_redoStack.isNotEmpty) _redoStack.clear();
-      _undoCheckpointTimer?.cancel();
-      _undoCheckpointTimer =
-          Timer(const Duration(milliseconds: 600), _commitCheckpoint);
-    }
+    if (!_restoringSnapshot) _recordChange();
     if (mounted) setState(() {});
   }
 
@@ -898,9 +890,12 @@ class _StickyNoteScreenState extends State<StickyNoteScreen>
               restored.title, restored.autopoolData);
           _formatBaseline = _noteFormatData();
         }
-        _lastCheckpoint = (restored.isAutopool || restored.isShopping)
-            ? restored.autopoolData
-            : _textSnapshot();
+        _undoCheckpointTimer?.cancel();
+        _history.changed(
+            (restored.isAutopool || restored.isShopping)
+                ? restored.autopoolData
+                : _textSnapshot(),
+            kind: EditKind.other);
       },
     );
   }
@@ -1203,8 +1198,16 @@ class _StickyNoteScreenState extends State<StickyNoteScreen>
                     : Padding(
                         padding: const EdgeInsets.fromLTRB(12, 4, 12, 12),
                         child: CallbackShortcuts(
-                          bindings: _textFormatting
-                              ? {
+                          // Strg+Z/Y wie die Knöpfe (vorher eigener Verlauf
+                          // des Textfelds von Flutter).
+                          bindings: {
+                            const SingleActivator(LogicalKeyboardKey.keyZ,
+                                control: true): _undo,
+                            const SingleActivator(LogicalKeyboardKey.keyY,
+                                control: true): _redo,
+                            const SingleActivator(LogicalKeyboardKey.keyZ,
+                                control: true, shift: true): _redo,
+                            if (_textFormatting) ...{
                                   const SingleActivator(LogicalKeyboardKey.keyB,
                                           control: true):
                                       () => _formatShortcut(
@@ -1217,8 +1220,8 @@ class _StickyNoteScreenState extends State<StickyNoteScreen>
                                           control: true):
                                       () => _formatShortcut(
                                           _contentController.toggleUnderline),
-                                }
-                              : const {},
+                                },
+                          },
                           child: TextField(
                           controller: _contentController,
                           focusNode: _contentFocus,
@@ -1290,8 +1293,14 @@ class _StickyNoteScreenState extends State<StickyNoteScreen>
         child: Row(
           children: [
             // Rückgängig/Wiederholen (für Text und Autopool-Tabelle).
-            _toolButton(Icons.undo, l10n.undo, _canUndo ? _undo : null),
-            _toolButton(Icons.redo, l10n.redo, _canRedo ? _redo : null),
+            // TextFieldTapRegion: Ein Klick darauf nimmt dem Textfeld nicht den
+            // Fokus – die Schreibmarke bleibt an der geänderten Stelle.
+            TextFieldTapRegion(
+                child: _toolButton(
+                    Icons.undo, l10n.undo, _canUndo ? _undo : null)),
+            TextFieldTapRegion(
+                child: _toolButton(
+                    Icons.redo, l10n.redo, _canRedo ? _redo : null)),
             // Zeit-Anzeige ist zugleich Sync-Auslöser (wie der Sync-Button rechts).
             // Nicht angemeldet -> durchgestrichen + Hinweis statt Sync.
             // Nimmt den freien Platz und wird bei großer Systemschrift kleiner,

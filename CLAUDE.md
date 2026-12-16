@@ -105,6 +105,8 @@ Vollständige alte Fassung dieser Datei: `docs/archiv/CLAUDE.md.vollstaendig-202
 
 ## Offen fürs nächste Release
 
+- **1.40.2 (2026-12-16) – Fehlerbehebung Editor + Notizzettel, alle Plattformen (gemeinsamer Code).** Andi am PC: (1) „wenn ich in das Notizenfeld irgendwo unten hin klicke dann komm ich nicht rein“ – das Feld war nur 10 Zeilen hoch → `FillDownColumn` (Feld bis zum unteren Rand). (2) „bei dem Zurückbutton … schaut so aus als würde das mit der Sicherung kollidieren … sollte einfach das letzte Wort retour machen, am besten relativ viel“ → Ursache: Editor übernahm nach jedem Speichern/Abgleich den Provider-Stand als „Fremdänderung“, wenn das Feld keinen Fokus hatte (Klick auf den Knopf nahm ihn) – Rückgängig wurde überschrieben; dazu nur Schritte je Tipp-Pause, höchstens 50. Jetzt `EditHistory` (`lib/utils/edit_history.dart`) für Editor und Notizzettel: Wort für Wort, bis 1000 Schritte, Strg+Z/Y gleicher Verlauf, Marke an der geänderten Stelle, Fokus bleibt. Details `docs/archiv/stolpersteine.md` (3 neue Einträge unter Editor). Geprüft: `test/undo_test.dart` (13 Fälle, die 4 Bildschirm-Tests scheitern gegen den alten Code, u. a. Feld zeigt nach `loadNotes` wieder den alten Stand), alle 434 Tests grün, große Schrift (`text_scale_test`, Editor bei 1,5 und Android-14-Kurve) ohne Befund – keine neue Beschriftung. Nicht im echten Fenster angesehen. Android war 1.40.1, Windows 1.39.0, Linux 1.40.0 → alle bekommen 1.40.2 (`+14002`), sobald Andi es sagt.
+
 - **1.40.1 (2026-12-16) – nur Android: Rechtschreibprüfung mit Hunspell statt Gboard.** Andi nach
   1.39.0 am Handy: „da wird nichts unterwellt“ (Schalter an, Phone-Connect-Tastatur). Ursache im
   Emulator nachgestellt: Gboards Prüfung antwortet nur, solange Gboard die aktive Tastatur ist

@@ -1,5 +1,6 @@
 ﻿import 'dart:async';
 import 'dart:io';
+import 'dart:math' as math;
 import 'dart:ui' show BoxWidthStyle;
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
@@ -14,6 +15,7 @@ import '../services/sticky_note_service.dart';
 import '../widgets/color_picker.dart';
 import '../widgets/conflict_banner.dart';
 import '../widgets/editor_tab.dart';
+import '../widgets/fill_down_column.dart';
 import '../widgets/note_context_menu.dart';
 import '../widgets/folder_picker.dart';
 import '../widgets/format_bar.dart';
@@ -27,6 +29,7 @@ import 'settings_screen.dart';
 import 'archive_screen.dart';
 import 'package:notizblock/l10n/generated/app_localizations.dart';
 import '../utils/date_display.dart';
+import '../utils/edit_history.dart';
 import '../utils/sync_text.dart';
 
 class NoteEditorScreen extends StatefulWidget {
@@ -100,13 +103,18 @@ class _NoteEditorScreenState extends State<NoteEditorScreen>
   EditorTab? _tab;
 
   // Lokale Rückgängig-Funktion: nur für die offene Notiz, nicht persistent.
-  // Checkpoints werden beim Tipp-Pausen gesetzt (eine Pause = ein Undo-Schritt).
-  final List<_EditorSnapshot> _undoStack = [];
-  // Wiederholen-Stapel: rückgängig gemachte Stände, um sie erneut anzuwenden.
-  final List<_EditorSnapshot> _redoStack = [];
-  late _EditorSnapshot _lastCheckpoint;
+  // Ein Schritt je Wort, je Einfügen/Löschen/Formatieren und je Tipp-Pause,
+  // bis zu 1000 Schritte (seit 1.40.2, siehe EditHistory).
+  late EditHistory<_EditorSnapshot> _history;
   Timer? _undoCheckpointTimer;
   bool _restoringSnapshot = false;
+  // Zuletzt gebauter Zustand der Knöpfe Rückgängig/Wiederholen – neu gebaut
+  // wird nur bei einem Wechsel, nicht bei jedem Zeichen.
+  bool _undoShown = false;
+  bool _redoShown = false;
+  // Stand der Notiz, den der Editor zuletzt aus der Datenbank übernommen oder
+  // selbst gespeichert hat. Nur was davon abweicht, ist eine Fremdänderung.
+  Note? _seenNote;
 
   bool get isNewNote => widget.note == null;
 
@@ -141,7 +149,9 @@ class _NoteEditorScreenState extends State<NoteEditorScreen>
         context.read<NotesProvider>().selectedFolder;
     _lastShownModified = widget.note?.modifiedAt;
     _currentNote = widget.note;
-    _lastCheckpoint = _snapshot();
+    _seenNote = widget.note;
+    _history = EditHistory(_snapshot(),
+        sizeOf: (s) => s.title.length + s.content.length);
 
     WidgetsBinding.instance.addObserver(this);
     _titleController.addListener(_onTextChanged);
@@ -224,6 +234,36 @@ class _NoteEditorScreenState extends State<NoteEditorScreen>
     // Öffnen ein Sync durchläuft; auf Windows zusätzlich durch das 0,8-s-Polling
     // auf Fremdänderungen (war real ein Bug). Stattdessen die bisherige Position
     // behalten (auf die neue Länge begrenzt).
+    // Nur echte Fremdänderungen übernehmen (bis 1.40.1 ein Fehler): Der
+    // Provider meldet sich auch nach jedem eigenen Speichern, bei jedem
+    // Abgleich und beim Neuladen. Stand die Notiz dort noch auf dem Stand vor
+    // der letzten eigenen Änderung – etwa gleich nach „Rückgängig“, dessen
+    // Speichern noch aussteht, während der Knopf dem Feld den Fokus genommen
+    // hatte –, schrieb der Editor diesen alten Stand zurück ins Feld, und
+    // „Rückgängig“ war verpufft. Solange eigenes Speichern aussteht, gewinnt
+    // die eigene Eingabe (wie beim Tippen im Feld).
+    final seen = _seenNote;
+    final foreign = seen == null ||
+        note.title != seen.title ||
+        note.content != seen.content ||
+        (_supportsFormat && note.autopoolData != seen.autopoolData);
+    if (foreign && !(_saveDebounce?.isActive ?? false)) {
+      _applyForeignNote(note);
+    }
+    final colorChanged = note.color != _selectedColor && !_hasChanges;
+    // Neu rendern, wenn sich Farbe ODER die angezeigte Änderungszeit ändert.
+    if (colorChanged || note.modifiedAt != _lastShownModified) {
+      _lastShownModified = note.modifiedAt;
+      setState(() {
+        if (colorChanged) _selectedColor = note.color;
+      });
+    }
+  }
+
+  // Fremdänderung (anderes Gerät, Notizzettel-Fenster) in die Felder
+  // übernehmen – ein Feld mit Cursor nicht (sonst überschriebe sie die gerade
+  // getippte Eingabe), es holt sie später nach.
+  void _applyForeignNote(Note note) {
     _applyingExternal = true;
     final formatChanged = _supportsFormat && note.autopoolData != _formatSeen;
     var appliedFormat = formatChanged;
@@ -269,16 +309,18 @@ class _NoteEditorScreenState extends State<NoteEditorScreen>
       _formatBaseline = _noteFormatData();
     }
     _applyingExternal = false;
-    // Undo-Basis an den externen Stand angleichen, damit Rückgängig nicht auf
-    // einen veralteten Vor-Sync-Stand zurückspringt.
-    _lastCheckpoint = _snapshot();
-    final colorChanged = note.color != _selectedColor && !_hasChanges;
-    // Neu rendern, wenn sich Farbe ODER die angezeigte Änderungszeit ändert.
-    if (colorChanged || note.modifiedAt != _lastShownModified) {
-      _lastShownModified = note.modifiedAt;
-      setState(() {
-        if (colorChanged) _selectedColor = note.color;
-      });
+    // Rückgängig beginnt beim fremden Stand neu (siehe EditHistory.reset).
+    final now = _snapshot();
+    if (now != _history.last) {
+      _undoCheckpointTimer?.cancel();
+      _history.reset(now);
+      _refreshUndoButtons(now);
+    }
+    // Gesehen ist die Fremdänderung erst, wenn beide Felder sie zeigen.
+    if (_titleController.text == note.title &&
+        _contentController.text == note.content &&
+        (!_supportsFormat || note.autopoolData == _formatSeen)) {
+      _seenNote = note;
     }
   }
 
@@ -329,14 +371,32 @@ class _NoteEditorScreenState extends State<NoteEditorScreen>
     _saveDebounce = Timer(const Duration(milliseconds: 1000), () {
       if (mounted) _saveNote();
     });
-    // Undo-Checkpoint nach kurzer Tipp-Pause setzen (nicht bei jedem Zeichen).
-    // Beim Wiederherstellen selbst keinen neuen Checkpoint anlegen.
+    // Rückgängig-Verlauf: ein Schritt je Wort, je Einfügen/Löschen/Formatieren
+    // und je Tipp-Pause (siehe EditHistory). Beim Wiederherstellen selbst
+    // nichts eintragen. Reine Bewegungen der Schreibmarke (der Listener meldet
+    // auch die) ändern nichts – früher leerten sie den Wiederholen-Stapel.
     if (!_restoringSnapshot) {
-      // Echte Eingabe verwirft die Wiederholen-Historie.
-      if (_redoStack.isNotEmpty) _redoStack.clear();
-      _undoCheckpointTimer?.cancel();
-      _undoCheckpointTimer =
-          Timer(const Duration(milliseconds: 600), _commitCheckpoint);
+      final now = _snapshot();
+      final before = _history.last;
+      if (now != before) {
+        final titleChanged = now.title != before.title;
+        final contentChanged = now.content != before.content;
+        var kind = EditKind.other; // Formatieren, beide Felder
+        Object? field;
+        if (titleChanged != contentChanged) {
+          field = titleChanged ? _titleController : _contentController;
+          kind = titleChanged
+              ? classifyEdit(before.title, now.title)
+              : classifyEdit(before.content, now.content);
+        }
+        _history.changed(now, kind: kind, field: field);
+        _undoCheckpointTimer?.cancel();
+        _undoCheckpointTimer = Timer(const Duration(seconds: 1), () {
+          _history.commit();
+          _refreshUndoButtons();
+        });
+        _refreshUndoButtons(now);
+      }
     }
   }
 
@@ -375,65 +435,52 @@ class _NoteEditorScreenState extends State<NoteEditorScreen>
       _contentController.styles,
       _titleController.styles);
 
-  // Aktuellen Stand als Undo-Schritt ablegen (vorigen Checkpoint stapeln).
-  void _commitCheckpoint() {
-    final current = _snapshot();
-    if (current == _lastCheckpoint) return;
-    _undoStack.add(_lastCheckpoint);
-    if (_undoStack.length > 50) _undoStack.removeAt(0);
-    _lastCheckpoint = current;
-    if (mounted) setState(() {}); // Undo-Button-Status aktualisieren
+  bool get _canUndo => _history.canUndo(_snapshot());
+
+  bool get _canRedo => _history.canRedo;
+
+  // Knöpfe Rückgängig/Wiederholen neu bauen, wenn sich ihr Zustand ändert
+  // (nicht bei jedem Zeichen den ganzen Editor).
+  void _refreshUndoButtons([_EditorSnapshot? current]) {
+    if (!mounted) return;
+    final undo = _history.canUndo(current ?? _snapshot());
+    if (undo != _undoShown || _history.canRedo != _redoShown) {
+      setState(() {});
+    }
   }
 
-  bool get _canUndo {
-    if (_undoStack.isNotEmpty) return true;
-    return _snapshot() != _lastCheckpoint;
-  }
-
-  bool get _canRedo => _redoStack.isNotEmpty;
-
-  // Letzte Änderung rückgängig machen: zuerst noch nicht gestapelte Eingaben
-  // bis zum letzten Checkpoint, danach Schritt für Schritt den Stapel hinunter.
-  // Der jeweils verlassene Stand wandert auf den Wiederholen-Stapel.
+  // Letzten Schritt zurücknehmen (Knopf oder Strg+Z); der verlassene Stand
+  // wandert auf den Wiederholen-Stapel.
   void _undo() {
     _undoCheckpointTimer?.cancel();
     final current = _snapshot();
-    _EditorSnapshot? target;
-    if (current != _lastCheckpoint) {
-      target = _lastCheckpoint;
-      _redoStack.add(current);
-    } else if (_undoStack.isNotEmpty) {
-      target = _undoStack.removeLast();
-      _redoStack.add(_lastCheckpoint);
-      _lastCheckpoint = target;
-    }
-    if (target == null) return;
-    _applySnapshot(target);
+    final target = _history.undo(current);
+    if (target != null) _applySnapshot(target, current);
   }
 
-  // Rückgängig gemachte Änderung wiederherstellen (Gegenstück zu _undo).
+  // Zurückgenommenen Schritt wiederherstellen (Knopf, Strg+Y, Strg+Umschalt+Z).
   void _redo() {
     _undoCheckpointTimer?.cancel();
-    if (_redoStack.isEmpty) return;
-    final target = _redoStack.removeLast();
-    _undoStack.add(_lastCheckpoint);
-    _lastCheckpoint = target;
-    _applySnapshot(target);
+    final current = _snapshot();
+    final target = _history.redo();
+    if (target != null) _applySnapshot(target, current);
   }
 
-  // Wiederhergestellten/zurückgenommenen Stand in die Felder schreiben und
-  // persistieren (Save-Debounce lief über _onTextChanged bereits an).
-  void _applySnapshot(_EditorSnapshot target) {
+  // Stand in die Felder schreiben (Speichern läuft über _onTextChanged an).
+  // Die Schreibmarke steht danach an der geänderten Stelle.
+  void _applySnapshot(_EditorSnapshot target, _EditorSnapshot from) {
     _restoringSnapshot = true;
     _titleController.setTextAndStyles(
       target.title,
       target.titleStyles,
-      selection: TextSelection.collapsed(offset: target.title.length),
+      selection: caretAfterChange(
+          from.title, target.title, _titleController.selection),
     );
     _contentController.setTextAndStyles(
       target.content,
       target.styles,
-      selection: TextSelection.collapsed(offset: target.content.length),
+      selection: caretAfterChange(
+          from.content, target.content, _contentController.selection),
     );
     _restoringSnapshot = false;
     setState(() => _hasChanges = true);
@@ -562,6 +609,7 @@ class _NoteEditorScreenState extends State<NoteEditorScreen>
       );
       if (created != null) {
         _currentNote = created;
+        _seenNote = created;
         _formatBaseline = formatData ?? '';
         _formatSeen = created.autopoolData;
         // Tab-Modus: Der Tab kennt jetzt die Notiz (Titel in der Leiste,
@@ -597,6 +645,7 @@ class _NoteEditorScreenState extends State<NoteEditorScreen>
       // _onExternalNoteChange darf die eigene Fassung nicht als fremd sehen.
       _formatSeen = updated.autopoolData;
       if (formatData != null) _formatBaseline = formatData;
+      _seenNote = updated;
       await notesProvider.updateNote(updated);
       _currentNote = updated;
     }
@@ -968,18 +1017,26 @@ class _NoteEditorScreenState extends State<NoteEditorScreen>
 
     // Knöpfe oben rechts: ohne Tab in der AppBar, im Tab-Modus in einer
     // Zeile mit der Überschrift (EditorTabHeader).
+    _undoShown = _canUndo;
+    _redoShown = _canRedo;
     final actions = <Widget>[
       // Rückgängig: letzte Änderung der offenen Notiz lokal zurücknehmen.
-      IconButton(
-        icon: const Icon(Icons.undo),
-        tooltip: l10n.undo,
-        onPressed: _canUndo ? _undo : null,
+      // TextFieldTapRegion: Ein Klick darauf nimmt dem Textfeld am PC nicht den
+      // Fokus – die Schreibmarke bleibt an der geänderten Stelle.
+      TextFieldTapRegion(
+        child: IconButton(
+          icon: const Icon(Icons.undo),
+          tooltip: l10n.undo,
+          onPressed: _undoShown ? _undo : null,
+        ),
       ),
       // Wiederholen: zurückgenommene Änderung erneut anwenden.
-      IconButton(
-        icon: const Icon(Icons.redo),
-        tooltip: l10n.redo,
-        onPressed: _canRedo ? _redo : null,
+      TextFieldTapRegion(
+        child: IconButton(
+          icon: const Icon(Icons.redo),
+          tooltip: l10n.redo,
+          onPressed: _redoShown ? _redo : null,
+        ),
       ),
       // Letzte Änderungs-/Sync-Zeit (nur bei bestehenden Notizen).
       // Bei angemeldetem Drive ist die Zeit zugleich Sync-Auslöser
@@ -1173,7 +1230,16 @@ class _NoteEditorScreenState extends State<NoteEditorScreen>
         contextMenuBuilder: buildNoteContextMenu,
       ),
     );
-    return Container(
+    // Strg+Z / Strg+Y / Strg+Umschalt+Z gehen über denselben Verlauf wie die
+    // Knöpfe (vorher hatte jedes Textfeld dafür einen eigenen von Flutter).
+    return CallbackShortcuts(
+        bindings: {
+          const SingleActivator(LogicalKeyboardKey.keyZ, control: true): _undo,
+          const SingleActivator(LogicalKeyboardKey.keyY, control: true): _redo,
+          const SingleActivator(LogicalKeyboardKey.keyZ,
+              control: true, shift: true): _redo,
+        },
+        child: Container(
           margin: isDarkMode ? const EdgeInsets.all(12) : EdgeInsets.zero,
           decoration: isDarkMode
               ? BoxDecoration(
@@ -1189,18 +1255,25 @@ class _NoteEditorScreenState extends State<NoteEditorScreen>
                     actions: headerActions,
                     foreground: noteTextColor,
                   ),
-            SingleChildScrollView(
-            controller: _pageScroll,
-            padding: inTab
+            LayoutBuilder(builder: (context, viewport) {
+            final pagePadding = inTab
                 ? const EdgeInsets.fromLTRB(16, 4, 16, 16)
-                : const EdgeInsets.all(16),
+                : const EdgeInsets.all(16);
+            return SingleChildScrollView(
+            controller: _pageScroll,
+            padding: pagePadding,
             // Markieren über den sichtbaren Bereich hinaus: Das Mitscrollen
             // übernimmt der Wächter – Flutter würde pro Touch-Event rund 40 px
             // springen und beim oberen Anfasser zum Auswahlende zurück.
             child: SelectionScrollGuard(
               controller: _pageScroll,
-              child: Column(
-                crossAxisAlignment: CrossAxisAlignment.start,
+              // Der Notiztext reicht bis ans untere Fensterende: ein Klick
+              // irgendwo unter dem Text führt hinein (seit 1.40.2, siehe
+              // FillDownColumn).
+              child: FillDownColumn(
+                minHeight: viewport.hasBoundedHeight
+                    ? math.max(0.0, viewport.maxHeight - pagePadding.vertical)
+                    : 0.0,
                 children: [
                   // Hinweis, wenn beim Abgleich eine Änderung überschrieben wurde
                   // (nur bei echtem Verlust – siehe GoogleDriveService).
@@ -1272,8 +1345,10 @@ class _NoteEditorScreenState extends State<NoteEditorScreen>
                 ],
               ),
             ),
+          );
+          }),
           ),
-          ),
+        ),
         );
   }
 }
