@@ -140,6 +140,18 @@ List<String> fallbackDictionaries(
   ];
 }
 
+/// Gilt für [word] die Zweitsprache Englisch? Im Deutschen nur bei großem
+/// Anfangsbuchstaben (seit 1.40.5): Englische Wörter in deutschem Text sind
+/// Hauptwörter („Audio“, „Doomsday“, „App“), ein kleingeschriebenes Wort, das
+/// nur Englisch ist, ist dagegen fast immer ein Tippfehler. Andi in der
+/// Zorin-VM: „halo“ und „test“ blieben ohne Linie. Windows macht es genauso:
+/// „halo“, „test“, „the“ rot, „Halo“, „Audio“, „Doomsday“ richtig.
+bool secondLanguageApplies(String word, String languageTag) {
+  final lang = languageTag.replaceAll('_', '-').split('-').first.toLowerCase();
+  if (lang != 'de') return true;
+  return word.isNotEmpty && _isUpper(word[0]);
+}
+
 /// Deutsche Zusammensetzung aus zwei bekannten Wörtern, deren zweites ein
 /// Hauptwort ist (seit 1.40.3): „Sabbatschule“, „Notizzettel“,
 /// „Missionsbericht“. Das Wörterbuch setzt nur Wörter mit eigenem Kennzeichen
@@ -499,15 +511,14 @@ class HunspellChecker {
     if (dict == null) return null;
     _refreshOwnWords();
     final extras = _extrasFor(language);
-    final german = language.toLowerCase().startsWith('de');
     return [
       for (final p in paragraphs)
-        hunspellIssues(p, (w) => _isCorrect(dict, extras, german, w)),
+        hunspellIssues(p, (w) => _isCorrect(dict, extras, language, w)),
     ];
   }
 
-  bool _isCorrect(
-      _Dictionary dict, List<_Dictionary> extras, bool german, String word) {
+  bool _isCorrect(_Dictionary dict, List<_Dictionary> extras, String language,
+      String word) {
     if (_ownWords.contains(word)) return true;
     // Nicht im Zeichensatz des Wörterbuchs darstellbar (griechisches Wort in
     // deutschem Text): nicht unterstreichen.
@@ -516,10 +527,14 @@ class HunspellChecker {
     // Abkürzung ohne Punkt („bzw“, „usw“, „Sa“): das Wörterbuch kennt sie
     // nur mit Punkt (seit 1.40.3).
     if (_spellIn(dict, '$word.') == true) return true;
-    for (final e in extras) {
-      if (_spellIn(e, word) == true) return true;
+    // Englisch im Deutschen nur großgeschrieben (seit 1.40.5).
+    if (secondLanguageApplies(word, language)) {
+      for (final e in extras) {
+        if (_spellIn(e, word) == true) return true;
+      }
     }
-    return german && isGermanCompound(word, (w) => _spellIn(dict, w) == true);
+    return language.toLowerCase().startsWith('de') &&
+        isGermanCompound(word, (w) => _spellIn(dict, w) == true);
   }
 
   /// true/false, null = im Zeichensatz des Wörterbuchs nicht darstellbar.

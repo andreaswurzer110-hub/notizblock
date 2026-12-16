@@ -337,6 +337,20 @@ Text; nicht für Einkaufsliste und Autopool.
   nur aus dem Wörterbuch der Sprache. Am Handy werden dafür die zwei englischen
   Wörterbücher mit entpackt (de_AT + en_US + en_GB = 3,2 MB). Windows ist nicht
   betroffen (eigene Prüfung von Windows).
+- **Englisch im Deutschen nur großgeschrieben (Android + Linux, seit 1.40.5).**
+  Andi in der Zorin-VM: In „halo halo Audio predigt test“ war nichts rot –
+  „halo“ und „test“ sind Englisch und galten deshalb seit 1.40.3 als richtig.
+  Jetzt gilt Englisch im Deutschen nur für Wörter mit großem Anfangsbuchstaben
+  (`secondLanguageApplies`): englische Wörter in deutschem Text sind Hauptwörter
+  („Audio“, „Doomsday“, „App“), ein kleingeschriebenes rein englisches Wort ist
+  fast immer ein Tippfehler. Windows urteilt hier gleich (gemessen mit
+  `ISpellChecker` de-AT: „halo“, „test“, „the“, „house“ rot; „Halo“, „Audio“,
+  „Doomsday“, „Do“ richtig). Preis: kleingeschriebene Wörter, die nur Englisch
+  sind, werden rot, auch wenn man sie im Deutschen verwendet („sorry“, „nice“,
+  „happy“, „easy“ – Windows kennt sie, das deutsche Hunspell-Wörterbuch nicht) –
+  „cool“, „online“, „okay“, „smart“, „fair“ stehen im deutschen Wörterbuch.
+  Abhilfe: „Zum Wörterbuch hinzufügen“. Andere Sprachen schreiben Hauptwörter
+  klein und bekommen Englisch weiter auch kleingeschrieben.
 - **Sprache:** die App-Sprache, mit dem Land der Gerätesprache, wenn die Sprache
   passt (`spellLanguageFor`: de + Gerät de-AT → de-AT). Windows nimmt sonst die
   nächste passende Variante (`de` → `de-DE`).

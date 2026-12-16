@@ -338,8 +338,20 @@ void main() {
       ]) {
         expect(h.check([w], 'de-AT')!.single, isNotEmpty, reason: w);
       }
-      // Andere Sprachen bekommen Englisch auch, Englisch selbst nicht Deutsch.
+      // Andi in der Zorin-VM (1.40.5): kleingeschriebenes Englisch ist im
+      // Deutschen ein Tippfehler – wie unter Windows.
+      expect(h.check(['halo halo Audio predigt test'], 'de-AT')!.single,
+          [0, 4, 5, 9, 24, 28]);
+      for (final w in ['the', 'house', 'nice']) {
+        expect(h.check([w], 'de-AT')!.single, isNotEmpty, reason: w);
+      }
+      for (final w in ['Halo', 'Test', 'cool', 'online', 'okay']) {
+        expect(h.check([w], 'de-AT')!.single, isEmpty, reason: w);
+      }
+      // Andere Sprachen bekommen Englisch auch klein, Englisch selbst nicht
+      // Deutsch.
       expect(h.check(['Doomsday'], 'fr')!.single, isEmpty);
+      expect(h.check(['halo'], 'fr')!.single, isEmpty);
       expect(h.check(['Wasser'], 'en-US')!.single, isNotEmpty);
     }, skip: skip == false ? false : 'nur unter Linux mit libhunspell');
   });
@@ -351,6 +363,15 @@ void main() {
       expect(fallbackDictionaries('fr', names), ['en_US', 'en_GB']);
       expect(fallbackDictionaries('en-GB', names), isEmpty);
       expect(fallbackDictionaries('de', const ['de_DE', 'en_GB']), ['en_GB']);
+    });
+
+    test('Im Deutschen gilt Englisch nur großgeschrieben (1.40.5)', () {
+      expect(secondLanguageApplies('Audio', 'de-AT'), isTrue);
+      expect(secondLanguageApplies('Doomsday', 'de'), isTrue);
+      expect(secondLanguageApplies('halo', 'de-AT'), isFalse);
+      expect(secondLanguageApplies('test', 'de_DE'), isFalse);
+      expect(secondLanguageApplies('halo', 'fr'), isTrue);
+      expect(secondLanguageApplies('test', 'it'), isTrue);
     });
 
     test('Zusammensetzung: zweiter Teil ein Hauptwort, kein Zeitwort', () {
