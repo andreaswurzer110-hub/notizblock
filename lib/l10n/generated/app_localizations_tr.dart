@@ -718,11 +718,11 @@ class AppLocalizationsTr extends AppLocalizations {
   String get desktopSection => 'Bilgisayar';
 
   @override
-  String get textFormatting => 'Metin biçimlendirme (test)';
+  String get textFormatting => 'Metin biçimlendirme';
 
   @override
   String get textFormattingSubtitle =>
-      'Seçili metin için kalın, italik, altı çizili, renk ve boyut. Test özelliği: listedeki önizleme, yazdırma ve eski uygulama sürümleri yalnızca düz metin gösterir.';
+      'Seçili metin için kalın, italik, altı çizili, renk ve boyut. Listedeki önizleme, yazdırma ve eski uygulama sürümleri yalnızca düz metin gösterir.';
 
   @override
   String get spellCheck => 'Yazımı denetle';

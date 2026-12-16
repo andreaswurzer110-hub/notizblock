@@ -720,11 +720,11 @@ class AppLocalizationsPl extends AppLocalizations {
   String get desktopSection => 'Komputer';
 
   @override
-  String get textFormatting => 'Formatowanie tekstu (test)';
+  String get textFormatting => 'Formatowanie tekstu';
 
   @override
   String get textFormattingSubtitle =>
-      'Pogrubienie, kursywa, podkreślenie, kolor i rozmiar zaznaczonego tekstu. Funkcja testowa: podgląd na liście, drukowanie i starsze wersje aplikacji pokazują tylko zwykły tekst.';
+      'Pogrubienie, kursywa, podkreślenie, kolor i rozmiar zaznaczonego tekstu. Podgląd na liście, drukowanie i starsze wersje aplikacji pokazują tylko zwykły tekst.';
 
   @override
   String get spellCheck => 'Sprawdzaj pisownię';

@@ -721,11 +721,11 @@ class AppLocalizationsSr extends AppLocalizations {
   String get desktopSection => 'Рачунар';
 
   @override
-  String get textFormatting => 'Форматирање текста (тест)';
+  String get textFormatting => 'Форматирање текста';
 
   @override
   String get textFormattingSubtitle =>
-      'Подебљано, курзив, подвучено, боја и величина за означени текст. Пробна функција: преглед на листи, штампање и старије верзије апликације приказују само обичан текст.';
+      'Подебљано, курзив, подвучено, боја и величина за означени текст. Преглед на листи, штампање и старије верзије апликације приказују само обичан текст.';
 
   @override
   String get spellCheck => 'Провери правопис';
@@ -1516,11 +1516,11 @@ class AppLocalizationsSrLatn extends AppLocalizationsSr {
   String get desktopSection => 'Računar';
 
   @override
-  String get textFormatting => 'Formatiranje teksta (test)';
+  String get textFormatting => 'Formatiranje teksta';
 
   @override
   String get textFormattingSubtitle =>
-      'Podebljano, kurziv, podvučeno, boja i veličina za označeni tekst. Probna funkcija: pregled na listi, štampanje i starije verzije aplikacije prikazuju samo običan tekst.';
+      'Podebljano, kurziv, podvučeno, boja i veličina za označeni tekst. Pregled na listi, štampanje i starije verzije aplikacije prikazuju samo običan tekst.';
 
   @override
   String get spellCheck => 'Proveri pravopis';

@@ -720,11 +720,11 @@ class AppLocalizationsSk extends AppLocalizations {
   String get desktopSection => 'Počítač';
 
   @override
-  String get textFormatting => 'Formátovanie textu (test)';
+  String get textFormatting => 'Formátovanie textu';
 
   @override
   String get textFormattingSubtitle =>
-      'Tučné, kurzíva, podčiarknutie, farba a veľkosť pre označený text. Testovacia funkcia: náhľad v zozname, tlač a staršie verzie aplikácie zobrazujú len obyčajný text.';
+      'Tučné, kurzíva, podčiarknutie, farba a veľkosť pre označený text. Náhľad v zozname, tlač a staršie verzie aplikácie zobrazujú len obyčajný text.';
 
   @override
   String get spellCheck => 'Kontrolovať pravopis';

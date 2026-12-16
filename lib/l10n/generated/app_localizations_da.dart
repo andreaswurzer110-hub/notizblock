@@ -717,11 +717,11 @@ class AppLocalizationsDa extends AppLocalizations {
   String get desktopSection => 'Computer';
 
   @override
-  String get textFormatting => 'Tekstformatering (test)';
+  String get textFormatting => 'Tekstformatering';
 
   @override
   String get textFormattingSubtitle =>
-      'Fed, kursiv, understreget, farve og størrelse for markeret tekst. Testfunktion: forhåndsvisningen i listen, udskrivning og ældre appversioner viser kun ren tekst.';
+      'Fed, kursiv, understreget, farve og størrelse for markeret tekst. Forhåndsvisningen i listen, udskrivning og ældre appversioner viser kun ren tekst.';
 
   @override
   String get spellCheck => 'Kontrollér stavning';

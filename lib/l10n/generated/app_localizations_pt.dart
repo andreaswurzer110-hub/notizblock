@@ -722,11 +722,11 @@ class AppLocalizationsPt extends AppLocalizations {
   String get desktopSection => 'Computador';
 
   @override
-  String get textFormatting => 'Formatação de texto (teste)';
+  String get textFormatting => 'Formatação de texto';
 
   @override
   String get textFormattingSubtitle =>
-      'Negrito, itálico, sublinhado, cor e tamanho para o texto selecionado. Função de teste: a pré-visualização na lista, a impressão e versões anteriores da app mostram apenas texto simples.';
+      'Negrito, itálico, sublinhado, cor e tamanho para o texto selecionado. A pré-visualização na lista, a impressão e versões anteriores da app mostram apenas texto simples.';
 
   @override
   String get spellCheck => 'Verificar ortografia';

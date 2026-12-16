@@ -723,11 +723,11 @@ class AppLocalizationsNl extends AppLocalizations {
   String get desktopSection => 'Computer';
 
   @override
-  String get textFormatting => 'Tekstopmaak (test)';
+  String get textFormatting => 'Tekstopmaak';
 
   @override
   String get textFormattingSubtitle =>
-      'Vet, cursief, onderstreept, kleur en grootte voor geselecteerde tekst. Testfunctie: de voorvertoning in de lijst, afdrukken en oudere appversies tonen alleen platte tekst.';
+      'Vet, cursief, onderstreept, kleur en grootte voor geselecteerde tekst. De voorvertoning in de lijst, afdrukken en oudere appversies tonen alleen platte tekst.';
 
   @override
   String get spellCheck => 'Spelling controleren';

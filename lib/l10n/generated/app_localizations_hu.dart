@@ -722,11 +722,11 @@ class AppLocalizationsHu extends AppLocalizations {
   String get desktopSection => 'Számítógép';
 
   @override
-  String get textFormatting => 'Szövegformázás (teszt)';
+  String get textFormatting => 'Szövegformázás';
 
   @override
   String get textFormattingSubtitle =>
-      'Félkövér, dőlt, aláhúzott, szín és méret a kijelölt szöveghez. Tesztfunkció: a lista előnézete, a nyomtatás és a régebbi alkalmazásverziók csak egyszerű szöveget mutatnak.';
+      'Félkövér, dőlt, aláhúzott, szín és méret a kijelölt szöveghez. A lista előnézete, a nyomtatás és a régebbi alkalmazásverziók csak egyszerű szöveget mutatnak.';
 
   @override
   String get spellCheck => 'Helyesírás-ellenőrzés';

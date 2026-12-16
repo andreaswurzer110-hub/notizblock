@@ -717,11 +717,11 @@ class AppLocalizationsUk extends AppLocalizations {
   String get desktopSection => 'Комп’ютер';
 
   @override
-  String get textFormatting => 'Форматування тексту (тест)';
+  String get textFormatting => 'Форматування тексту';
 
   @override
   String get textFormattingSubtitle =>
-      'Жирний, курсив, підкреслення, колір і розмір для виділеного тексту. Тестова функція: попередній перегляд у списку, друк і старіші версії застосунку показують лише простий текст.';
+      'Жирний, курсив, підкреслення, колір і розмір для виділеного тексту. Попередній перегляд у списку, друк і старіші версії застосунку показують лише простий текст.';
 
   @override
   String get spellCheck => 'Перевіряти правопис';

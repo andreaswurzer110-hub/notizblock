@@ -719,11 +719,11 @@ class AppLocalizationsEn extends AppLocalizations {
   String get desktopSection => 'Desktop';
 
   @override
-  String get textFormatting => 'Text formatting (test)';
+  String get textFormatting => 'Text formatting';
 
   @override
   String get textFormattingSubtitle =>
-      'Bold, italic, underline, color and size for selected text. Test feature: the list preview, printing and older app versions show plain text only.';
+      'Bold, italic, underline, color and size for selected text. The list preview, printing and older app versions show plain text only.';
 
   @override
   String get spellCheck => 'Check spelling';

@@ -722,11 +722,11 @@ class AppLocalizationsBg extends AppLocalizations {
   String get desktopSection => 'Компютър';
 
   @override
-  String get textFormatting => 'Форматиране на текста (тест)';
+  String get textFormatting => 'Форматиране на текста';
 
   @override
   String get textFormattingSubtitle =>
-      'Удебелен, курсив, подчертан, цвят и размер за маркирания текст. Тестова функция: прегледът в списъка, печатът и по-старите версии на приложението показват само обикновен текст.';
+      'Удебелен, курсив, подчертан, цвят и размер за маркирания текст. Прегледът в списъка, печатът и по-старите версии на приложението показват само обикновен текст.';
 
   @override
   String get spellCheck => 'Проверка на правописа';

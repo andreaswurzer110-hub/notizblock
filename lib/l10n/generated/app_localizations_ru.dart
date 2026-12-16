@@ -718,11 +718,11 @@ class AppLocalizationsRu extends AppLocalizations {
   String get desktopSection => 'Компьютер';
 
   @override
-  String get textFormatting => 'Форматирование текста (тест)';
+  String get textFormatting => 'Форматирование текста';
 
   @override
   String get textFormattingSubtitle =>
-      'Жирный, курсив, подчёркивание, цвет и размер для выделенного текста. Тестовая функция: предпросмотр в списке, печать и старые версии приложения показывают только простой текст.';
+      'Жирный, курсив, подчёркивание, цвет и размер для выделенного текста. Предпросмотр в списке, печать и старые версии приложения показывают только простой текст.';
 
   @override
   String get spellCheck => 'Проверять орфографию';

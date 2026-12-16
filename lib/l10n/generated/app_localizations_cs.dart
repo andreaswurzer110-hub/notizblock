@@ -719,11 +719,11 @@ class AppLocalizationsCs extends AppLocalizations {
   String get desktopSection => 'Počítač';
 
   @override
-  String get textFormatting => 'Formátování textu (test)';
+  String get textFormatting => 'Formátování textu';
 
   @override
   String get textFormattingSubtitle =>
-      'Tučné, kurzíva, podtržení, barva a velikost pro označený text. Testovací funkce: náhled v seznamu, tisk a starší verze aplikace zobrazují jen prostý text.';
+      'Tučné, kurzíva, podtržení, barva a velikost pro označený text. Náhled v seznamu, tisk a starší verze aplikace zobrazují jen prostý text.';
 
   @override
   String get spellCheck => 'Kontrolovat pravopis';

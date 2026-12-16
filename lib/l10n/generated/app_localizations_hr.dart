@@ -720,11 +720,11 @@ class AppLocalizationsHr extends AppLocalizations {
   String get desktopSection => 'Računalo';
 
   @override
-  String get textFormatting => 'Oblikovanje teksta (test)';
+  String get textFormatting => 'Oblikovanje teksta';
 
   @override
   String get textFormattingSubtitle =>
-      'Podebljano, kurziv, podcrtano, boja i veličina za označeni tekst. Probna funkcija: pregled na popisu, ispis i starije verzije aplikacije prikazuju samo običan tekst.';
+      'Podebljano, kurziv, podcrtano, boja i veličina za označeni tekst. Pregled na popisu, ispis i starije verzije aplikacije prikazuju samo običan tekst.';
 
   @override
   String get spellCheck => 'Provjeri pravopis';

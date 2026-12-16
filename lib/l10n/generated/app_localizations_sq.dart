@@ -719,11 +719,11 @@ class AppLocalizationsSq extends AppLocalizations {
   String get desktopSection => 'Kompjuteri';
 
   @override
-  String get textFormatting => 'Formatimi i tekstit (provë)';
+  String get textFormatting => 'Formatimi i tekstit';
 
   @override
   String get textFormattingSubtitle =>
-      'Të trasha, të pjerrëta, të nënvizuara, ngjyrë dhe madhësi për tekstin e përzgjedhur. Funksion prove: pamja paraprake në listë, printimi dhe versionet e vjetra të aplikacionit shfaqin vetëm tekst të thjeshtë.';
+      'Të trasha, të pjerrëta, të nënvizuara, ngjyrë dhe madhësi për tekstin e përzgjedhur. Pamja paraprake në listë, printimi dhe versionet e vjetra të aplikacionit shfaqin vetëm tekst të thjeshtë.';
 
   @override
   String get spellCheck => 'Kontrollo drejtshkrimin';

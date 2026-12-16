@@ -12,7 +12,7 @@ Notizblock AW – eine schlichte, mehrsprachige Notiz-App mit Home-Screen-Widget
 ## Features
 
 - ✏️ **Notizen erstellen, bearbeiten, löschen** - Einfache Textnotizen; Rückgängig nimmt Wort für Wort zurück (bis zu 1000 Schritte, Knopf oder Strg+Z, Wiederholen mit Strg+Y), ein Klick irgendwo unter den Text führt ans Textende (seit 1.40.2, `lib/utils/edit_history.dart`, `lib/widgets/fill_down_column.dart`)
-- 🅱️ **Textformatierung (Testfunktion, seit 1.36.0)** - fett, kursiv, unterstrichen, Farbe und Größe für Text und Überschrift, auch in den Notizzetteln am PC und im Android-Widget; in den Einstellungen unter „Design“ einschalten
+- 🅱️ **Textformatierung (seit 1.36.0)** - fett, kursiv, unterstrichen, Farbe und Größe für Text und Überschrift, auch in den Notizzetteln am PC und im Android-Widget; in den Einstellungen unter „Design“ einschalten
 - 🔤 **Rechtschreibprüfung (Windows seit 1.39.0, Linux seit 1.40.0, Android seit 1.40.1 mit eigener Prüfung)** - rote Wellenlinie unter Tippfehlern wie im Windows-Editor, Vorschläge im Kontextmenü des Wortes; in den Einstellungen unter „Design“ einschalten
 - 🗂️ **Tab-Modus (Windows/Linux, seit 1.38.0)** - Notizen öffnen im Hauptfenster als Tabs nebeneinander wie im Editor von Windows 11; in den Einstellungen unter „Desktop“ einschalten
 - 📌 **Anheften** - Wichtige Notizen oben fixieren
@@ -151,10 +151,12 @@ Die Daten werden als JSON-Datei im Ordner "Notizblock Backup" in Google Drive ge
 2. Melde dich auf jedem Gerät mit demselben Google-Konto an
 3. Nutze "Synchronisieren" um Notizen zwischen Geräten zu teilen
 
-## Textformatierung (Testfunktion, seit 1.36.0)
+## Textformatierung (seit 1.36.0)
 
 Angefragt von einer Nutzerin (Schriftfarbe/-größe/-dicke). Einschalten unter
-Einstellungen → Design → „Textformatierung (Test)“; dann erscheint im Editor
+Einstellungen → Design → „Textformatierung“ (bis 1.40.3 „(Test)“, Andi am
+2026-12-16: „ich habe den Eindruck beides funktioniert … das Test einfach
+weglassen bei beiden“); dann erscheint im Editor
 für Textnotizen unten eine Leiste: Fett, Kursiv, Unterstrichen, Textfarbe
 (automatisch + 6 Farben), Größe (klein/normal/groß/sehr groß), Formatierung
 entfernen. Wirkt auf die Markierung im Feld mit dem Cursor (Überschrift oder

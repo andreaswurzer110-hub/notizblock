@@ -719,11 +719,11 @@ class AppLocalizationsSl extends AppLocalizations {
   String get desktopSection => 'Računalnik';
 
   @override
-  String get textFormatting => 'Oblikovanje besedila (preizkus)';
+  String get textFormatting => 'Oblikovanje besedila';
 
   @override
   String get textFormattingSubtitle =>
-      'Krepko, ležeče, podčrtano, barva in velikost za označeno besedilo. Preizkusna funkcija: predogled na seznamu, tiskanje in starejše različice aplikacije prikazujejo le navadno besedilo.';
+      'Krepko, ležeče, podčrtano, barva in velikost za označeno besedilo. Predogled na seznamu, tiskanje in starejše različice aplikacije prikazujejo le navadno besedilo.';
 
   @override
   String get spellCheck => 'Preveri črkovanje';

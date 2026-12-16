@@ -702,11 +702,11 @@ class AppLocalizationsZh extends AppLocalizations {
   String get desktopSection => '电脑';
 
   @override
-  String get textFormatting => '文本格式（测试）';
+  String get textFormatting => '文本格式';
 
   @override
   String get textFormattingSubtitle =>
-      '为选中的文本设置粗体、斜体、下划线、颜色和大小。测试功能：列表预览、打印和旧版应用只显示纯文本。';
+      '为选中的文本设置粗体、斜体、下划线、颜色和大小。列表预览、打印和旧版应用只显示纯文本。';
 
   @override
   String get spellCheck => '检查拼写';

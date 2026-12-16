@@ -1426,13 +1426,13 @@ abstract class AppLocalizations {
   /// No description provided for @textFormatting.
   ///
   /// In de, this message translates to:
-  /// **'Textformatierung (Test)'**
+  /// **'Textformatierung'**
   String get textFormatting;
 
   /// No description provided for @textFormattingSubtitle.
   ///
   /// In de, this message translates to:
-  /// **'Fett, kursiv, unterstrichen, Farbe und Größe für markierten Text. Testfunktion: Die Vorschau in der Liste, Drucken und ältere App-Versionen zeigen nur den reinen Text.'**
+  /// **'Fett, kursiv, unterstrichen, Farbe und Größe für markierten Text. Die Vorschau in der Liste, Drucken und ältere App-Versionen zeigen nur den reinen Text.'**
   String get textFormattingSubtitle;
 
   /// No description provided for @spellCheck.
