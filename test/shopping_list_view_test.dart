@@ -1,5 +1,6 @@
-import 'package:flutter/gestures.dart' show kLongPressTimeout, kPressTimeout;
+import 'package:flutter/gestures.dart' show PointerDeviceKind, kLongPressTimeout, kPressTimeout;
 import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:notizblock/l10n/generated/app_localizations.dart';
 import 'package:notizblock/widgets/shopping_list_view.dart';
@@ -106,6 +107,170 @@ void main() {
       expect(emitted!.indexOf('Äpfel') < emitted!.indexOf('Zwiebeln'), isTrue,
           reason: 'Zwiebeln sollte hinter Äpfel liegen, war: $emitted');
     });
+  });
+
+  // Vorschläge beim Tippen (1.43.0): erledigte Artikel, die zum Text passen.
+  group('Vorschläge aus „Erledigt"', () {
+    tearDown(() => ShoppingListViewState.debugForceDesktop = null);
+
+    const list = '['
+        '{"name":"Zwiebeln"},'
+        '{"name":"Milch","qty":2,"done":true},'
+        '{"name":"Milchreis","done":true},'
+        '{"name":"Butter","done":true}'
+        ']';
+
+    Future<String Function()> open(WidgetTester tester,
+        {required bool desktop, String data = list, double width = 360}) async {
+      ShoppingListViewState.debugForceDesktop = desktop;
+      final key = GlobalKey<ShoppingListViewState>();
+      var emitted = '';
+      await tester.pumpWidget(wrap(
+        ShoppingListView(
+            key: key, initialData: data, onChanged: (j) => emitted = j),
+        width,
+      ));
+      await tester.pumpAndSettle();
+      await tester.tap(find.byIcon(Icons.add).last);
+      await tester.pumpAndSettle();
+      return () {
+        expect(emitted, key.currentState!.currentJson,
+            reason: 'letzter Stand wurde nicht gemeldet');
+        return emitted;
+      };
+    }
+
+    Finder chip(String text) => find.descendant(
+        of: find.byType(TextFieldTapRegion), matching: find.text(text));
+
+    testWidgets('Antippen holt den Artikel samt Menge nach oben',
+        (tester) async {
+      final json = await open(tester, desktop: false);
+      expect(chip('Milch ×2'), findsNothing);
+
+      await tester.enterText(find.byType(TextField).last, 'mi');
+      await tester.pumpAndSettle();
+      expect(chip('Milch ×2'), findsOneWidget);
+      expect(chip('Milchreis'), findsOneWidget);
+      expect(chip('Butter'), findsNothing);
+
+      await tester.tap(chip('Milch ×2'));
+      await tester.pumpAndSettle();
+      expect(
+          json(),
+          '[{"name":"Zwiebeln"},{"name":"Milchreis","done":true},'
+          '{"name":"Butter","done":true},{"name":"Milch","qty":2}]');
+      expect(chip('Milchreis'), findsNothing);
+      // Tastatur bleibt offen, man kann gleich weitertippen.
+      final field = tester.widget<TextField>(find.byType(TextField).last);
+      expect(field.controller!.text, 'Milch');
+      expect(field.focusNode!.hasFocus, isTrue);
+      expect(tester.testTextInput.isVisible, isTrue);
+    });
+
+    testWidgets('Mausklick am PC kommt an', (tester) async {
+      final json = await open(tester, desktop: true, width: 300);
+      await tester.enterText(find.byType(TextField).last, 'but');
+      await tester.pumpAndSettle();
+      await tester.tap(chip('Butter'), kind: PointerDeviceKind.mouse);
+      await tester.pumpAndSettle();
+      expect(json(), endsWith('{"name":"Butter"}]'));
+    }, variant: TargetPlatformVariant.desktop());
+
+    testWidgets('PC: Pfeiltaste und Enter übernehmen, Esc schließt',
+        (tester) async {
+      final json = await open(tester, desktop: true);
+      final field = find.byType(TextField).last;
+      await tester.enterText(field, 'mi');
+      await tester.pumpAndSettle();
+      await tester.sendKeyEvent(LogicalKeyboardKey.escape);
+      await tester.pumpAndSettle();
+      expect(chip('Milchreis'), findsNothing);
+
+      await tester.enterText(field, 'mil');
+      await tester.pumpAndSettle();
+      await tester.sendKeyEvent(LogicalKeyboardKey.arrowDown);
+      await tester.pump();
+      await tester.sendKeyEvent(LogicalKeyboardKey.arrowDown);
+      await tester.pump();
+      await tester.sendKeyEvent(LogicalKeyboardKey.enter);
+      await tester.pumpAndSettle();
+      expect(json(), endsWith('{"name":"Milchreis"}]'));
+    }, variant: TargetPlatformVariant.desktop());
+
+    testWidgets('Enter ohne Auswahl legt wie bisher die nächste Zeile an',
+        (tester) async {
+      final json = await open(tester, desktop: true);
+      final before = find.byType(TextField).evaluate().length;
+      await tester.enterText(find.byType(TextField).last, 'Mil');
+      await tester.pumpAndSettle();
+      await tester.testTextInput.receiveAction(TextInputAction.next);
+      await tester.pumpAndSettle();
+      expect(find.byType(TextField), findsNWidgets(before + 1));
+      expect(json(), contains('{"name":"Mil"}'));
+      expect(json(), contains('{"name":"Milch","qty":2,"done":true}'));
+      expect(chip('Milchreis'), findsNothing);
+    });
+
+    testWidgets('nur beim Tippen, nicht beim Hineinklicken', (tester) async {
+      await open(tester,
+          desktop: false,
+          data: '[{"name":"Milch"},{"name":"Milchreis","done":true}]');
+      await tester.tap(find.byType(TextField).first);
+      await tester.pumpAndSettle();
+      expect(chip('Milchreis'), findsNothing);
+      // Tippen zeigt sie, Verlassen des Feldes blendet sie aus.
+      await tester.enterText(find.byType(TextField).first, 'Milchr');
+      await tester.pumpAndSettle();
+      expect(chip('Milchreis'), findsOneWidget);
+      await tester.tap(find.byType(TextField).last);
+      await tester.pumpAndSettle();
+      expect(chip('Milchreis'), findsNothing);
+    });
+
+    for (final (lage, size, keyboard) in [
+      ('hoch', const Size(1080, 2340), 900.0),
+      ('quer', const Size(2340, 1080), 600.0),
+    ]) {
+    testWidgets('Handy $lage: Vorschläge und Feld über der Tastatur',
+        (tester) async {
+      tester.view.physicalSize = size;
+      tester.view.devicePixelRatio = 3.0;
+      tester.view.viewInsets = FakeViewPadding(bottom: keyboard);
+      addTearDown(tester.view.reset);
+      final many = '[${[
+        for (var i = 0; i < 14; i++) '{"name":"Artikel $i"}',
+        '{"name":"Milch","done":true}',
+        '{"name":"Milchreis","done":true}',
+        '{"name":"Milchschokolade","done":true}',
+        '{"name":"Buttermilch","done":true}',
+      ].join(',')}]';
+      ShoppingListViewState.debugForceDesktop = false;
+      await tester.pumpWidget(MaterialApp(
+        locale: const Locale('de'),
+        localizationsDelegates: AppLocalizations.localizationsDelegates,
+        supportedLocales: AppLocalizations.supportedLocales,
+        home: Scaffold(
+          appBar: AppBar(),
+          body: SingleChildScrollView(
+            child: ShoppingListView(initialData: many, onChanged: (_) {}),
+          ),
+        ),
+      ));
+      await tester.pumpAndSettle();
+      final field = find.byType(TextField).last;
+      await tester.showKeyboard(field);
+      await tester.enterText(field, 'milch');
+      await tester.pumpAndSettle();
+      // Quer reicht der Platz nur für die erste Reihe.
+      expect(
+          tester
+              .getRect(chip(lage == 'quer' ? 'Milch' : 'Buttermilch'))
+              .bottom,
+          lessThanOrEqualTo((size.height - keyboard) / 3));
+      expect(tester.getRect(field).top, greaterThanOrEqualTo(kToolbarHeight));
+    });
+    }
   });
 
   testWidgets('Sortier-Knopf erscheint erst ab zwei Artikeln', (tester) async {

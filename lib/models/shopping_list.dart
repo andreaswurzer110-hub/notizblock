@@ -147,6 +147,41 @@ int compareShoppingNames(String a, String b, {required bool ascending}) {
   return ascending ? cmp : -cmp;
 }
 
+/// Vorschläge beim Eintippen eines Artikels: Welche der [candidates] (die
+/// erledigten Artikel) passen zu [query]? Ergebnis sind Indizes in
+/// [candidates], beste Treffer zuerst: Name beginnt so, ein Wort im Namen
+/// beginnt so („milch" → „Bio Milch"), ab drei Zeichen auch mitten im Wort
+/// („milch" → „Vollmilch"). Groß/klein und Akzente zählen nicht, gleiche Namen
+/// erscheinen nur einmal.
+List<int> matchShoppingNames(
+  String query,
+  List<String> candidates, {
+  int max = 4,
+}) {
+  final q = shoppingSortKey(query);
+  if (q.isEmpty) return const [];
+  final ranked = <List<int>>[[], [], []];
+  final seen = <String>{};
+  for (var i = 0; i < candidates.length; i++) {
+    final key = shoppingSortKey(candidates[i]);
+    final int rank;
+    if (key.startsWith(q)) {
+      rank = 0;
+    } else if (key.split(_wordBreak).any((w) => w.startsWith(q)) ||
+        key.contains(' $q')) {
+      rank = 1;
+    } else if (q.length >= 3 && key.contains(q)) {
+      rank = 2;
+    } else {
+      continue;
+    }
+    if (seen.add(key)) ranked[rank].add(i);
+  }
+  return ranked.expand((r) => r).take(max).toList();
+}
+
+final RegExp _wordBreak = RegExp(r'[\s\-/(),.]+');
+
 /// Umsortieren per Drag&Drop innerhalb der AKTIVEN Teilliste.
 ///
 /// Die Indizes stammen aus der gefilterten Ansicht (nur nicht-erledigte),

@@ -15,6 +15,7 @@ Notizblock AW – eine schlichte, mehrsprachige Notiz-App mit Home-Screen-Widget
 - 🅱️ **Textformatierung (seit 1.36.0)** - fett, kursiv, unterstrichen, Farbe und Größe für Text und Überschrift, auch in den Notizzetteln am PC und im Android-Widget; in den Einstellungen unter „Design“ einschalten
 - 🔤 **Rechtschreibprüfung (Windows seit 1.39.0, Linux seit 1.40.0, Android seit 1.40.1 mit eigener Prüfung)** - rote Wellenlinie unter Tippfehlern wie im Windows-Editor, Vorschläge im Kontextmenü des Wortes; in den Einstellungen unter „Design“ einschalten
 - 🗂️ **Tab-Modus (Windows/Linux, seit 1.38.0)** - Notizen öffnen im Hauptfenster als Tabs nebeneinander wie im Editor von Windows 11; in den Einstellungen unter „Desktop“ einschalten
+- 🛒 **Einkaufsliste mit Vorschlägen (seit 1.43.0)** - beim Tippen erscheinen passende Artikel aus „Erledigt“, Antippen holt sie samt Menge wieder in die Liste (siehe „Einkaufsliste: Vorschläge“)
 - 📌 **Anheften** - Wichtige Notizen oben fixieren
 - 🎨 **Farbauswahl** - 8 verschiedene Post-it Farben
 - 🔍 **Suche** - Notizen schnell finden
@@ -193,6 +194,30 @@ unter Linux nicht zuverlässig kommen).
   Formatierung im normalen `TextField`), `lib/widgets/format_bar.dart`.
   Tests: `test/text_format_test.dart`, Leiste bei großer Schrift in
   `test/text_scale_test.dart`.
+
+## Einkaufsliste: Vorschläge (seit 1.43.0)
+
+Andi: „Ich möchte das Vorschlag die schon unten in der liste sind beim reinschreiben
+erscheinen bei der Einkaufsliste“. Gilt in Editor, Tab-Modus und Notizzettel
+(`lib/widgets/shopping_list_view.dart`, Treffersuche `matchShoppingNames` in
+`lib/models/shopping_list.dart`).
+
+- **Treffer:** nur Artikel unter „Erledigt“ derselben Liste, höchstens vier. Reihenfolge:
+  Name beginnt so, ein Wort darin beginnt so, ab drei Zeichen auch mitten im Wort
+  („milch“ → „Vollmilch“). Groß/klein und Akzente zählen nicht.
+- **Übernehmen:** Antippen, am PC auch ↓/↑ und Enter (Esc schließt). Der Artikel wandert
+  samt Menge in die Zeile, in der getippt wird, und verschwindet unter „Erledigt“. Eine in
+  der Zeile schon eingestellte Menge geht vor. Enter ohne Auswahl legt wie immer die
+  nächste Zeile an.
+- **In der Liste statt als schwebendes Menü:** Das wäre im kleinen Notizzettel
+  abgeschnitten und am Handy hinter der Tastatur. Das Feld rollt per `scrollPadding`
+  weiter hoch, solange Vorschläge da sind.
+- **Fallen:** Die Leiste steckt in einer `TextFieldTapRegion`, sonst nimmt am PC schon das
+  Drücken der Maustaste dem Feld den Fokus und die Vorschläge sind weg, bevor der Klick
+  ankommt. Beim Übernehmen bleibt die getippte Zeile dieselbe (Text wird hineinkopiert,
+  die erledigte Zeile gelöscht), damit die Handy-Tastatur offen bleibt.
+- Tests: `test/shopping_list_view_test.dart`, `test/shopping_sort_test.dart`, große Schrift
+  in `test/text_scale_test.dart`.
 
 ## Tab-Modus (Windows/Linux, seit 1.38.0)
 

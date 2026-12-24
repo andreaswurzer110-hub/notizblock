@@ -174,6 +174,51 @@ void main() {
       });
     }
 
+    for (final (where, width) in [('Handy', 360.0), ('Notizzettel', 308.0)]) {
+      testWidgets('$name: Einkaufslisten-Vorschläge im $where ganz lesbar',
+          (tester) async {
+        await loadFonts(tester);
+        phone(tester);
+        ShoppingListViewState.debugForceDesktop = where == 'Notizzettel';
+        addTearDown(() => ShoppingListViewState.debugForceDesktop = null);
+        await tester.pumpWidget(app(Scaffold(
+          backgroundColor: const Color(0xFFFFFDE7),
+          body: Align(
+            alignment: Alignment.topLeft,
+            child: SizedBox(
+              width: width,
+              child: SingleChildScrollView(
+                child: ShoppingListView(
+                  initialData: '[{"name":"Vollkornbrot","qty":2},'
+                      '{"name":"M"},{"name":"Milch","qty":2,"done":true},'
+                      '{"name":"Mineralwasser prickelnd","done":true},'
+                      '{"name":"Marmelade","done":true},'
+                      '{"name":"Bio Mehl","done":true}]',
+                  onChanged: (_) {},
+                ),
+              ),
+            ),
+          ),
+        )));
+        await tester.pumpAndSettle();
+        await tester.enterText(find.byType(TextField).last, 'm');
+        await tester.pumpAndSettle();
+        expect(tester.takeException(), isNull);
+        for (final t in [
+          'Milch ×2',
+          'Mineralwasser prickelnd',
+          'Marmelade',
+          'Bio Mehl'
+        ]) {
+          final f = find.descendant(
+              of: find.byType(TextFieldTapRegion), matching: find.text(t));
+          final p = tester.renderObject<RenderParagraph>(f);
+          expect(p.didExceedMaxLines, isFalse, reason: t);
+          expect(tester.getRect(f).right, lessThanOrEqualTo(width), reason: t);
+        }
+      });
+    }
+
     testWidgets('$name: Autopool-Knöpfe unter der Tabelle ganz lesbar',
         (tester) async {
       await loadFonts(tester);

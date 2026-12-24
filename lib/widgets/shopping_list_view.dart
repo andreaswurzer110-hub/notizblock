@@ -1,6 +1,8 @@
 import 'dart:io';
+import 'dart:math' as math;
 
 import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
 import '../models/shopping_list.dart';
 import 'package:notizblock/l10n/generated/app_localizations.dart';
 
@@ -11,6 +13,13 @@ import 'package:notizblock/l10n/generated/app_localizations.dart';
 ///  - **Erledigt** (unten, einklappbar): abgehakte Artikel. Häkchen entfernen
 ///    holt den Artikel zurück in die Einkaufsliste – so muss man wiederkehrende
 ///    Einkäufe nicht neu tippen, sondern nur wieder anhaken.
+///
+/// **Vorschläge beim Tippen** (seit 1.43.0): Passt der eingetippte Text zu
+/// erledigten Artikeln, stehen sie direkt unter der Eingabezeile. Antippen (am
+/// PC auch ↓ und Enter) holt den Artikel samt Menge in diese Zeile; unter
+/// „Erledigt" verschwindet er. Bewusst in der Liste statt als schwebendes Menü:
+/// das wäre im kleinen Notizzettel abgeschnitten und am Handy hinter der
+/// Tastatur.
 ///
 /// **Reihenfolge** (wie bei der Autopool-Tabelle):
 ///  - Drag&Drop am Anfasser links. Auf Desktop sofort mit der Maus, auf Touch
@@ -68,6 +77,11 @@ class ShoppingListViewState extends State<ShoppingListView> {
   bool _completedExpanded = true;
   // Richtung des NÄCHSTEN Sortierlaufs (der Knopf zeigt sie im Tooltip an).
   bool _sortAscending = true;
+  // Zeile, in der gerade getippt wird (nur sie zeigt Vorschläge). Bloßes
+  // Hineinklicken in einen Artikel reicht nicht, sonst störten sie dort.
+  _ItemCtrl? _suggestFor;
+  // Per Pfeiltaste gewählter Vorschlag, -1 = keiner (Enter = neue Zeile).
+  int _highlighted = -1;
 
   /// Nur für Tests: erzwingt den Desktop- (`true`) bzw. Touch-Zweig (`false`).
   /// `null` = echte Plattform. Nötig, weil `Platform.is…` im Test immer die
@@ -86,17 +100,29 @@ class ShoppingListViewState extends State<ShoppingListView> {
     _build(ShoppingListData.fromJsonString(widget.initialData));
   }
 
+  _ItemCtrl _newItem({String name = '', int quantity = 1, bool done = false}) {
+    final item = _ItemCtrl(name: name, quantity: quantity, done: done);
+    // Feld verlassen → Vorschläge weg.
+    item.focus.addListener(() {
+      if (mounted && !item.focus.hasFocus && _suggestFor == item) {
+        setState(_clearSuggestions);
+      }
+    });
+    return item;
+  }
+
   void _build(ShoppingListData data) {
     _disposeItems();
     _items.clear();
+    _clearSuggestions();
     for (final i in data.items) {
-      _items.add(_ItemCtrl(name: i.name, quantity: i.quantity, done: i.done));
+      _items.add(_newItem(name: i.name, quantity: i.quantity, done: i.done));
     }
     // Ganz leere Liste (z.B. neue Notiz): eine leere Startzeile zeigen, damit
     // man sofort lostippen kann – analog zur Autopool-Tabelle. Wird beim
     // Speichern ohnehin verworfen, solange nichts eingetragen wird.
     if (_items.isEmpty) {
-      _items.add(_ItemCtrl(name: '', quantity: 1, done: false));
+      _items.add(_newItem());
     }
   }
 
@@ -138,13 +164,55 @@ class ShoppingListViewState extends State<ShoppingListView> {
   // --- Aktionen ---
 
   void _addItem() {
-    final item = _ItemCtrl(name: '', quantity: 1, done: false);
+    final item = _newItem();
     setState(() => _items.add(item));
     _emitChange();
     // Direkt ins neue Feld springen, damit man sofort lostippen kann.
     WidgetsBinding.instance.addPostFrameCallback((_) {
       if (mounted) item.focus.requestFocus();
     });
+  }
+
+  void _clearSuggestions() {
+    _suggestFor = null;
+    _highlighted = -1;
+  }
+
+  void _onNameChanged(_ItemCtrl item) {
+    setState(() {
+      _suggestFor = item;
+      _highlighted = -1;
+    });
+    _emitChange();
+  }
+
+  /// Erledigte Artikel, die zum Text der gerade bearbeiteten Zeile passen.
+  List<_ItemCtrl> _suggestionsFor(_ItemCtrl item) {
+    if (_suggestFor != item) return const [];
+    final completed = [for (final i in _items) if (i.done) i];
+    return [
+      for (final index in matchShoppingNames(item.controller.text,
+          [for (final i in completed) i.controller.text]))
+        completed[index],
+    ];
+  }
+
+  /// Vorschlag übernehmen: Der erledigte Artikel wandert in die Zeile, in der
+  /// getippt wird. Deren Feld bleibt dasselbe, damit Fokus und Handy-Tastatur
+  /// stehen bleiben. Eine hier schon eingestellte Menge geht vor.
+  void _useSuggestion(_ItemCtrl item, _ItemCtrl suggestion) {
+    final name = suggestion.controller.text.trim();
+    setState(() {
+      item.controller.value = TextEditingValue(
+        text: name,
+        selection: TextSelection.collapsed(offset: name.length),
+      );
+      if (item.quantity == 1) item.quantity = suggestion.quantity;
+      _items.remove(suggestion);
+      _clearSuggestions();
+    });
+    suggestion.dispose();
+    _emitChange();
   }
 
   void _setQuantity(_ItemCtrl item, int delta) {
@@ -163,7 +231,10 @@ class ShoppingListViewState extends State<ShoppingListView> {
   }
 
   void _deleteItem(_ItemCtrl item) {
-    setState(() => _items.remove(item));
+    setState(() {
+      _items.remove(item);
+      if (_suggestFor == item) _clearSuggestions();
+    });
     item.dispose();
     _emitChange();
   }
@@ -242,22 +313,116 @@ class ShoppingListViewState extends State<ShoppingListView> {
 
   // Zeile in der aktiven Einkaufsliste:
   // [ ⠿ ] [ Artikel ] [ − Menge + ] [ ☐ ] [ 🗑 ]
+  // darunter beim Tippen die Vorschläge aus „Erledigt".
   Widget _activeRow(_ItemCtrl item, int index) {
+    final suggestions = _suggestionsFor(item);
     return Padding(
       padding: const EdgeInsets.symmetric(vertical: 2),
-      child: Row(
-        crossAxisAlignment: CrossAxisAlignment.center,
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
-          _dragHandle(index),
-          Expanded(child: _nameField(item)),
-          const SizedBox(width: 4),
-          _quantityControl(item),
-          const SizedBox(width: 2),
-          _checkbox(item),
-          _deleteButton(item),
+          Row(
+            crossAxisAlignment: CrossAxisAlignment.center,
+            children: [
+              _dragHandle(index),
+              Expanded(child: _nameField(item, suggestions)),
+              const SizedBox(width: 4),
+              _quantityControl(item),
+              const SizedBox(width: 2),
+              _checkbox(item),
+              _deleteButton(item),
+            ],
+          ),
+          if (suggestions.isNotEmpty) _suggestionBar(item, suggestions),
         ],
       ),
     );
+  }
+
+  // Gehört per TextFieldTapRegion zum Textfeld: Sonst nähme am PC schon das
+  // Drücken der Maustaste dem Feld den Fokus und die Vorschläge wären weg,
+  // bevor der Klick ankommt.
+  Widget _suggestionBar(_ItemCtrl item, List<_ItemCtrl> suggestions) {
+    return TextFieldTapRegion(
+      child: Padding(
+        padding: EdgeInsetsDirectional.fromSTEB(_isDesktop ? 20 : 42, 6, 4, 6),
+        child: Wrap(
+          spacing: 6,
+          runSpacing: 6,
+          children: [
+            for (var i = 0; i < suggestions.length; i++)
+              _suggestionChip(item, suggestions[i], i == _highlighted),
+          ],
+        ),
+      ),
+    );
+  }
+
+  Widget _suggestionChip(
+      _ItemCtrl item, _ItemCtrl suggestion, bool highlighted) {
+    final radius = BorderRadius.circular(16);
+    final qty = suggestion.quantity > 1 ? ' ×${suggestion.quantity}' : '';
+    return Material(
+      color: _tc.withValues(alpha: highlighted ? 0.22 : 0.08),
+      borderRadius: radius,
+      child: InkWell(
+        canRequestFocus: false,
+        borderRadius: radius,
+        onTap: () => _useSuggestion(item, suggestion),
+        child: Padding(
+          padding: EdgeInsets.symmetric(
+              horizontal: 12, vertical: _isDesktop ? 6 : 9),
+          child: Text(
+            '${suggestion.controller.text.trim()}$qty',
+            maxLines: 1,
+            overflow: TextOverflow.ellipsis,
+            style: TextStyle(fontSize: 14 * widget.fontScale, color: _tc),
+          ),
+        ),
+      ),
+    );
+  }
+
+  // Mit Vorschlägen rollt das Feld weiter hoch, sonst lägen sie am Handy hinter
+  // der Tastatur. Platz für drei Reihen, aber nie so viel, dass das Feld selbst
+  // oben hinausrutscht (Handy quer). viewInsets aus der View: Im Scaffold steht
+  // die Tastaturhöhe nicht mehr in der MediaQuery.
+  double _suggestionScrollRoom() {
+    final row = MediaQuery.textScalerOf(context).scale(20 * widget.fontScale) +
+        (_isDesktop ? 12 : 18) +
+        6;
+    final view = View.of(context);
+    // Sichtbare Höhe zwischen Statusleiste und Tastatur, davon ab: Titelleiste
+    // und das Eingabefeld selbst.
+    final free = (view.physicalSize.height -
+                view.viewInsets.bottom -
+                view.viewPadding.top) /
+            view.devicePixelRatio -
+        110;
+    return math.max(20, math.min(24 + 3 * row, free));
+  }
+
+  // Tasten nur belegen, solange Vorschläge da sind; Enter nur, wenn einer per
+  // Pfeiltaste gewählt ist (sonst legt Enter wie immer die nächste Zeile an).
+  Map<ShortcutActivator, VoidCallback> _suggestionKeys(
+      _ItemCtrl item, List<_ItemCtrl> suggestions) {
+    if (suggestions.isEmpty) return const {};
+    final chosen = _highlighted >= 0 && _highlighted < suggestions.length
+        ? suggestions[_highlighted]
+        : null;
+    void choose() => _useSuggestion(item, chosen!);
+    return {
+      const SingleActivator(LogicalKeyboardKey.arrowDown): () => setState(() =>
+          _highlighted = (_highlighted + 1).clamp(0, suggestions.length - 1)),
+      if (chosen != null) ...{
+        const SingleActivator(LogicalKeyboardKey.arrowUp): () =>
+            setState(() => _highlighted--),
+        const SingleActivator(LogicalKeyboardKey.enter): choose,
+        const SingleActivator(LogicalKeyboardKey.numpadEnter): choose,
+      },
+      const SingleActivator(LogicalKeyboardKey.escape): () =>
+          setState(_clearSuggestions),
+    };
   }
 
   // Zeile in der Erledigt-Liste: [ ✓ Artikel (durchgestrichen) ] [ ×N ] [ ☑ ] [ 🗑 ]
@@ -353,16 +518,18 @@ class ShoppingListViewState extends State<ShoppingListView> {
     );
   }
 
-  Widget _nameField(_ItemCtrl item) {
+  Widget _nameField(_ItemCtrl item, List<_ItemCtrl> suggestions) {
     final l = AppLocalizations.of(context)!;
     final border = OutlineInputBorder(
       borderRadius: BorderRadius.circular(8),
       borderSide: BorderSide(color: _tc.withValues(alpha: 0.25)),
     );
-    return TextField(
+    final field = TextField(
       controller: item.controller,
       focusNode: item.focus,
-      onChanged: (_) => _emitChange(),
+      onChanged: (_) => _onNameChanged(item),
+      scrollPadding: EdgeInsets.fromLTRB(
+          20, 20, 20, suggestions.isEmpty ? 20 : _suggestionScrollRoom()),
       // Enter im Artikelfeld legt gleich die nächste Zeile an (flott mehrere
       // Artikel eintippen), statt einen Zeilenumbruch im Feld einzufügen.
       textInputAction: TextInputAction.next,
@@ -386,6 +553,10 @@ class ShoppingListViewState extends State<ShoppingListView> {
           borderSide: BorderSide(color: _tc.withValues(alpha: 0.6)),
         ),
       ),
+    );
+    return CallbackShortcuts(
+      bindings: _suggestionKeys(item, suggestions),
+      child: field,
     );
   }
 

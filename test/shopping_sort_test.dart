@@ -7,6 +7,29 @@ import 'package:notizblock/models/shopping_list.dart';
 /// nicht nur „am Bildschirm plausibel" aussieht. Besonders die Umlaute: Dart
 /// vergleicht nach Code-Einheiten, „Äpfel" landete damit hinter „Zwiebeln".
 void main() {
+  group('matchShoppingNames (Vorschläge beim Tippen)', () {
+    const names = ['Vollmilch', 'Bio Milch', 'Milch', 'Äpfel', 'milch ', 'Käse'];
+    List<String> match(String q, {int max = 4}) =>
+        [for (final i in matchShoppingNames(q, names, max: max)) names[i]];
+
+    test('Namensanfang vor Wortanfang vor Wortmitte, ohne Doppelte', () {
+      expect(match('milch'), ['Milch', 'Bio Milch', 'Vollmilch']);
+      expect(match('bio m'), ['Bio Milch']);
+    });
+    test('mitten im Wort erst ab drei Zeichen', () {
+      expect(match('mi'), ['Milch', 'Bio Milch']);
+    });
+    test('Groß/klein und Umlaute zählen nicht', () {
+      expect(match('apf'), ['Äpfel']);
+      expect(match('KÄ'), ['Käse']);
+    });
+    test('leer, kein Treffer, Höchstzahl', () {
+      expect(match('  '), isEmpty);
+      expect(match('xyz'), isEmpty);
+      expect(match('milch', max: 1), ['Milch']);
+    });
+  });
+
   group('alphabetisch sortieren', () {
     List<String> sorted(List<String> names, {bool ascending = true}) {
       final list = [...names]
