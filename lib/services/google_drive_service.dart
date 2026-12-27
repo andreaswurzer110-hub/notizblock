@@ -151,6 +151,10 @@ class GoogleDriveService {
   bool get _isDesktop =>
       Platform.isWindows || Platform.isLinux || Platform.isMacOS;
 
+  /// Nur für Tests: nachgebautes Drive einsetzen (kein echter Netzzugriff).
+  @visibleForTesting
+  set driveApiForTest(drive.DriveApi? api) => _driveApi = api;
+
   bool get isSignedIn => _driveApi != null;
   String? get userEmail => _userEmail;
   String? get userName => _userName;
@@ -810,6 +814,15 @@ class GoogleDriveService {
             // überschreibt die fremde. Die liegt bereits in der Historie.
             conflicts.add(ConflictInfo(
                 noteId: note.id, title: local.title, remoteWon: false));
+          } else if (fromThisDevice && isNewerVersion(remoteIso, than: base)) {
+            // Unser eigener Upload, dessen Basis nie gespeichert wurde (Lauf
+            // danach abgebrochen: App eingefroren, Zeitüberschreitung), und
+            // seither wurde lokal weitergetippt. Ohne Nachziehen ginge der
+            // nächste Upload mit der ALTEN Basis hinaus – das andere Gerät, das
+            // diesen Stand längst geholt hat, hielte ihn für übersprungen und
+            // meldete einen Konflikt, obwohl nur hier geändert wurde (gemeldet
+            // 2026-12-27: PC warnte, „Plan“ nur am Handy bearbeitet).
+            await DatabaseService.instance.setSyncBase(note.id, remoteIso);
           }
         } catch (_) {}
       }
@@ -1408,6 +1421,16 @@ class GoogleDriveService {
   /// Unbekannte Basis (`null`) → hochladen wie bisher.
   static bool needsUpload({required String? base, required String local}) =>
       base != local;
+
+  /// Ist die Fassung [version] neuer als [than] (beides `modifiedAt`, ISO)?
+  /// Unbekanntes [than] zählt als älter, Unlesbares nie als neuer.
+  static bool isNewerVersion(String version, {required String? than}) {
+    final v = DateTime.tryParse(version);
+    if (v == null) return false;
+    if (than == null) return true;
+    final t = DateTime.tryParse(than);
+    return t != null && v.isAfter(t);
+  }
 
   /// Überlappung der Remote-Abfrage, siehe [remoteListingSince].
   static const Duration remoteListingOverlap = Duration(minutes: 2);
