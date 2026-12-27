@@ -105,7 +105,7 @@ Vollständige alte Fassung dieser Datei: `docs/archiv/CLAUDE.md.vollstaendig-202
 
 ## Offen fürs nächste Release
 
-- **1.44.0 (2026-12-27) – Sicherung in eine Datei ohne Google Drive, alle Plattformen.** Anlass: Play-Bewertung (4 Sterne, 22.12.): „Eine Backup Funktion ohne Google Drive (Backup Export) ist mMn essentiell“. Einstellungen → „Sicherung ohne Google Drive“, Details README. Enthält auch den Konflikt-Fix unten (1.43.1 wurde nie ausgeliefert, Andi hat den Bau gestoppt).
+- **1.44.0 (2026-12-27) – Sicherung in eine Datei ohne Google Drive, alle Plattformen.** Anlass: Play-Bewertung (4 Sterne, 22.12.): „Eine Backup Funktion ohne Google Drive (Backup Export) ist mMn essentiell“. Einstellungen → „Sicherung ohne Google Drive“, Details README. Enthält auch den Konflikt-Fix unten (1.43.1 wurde nie ausgeliefert, Andi hat den Bau gestoppt). Ausgeliefert 2026-12-27 auf Andis Wort: Commit 89459ae, hier installiert, Play intern (14400), Snap Rev. 71 edge, `E:\Notizblock-1.44.0.0-Store.msix`. Offen: Dateidialoge am Handy/PC/Linux in echt prüfen, Produktion/stable auf sein Wort, danach die Bewertung beantworten.
 
 - **Falscher Konflikt nach abgebrochenem Upload (1.43.1, 2026-12-27):** alle Plattformen (gemeinsamer Code), wirken muss es vor allem am Handy. Details `docs/archiv/stolpersteine.md`, Eintrag „Eigener Upload ohne gespeicherte Basis“.
 
