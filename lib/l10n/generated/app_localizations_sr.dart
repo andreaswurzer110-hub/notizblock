@@ -811,6 +811,32 @@ class AppLocalizationsSr extends AppLocalizations {
 
   @override
   String get tabMenuOpen => 'Отвори';
+
+  @override
+  String get fileBackupSection => 'Резервна копија без Google диска';
+
+  @override
+  String get fileBackupCreate => 'Сачувај копију у датотеку';
+
+  @override
+  String get fileBackupCreateSubtitle =>
+      'Све белешке са архивом и фасциклама у једној датотеци (нешифровано)';
+
+  @override
+  String get fileBackupRestore => 'Врати из датотеке';
+
+  @override
+  String get fileBackupRestoreConfirm =>
+      'Белешке које недостају се додају, старије се замењују верзијом из датотеке. Новије белешке остају, ништа се не брише.';
+
+  @override
+  String fileBackupRestored(int added, int updated, int unchanged) {
+    return 'Додато: $added, ажурирано: $updated, непромењено: $unchanged';
+  }
+
+  @override
+  String get fileBackupInvalid =>
+      'Ова датотека није резервна копија апликације Notizblock или је оштећена';
 }
 
 /// The translations for Serbian, using the Latin script (`sr_Latn`).
@@ -1620,4 +1646,30 @@ class AppLocalizationsSrLatn extends AppLocalizationsSr {
 
   @override
   String get tabMenuOpen => 'Otvori';
+
+  @override
+  String get fileBackupSection => 'Rezervna kopija bez Google diska';
+
+  @override
+  String get fileBackupCreate => 'Sačuvaj kopiju u datoteku';
+
+  @override
+  String get fileBackupCreateSubtitle =>
+      'Sve beleške sa arhivom i fasciklama u jednoj datoteci (nešifrovano)';
+
+  @override
+  String get fileBackupRestore => 'Vrati iz datoteke';
+
+  @override
+  String get fileBackupRestoreConfirm =>
+      'Beleške koje nedostaju se dodaju, starije se zamenjuju verzijom iz datoteke. Novije beleške ostaju, ništa se ne briše.';
+
+  @override
+  String fileBackupRestored(int added, int updated, int unchanged) {
+    return 'Dodato: $added, ažurirano: $updated, nepromenjeno: $unchanged';
+  }
+
+  @override
+  String get fileBackupInvalid =>
+      'Ova datoteka nije rezervna kopija aplikacije Notizblock ili je oštećena';
 }

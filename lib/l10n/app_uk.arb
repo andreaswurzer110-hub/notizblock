@@ -241,5 +241,12 @@
   "closeOtherTabs": "Закрити інші вкладки",
   "newOrOpenNote": "Нова нотатка або відкрити наявну",
   "tabMenuNew": "Створити",
-  "tabMenuOpen": "Відкрити"
+  "tabMenuOpen": "Відкрити",
+  "fileBackupSection": "Резервна копія без Google Диска",
+  "fileBackupCreate": "Зберегти копію у файл",
+  "fileBackupCreateSubtitle": "Усі нотатки з архівом і папками в одному файлі (без шифрування)",
+  "fileBackupRestore": "Відновити з файлу",
+  "fileBackupRestoreConfirm": "Відсутні нотатки буде додано, старіші замінено версією з файлу. Новіші залишаться, нічого не видаляється.",
+  "fileBackupRestored": "Додано: {added}, оновлено: {updated}, без змін: {unchanged}",
+  "fileBackupInvalid": "Цей файл не є резервною копією Notizblock або пошкоджений"
 }

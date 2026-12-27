@@ -788,4 +788,28 @@ class AppLocalizationsZh extends AppLocalizations {
 
   @override
   String get tabMenuOpen => '打开';
+
+  @override
+  String get fileBackupSection => '不使用 Google 云端硬盘备份';
+
+  @override
+  String get fileBackupCreate => '备份到文件';
+
+  @override
+  String get fileBackupCreateSubtitle => '所有笔记（含归档和文件夹）保存在一个文件中（未加密）';
+
+  @override
+  String get fileBackupRestore => '从文件恢复';
+
+  @override
+  String get fileBackupRestoreConfirm =>
+      '将添加缺少的笔记，较旧的笔记会替换为文件中的版本。较新的笔记会保留，不会删除任何内容。';
+
+  @override
+  String fileBackupRestored(int added, int updated, int unchanged) {
+    return '已添加：$added，已更新：$updated，未更改：$unchanged';
+  }
+
+  @override
+  String get fileBackupInvalid => '此文件不是 Notizblock 备份或已损坏';
 }

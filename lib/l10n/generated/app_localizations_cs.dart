@@ -809,4 +809,30 @@ class AppLocalizationsCs extends AppLocalizations {
 
   @override
   String get tabMenuOpen => 'Otevřít';
+
+  @override
+  String get fileBackupSection => 'Záloha bez Disku Google';
+
+  @override
+  String get fileBackupCreate => 'Zálohovat do souboru';
+
+  @override
+  String get fileBackupCreateSubtitle =>
+      'Všechny poznámky včetně archivu a složek v jednom souboru (nešifrováno)';
+
+  @override
+  String get fileBackupRestore => 'Obnovit ze souboru';
+
+  @override
+  String get fileBackupRestoreConfirm =>
+      'Chybějící poznámky se doplní, starší se nahradí verzí ze souboru. Novější poznámky zůstanou, nic se nesmaže.';
+
+  @override
+  String fileBackupRestored(int added, int updated, int unchanged) {
+    return 'Přidáno: $added, aktualizováno: $updated, beze změny: $unchanged';
+  }
+
+  @override
+  String get fileBackupInvalid =>
+      'Tento soubor není záloha aplikace Notizblock nebo je poškozený';
 }

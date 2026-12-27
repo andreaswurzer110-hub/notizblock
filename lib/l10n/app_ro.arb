@@ -241,5 +241,12 @@
   "closeOtherTabs": "Închide celelalte file",
   "newOrOpenNote": "Notiță nouă sau deschide una existentă",
   "tabMenuNew": "Nou",
-  "tabMenuOpen": "Deschide"
+  "tabMenuOpen": "Deschide",
+  "fileBackupSection": "Copie de rezervă fără Google Drive",
+  "fileBackupCreate": "Salvează copia într-un fișier",
+  "fileBackupCreateSubtitle": "Toate notițele, cu arhivă și dosare, într-un singur fișier (necriptat)",
+  "fileBackupRestore": "Restaurează din fișier",
+  "fileBackupRestoreConfirm": "Notițele lipsă sunt adăugate, cele mai vechi sunt înlocuite cu versiunea din fișier. Notițele mai noi rămân, nu se șterge nimic.",
+  "fileBackupRestored": "Adăugate: {added}, actualizate: {updated}, neschimbate: {unchanged}",
+  "fileBackupInvalid": "Acest fișier nu este o copie de rezervă Notizblock sau este deteriorat"
 }

@@ -241,5 +241,12 @@
   "closeOtherTabs": "Többi lap bezárása",
   "newOrOpenNote": "Új jegyzet vagy meglévő megnyitása",
   "tabMenuNew": "Új",
-  "tabMenuOpen": "Megnyitás"
+  "tabMenuOpen": "Megnyitás",
+  "fileBackupSection": "Biztonsági mentés Google Drive nélkül",
+  "fileBackupCreate": "Mentés fájlba",
+  "fileBackupCreateSubtitle": "Minden jegyzet az archívummal és a mappákkal egy fájlban (titkosítatlan)",
+  "fileBackupRestore": "Visszaállítás fájlból",
+  "fileBackupRestoreConfirm": "A hiányzó jegyzetek hozzáadódnak, a régebbieket a fájlban lévő változat váltja fel. Az újabb jegyzetek megmaradnak, semmi sem törlődik.",
+  "fileBackupRestored": "Hozzáadva: {added}, frissítve: {updated}, változatlan: {unchanged}",
+  "fileBackupInvalid": "Ez a fájl nem Notizblock biztonsági mentés, vagy sérült"
 }

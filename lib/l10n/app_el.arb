@@ -241,5 +241,12 @@
   "closeOtherTabs": "Κλείσιμο των άλλων καρτελών",
   "newOrOpenNote": "Νέα σημείωση ή άνοιγμα υπάρχουσας",
   "tabMenuNew": "Νέο",
-  "tabMenuOpen": "Άνοιγμα"
+  "tabMenuOpen": "Άνοιγμα",
+  "fileBackupSection": "Αντίγραφο ασφαλείας χωρίς Google Drive",
+  "fileBackupCreate": "Αποθήκευση σε αρχείο",
+  "fileBackupCreateSubtitle": "Όλες οι σημειώσεις με αρχειοθήκη και φακέλους σε ένα αρχείο (χωρίς κρυπτογράφηση)",
+  "fileBackupRestore": "Επαναφορά από αρχείο",
+  "fileBackupRestoreConfirm": "Όσες σημειώσεις λείπουν προστίθενται, οι παλαιότερες αντικαθίστανται από την έκδοση του αρχείου. Οι νεότερες παραμένουν, τίποτα δεν διαγράφεται.",
+  "fileBackupRestored": "Προστέθηκαν: {added}, ενημερώθηκαν: {updated}, αμετάβλητες: {unchanged}",
+  "fileBackupInvalid": "Αυτό το αρχείο δεν είναι αντίγραφο ασφαλείας του Notizblock ή είναι κατεστραμμένο"
 }

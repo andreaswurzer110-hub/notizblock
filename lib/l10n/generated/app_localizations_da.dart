@@ -807,4 +807,30 @@ class AppLocalizationsDa extends AppLocalizations {
 
   @override
   String get tabMenuOpen => 'Åbn';
+
+  @override
+  String get fileBackupSection => 'Sikkerhedskopi uden Google Drev';
+
+  @override
+  String get fileBackupCreate => 'Sikkerhedskopiér til fil';
+
+  @override
+  String get fileBackupCreateSubtitle =>
+      'Alle noter inklusive arkiv og mapper i én fil (ikke krypteret)';
+
+  @override
+  String get fileBackupRestore => 'Gendan fra fil';
+
+  @override
+  String get fileBackupRestoreConfirm =>
+      'Manglende noter tilføjes, ældre erstattes af versionen i filen. Nyere noter beholdes, intet slettes.';
+
+  @override
+  String fileBackupRestored(int added, int updated, int unchanged) {
+    return 'Tilføjet: $added, opdateret: $updated, uændret: $unchanged';
+  }
+
+  @override
+  String get fileBackupInvalid =>
+      'Filen er ikke en Notizblock-sikkerhedskopi eller er beskadiget';
 }

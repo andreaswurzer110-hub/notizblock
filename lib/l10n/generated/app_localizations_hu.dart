@@ -812,4 +812,30 @@ class AppLocalizationsHu extends AppLocalizations {
 
   @override
   String get tabMenuOpen => 'Megnyitás';
+
+  @override
+  String get fileBackupSection => 'Biztonsági mentés Google Drive nélkül';
+
+  @override
+  String get fileBackupCreate => 'Mentés fájlba';
+
+  @override
+  String get fileBackupCreateSubtitle =>
+      'Minden jegyzet az archívummal és a mappákkal egy fájlban (titkosítatlan)';
+
+  @override
+  String get fileBackupRestore => 'Visszaállítás fájlból';
+
+  @override
+  String get fileBackupRestoreConfirm =>
+      'A hiányzó jegyzetek hozzáadódnak, a régebbieket a fájlban lévő változat váltja fel. Az újabb jegyzetek megmaradnak, semmi sem törlődik.';
+
+  @override
+  String fileBackupRestored(int added, int updated, int unchanged) {
+    return 'Hozzáadva: $added, frissítve: $updated, változatlan: $unchanged';
+  }
+
+  @override
+  String get fileBackupInvalid =>
+      'Ez a fájl nem Notizblock biztonsági mentés, vagy sérült';
 }

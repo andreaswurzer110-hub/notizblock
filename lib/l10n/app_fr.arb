@@ -255,5 +255,12 @@
   "closeOtherTabs": "Fermer les autres onglets",
   "newOrOpenNote": "Nouvelle note ou ouvrir une note existante",
   "tabMenuNew": "Nouveau",
-  "tabMenuOpen": "Ouvrir"
+  "tabMenuOpen": "Ouvrir",
+  "fileBackupSection": "Sauvegarde sans Google Drive",
+  "fileBackupCreate": "Sauvegarder dans un fichier",
+  "fileBackupCreateSubtitle": "Toutes les notes, archives et dossiers compris, dans un seul fichier (non chiffré)",
+  "fileBackupRestore": "Restaurer depuis un fichier",
+  "fileBackupRestoreConfirm": "Les notes manquantes sont ajoutées, les plus anciennes remplacées par la version du fichier. Les plus récentes sont conservées, rien n’est supprimé.",
+  "fileBackupRestored": "Ajoutées : {added}, mises à jour : {updated}, inchangées : {unchanged}",
+  "fileBackupInvalid": "Ce fichier n’est pas une sauvegarde Notizblock ou est endommagé"
 }

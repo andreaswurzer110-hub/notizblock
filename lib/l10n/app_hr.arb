@@ -241,5 +241,12 @@
   "closeOtherTabs": "Zatvori ostale kartice",
   "newOrOpenNote": "Nova bilješka ili otvori postojeću",
   "tabMenuNew": "Novo",
-  "tabMenuOpen": "Otvori"
+  "tabMenuOpen": "Otvori",
+  "fileBackupSection": "Sigurnosna kopija bez Google diska",
+  "fileBackupCreate": "Spremi kopiju u datoteku",
+  "fileBackupCreateSubtitle": "Sve bilješke s arhivom i mapama u jednoj datoteci (nešifrirano)",
+  "fileBackupRestore": "Vrati iz datoteke",
+  "fileBackupRestoreConfirm": "Bilješke koje nedostaju se dodaju, starije se zamjenjuju verzijom iz datoteke. Novije bilješke ostaju, ništa se ne briše.",
+  "fileBackupRestored": "Dodano: {added}, ažurirano: {updated}, nepromijenjeno: {unchanged}",
+  "fileBackupInvalid": "Ova datoteka nije sigurnosna kopija aplikacije Notizblock ili je oštećena"
 }

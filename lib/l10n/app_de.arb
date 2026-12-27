@@ -426,5 +426,19 @@
   "closeOtherTabs": "Andere Tabs schließen",
   "newOrOpenNote": "Neue Notiz oder vorhandene öffnen",
   "tabMenuNew": "Neu",
-  "tabMenuOpen": "Öffnen"
+  "tabMenuOpen": "Öffnen",
+  "fileBackupSection": "Sicherung ohne Google Drive",
+  "fileBackupCreate": "In Datei sichern",
+  "fileBackupCreateSubtitle": "Alle Notizen samt Archiv und Ordnern in einer Datei (unverschlüsselt)",
+  "fileBackupRestore": "Aus Datei wiederherstellen",
+  "fileBackupRestoreConfirm": "Fehlende Notizen werden ergänzt, ältere durch die Fassung aus der Datei ersetzt. Neuere Notizen bleiben, gelöscht wird nichts.",
+  "fileBackupRestored": "Ergänzt: {added}, aktualisiert: {updated}, unverändert: {unchanged}",
+  "@fileBackupRestored": {
+    "placeholders": {
+      "added": {"type": "int"},
+      "updated": {"type": "int"},
+      "unchanged": {"type": "int"}
+    }
+  },
+  "fileBackupInvalid": "Diese Datei ist keine Notizblock-Sicherung oder beschädigt"
 }

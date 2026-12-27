@@ -241,5 +241,12 @@
   "closeOtherTabs": "Затваряне на другите раздели",
   "newOrOpenNote": "Нова бележка или отваряне на съществуваща",
   "tabMenuNew": "Ново",
-  "tabMenuOpen": "Отваряне"
+  "tabMenuOpen": "Отваряне",
+  "fileBackupSection": "Резервно копие без Google Диск",
+  "fileBackupCreate": "Запазване във файл",
+  "fileBackupCreateSubtitle": "Всички бележки с архива и папките в един файл (нешифрован)",
+  "fileBackupRestore": "Възстановяване от файл",
+  "fileBackupRestoreConfirm": "Липсващите бележки се добавят, по-старите се заменят с версията от файла. По-новите бележки остават, нищо не се изтрива.",
+  "fileBackupRestored": "Добавени: {added}, обновени: {updated}, без промяна: {unchanged}",
+  "fileBackupInvalid": "Този файл не е резервно копие на Notizblock или е повреден"
 }

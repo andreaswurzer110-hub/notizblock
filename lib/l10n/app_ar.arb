@@ -241,5 +241,12 @@
   "closeOtherTabs": "إغلاق علامات التبويب الأخرى",
   "newOrOpenNote": "ملاحظة جديدة أو فتح ملاحظة موجودة",
   "tabMenuNew": "جديد",
-  "tabMenuOpen": "فتح"
+  "tabMenuOpen": "فتح",
+  "fileBackupSection": "نسخة احتياطية بدون Google Drive",
+  "fileBackupCreate": "نسخ احتياطي إلى ملف",
+  "fileBackupCreateSubtitle": "جميع الملاحظات مع الأرشيف والمجلدات في ملف واحد (غير مشفّر)",
+  "fileBackupRestore": "استعادة من ملف",
+  "fileBackupRestoreConfirm": "تُضاف الملاحظات الناقصة وتُستبدل الأقدم بنسخة الملف. تبقى الملاحظات الأحدث ولا يُحذف شيء.",
+  "fileBackupRestored": "أُضيفت: {added}، حُدّثت: {updated}، دون تغيير: {unchanged}",
+  "fileBackupInvalid": "هذا الملف ليس نسخة احتياطية من Notizblock أو أنه تالف"
 }

@@ -809,4 +809,30 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get tabMenuOpen => 'Open';
+
+  @override
+  String get fileBackupSection => 'Backup without Google Drive';
+
+  @override
+  String get fileBackupCreate => 'Back up to file';
+
+  @override
+  String get fileBackupCreateSubtitle =>
+      'All notes including archive and folders in one file (not encrypted)';
+
+  @override
+  String get fileBackupRestore => 'Restore from file';
+
+  @override
+  String get fileBackupRestoreConfirm =>
+      'Missing notes are added, older ones are replaced by the version in the file. Newer notes are kept, nothing is deleted.';
+
+  @override
+  String fileBackupRestored(int added, int updated, int unchanged) {
+    return 'Added: $added, updated: $updated, unchanged: $unchanged';
+  }
+
+  @override
+  String get fileBackupInvalid =>
+      'This file is not a Notizblock backup or is damaged';
 }

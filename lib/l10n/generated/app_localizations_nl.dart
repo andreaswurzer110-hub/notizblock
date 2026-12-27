@@ -813,4 +813,30 @@ class AppLocalizationsNl extends AppLocalizations {
 
   @override
   String get tabMenuOpen => 'Openen';
+
+  @override
+  String get fileBackupSection => 'Back-up zonder Google Drive';
+
+  @override
+  String get fileBackupCreate => 'Back-up naar bestand';
+
+  @override
+  String get fileBackupCreateSubtitle =>
+      'Alle notities met archief en mappen in één bestand (niet versleuteld)';
+
+  @override
+  String get fileBackupRestore => 'Terugzetten uit bestand';
+
+  @override
+  String get fileBackupRestoreConfirm =>
+      'Ontbrekende notities worden toegevoegd, oudere vervangen door de versie uit het bestand. Nieuwere notities blijven, er wordt niets verwijderd.';
+
+  @override
+  String fileBackupRestored(int added, int updated, int unchanged) {
+    return 'Toegevoegd: $added, bijgewerkt: $updated, ongewijzigd: $unchanged';
+  }
+
+  @override
+  String get fileBackupInvalid =>
+      'Dit bestand is geen Notizblock-back-up of is beschadigd';
 }

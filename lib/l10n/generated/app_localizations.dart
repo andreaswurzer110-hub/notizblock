@@ -1596,6 +1596,48 @@ abstract class AppLocalizations {
   /// In de, this message translates to:
   /// **'Öffnen'**
   String get tabMenuOpen;
+
+  /// No description provided for @fileBackupSection.
+  ///
+  /// In de, this message translates to:
+  /// **'Sicherung ohne Google Drive'**
+  String get fileBackupSection;
+
+  /// No description provided for @fileBackupCreate.
+  ///
+  /// In de, this message translates to:
+  /// **'In Datei sichern'**
+  String get fileBackupCreate;
+
+  /// No description provided for @fileBackupCreateSubtitle.
+  ///
+  /// In de, this message translates to:
+  /// **'Alle Notizen samt Archiv und Ordnern in einer Datei (unverschlüsselt)'**
+  String get fileBackupCreateSubtitle;
+
+  /// No description provided for @fileBackupRestore.
+  ///
+  /// In de, this message translates to:
+  /// **'Aus Datei wiederherstellen'**
+  String get fileBackupRestore;
+
+  /// No description provided for @fileBackupRestoreConfirm.
+  ///
+  /// In de, this message translates to:
+  /// **'Fehlende Notizen werden ergänzt, ältere durch die Fassung aus der Datei ersetzt. Neuere Notizen bleiben, gelöscht wird nichts.'**
+  String get fileBackupRestoreConfirm;
+
+  /// No description provided for @fileBackupRestored.
+  ///
+  /// In de, this message translates to:
+  /// **'Ergänzt: {added}, aktualisiert: {updated}, unverändert: {unchanged}'**
+  String fileBackupRestored(int added, int updated, int unchanged);
+
+  /// No description provided for @fileBackupInvalid.
+  ///
+  /// In de, this message translates to:
+  /// **'Diese Datei ist keine Notizblock-Sicherung oder beschädigt'**
+  String get fileBackupInvalid;
 }
 
 class _AppLocalizationsDelegate

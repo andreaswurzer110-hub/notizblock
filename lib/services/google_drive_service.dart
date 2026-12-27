@@ -1172,6 +1172,29 @@ class GoogleDriveService {
     }
   }
 
+  /// Löschmarken der Notizen [ids] entfernen (aus einer Sicherungsdatei
+  /// zurückgeholt) – sonst stünden sie weiter unter „Gelöschte Notizen". Ohne
+  /// Netz unkritisch: Die frische Änderungszeit ist jünger als die Löschung.
+  Future<void> removeTombstones(Set<String> ids) async {
+    if (_driveApi == null || ids.isEmpty) return;
+    try {
+      final rootId = await _getOrCreateBackupFolder();
+      if (rootId == null) return;
+      final tombFolderId =
+          await _getOrCreateSubfolder(rootId, _tombstonesFolderName);
+      if (tombFolderId == null) return;
+      for (final f in await _listFiles(tombFolderId)) {
+        final name = f.name ?? '';
+        if (name.endsWith('.json') &&
+            ids.contains(name.substring(0, name.length - 5))) {
+          await _safeDelete(f.id!);
+        }
+      }
+    } catch (e) {
+      debugPrint('Löschmarken entfernen fehlgeschlagen: $e');
+    }
+  }
+
   /// Wiederherstellen auf Drive: Tombstone entfernen und den (frischen) Stand
   /// als notes/<id>.json hochladen, damit der nächste Sync die Notiz nicht
   /// erneut löscht. Der lokale DB-Eintrag wird vom Provider angelegt.

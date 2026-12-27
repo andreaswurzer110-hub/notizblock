@@ -809,4 +809,30 @@ class AppLocalizationsSq extends AppLocalizations {
 
   @override
   String get tabMenuOpen => 'Hap';
+
+  @override
+  String get fileBackupSection => 'Kopje rezervë pa Google Drive';
+
+  @override
+  String get fileBackupCreate => 'Ruaj kopjen në skedar';
+
+  @override
+  String get fileBackupCreateSubtitle =>
+      'Të gjitha shënimet me arkivin dhe dosjet në një skedar (i pakriptuar)';
+
+  @override
+  String get fileBackupRestore => 'Rikthe nga skedari';
+
+  @override
+  String get fileBackupRestoreConfirm =>
+      'Shënimet që mungojnë shtohen, më të vjetrat zëvendësohen me versionin e skedarit. Shënimet më të reja mbeten, asgjë nuk fshihet.';
+
+  @override
+  String fileBackupRestored(int added, int updated, int unchanged) {
+    return 'Shtuar: $added, përditësuar: $updated, pa ndryshim: $unchanged';
+  }
+
+  @override
+  String get fileBackupInvalid =>
+      'Ky skedar nuk është kopje rezervë e Notizblock ose është i dëmtuar';
 }

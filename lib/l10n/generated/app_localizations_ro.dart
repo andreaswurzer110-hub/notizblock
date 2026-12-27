@@ -810,4 +810,30 @@ class AppLocalizationsRo extends AppLocalizations {
 
   @override
   String get tabMenuOpen => 'Deschide';
+
+  @override
+  String get fileBackupSection => 'Copie de rezervă fără Google Drive';
+
+  @override
+  String get fileBackupCreate => 'Salvează copia într-un fișier';
+
+  @override
+  String get fileBackupCreateSubtitle =>
+      'Toate notițele, cu arhivă și dosare, într-un singur fișier (necriptat)';
+
+  @override
+  String get fileBackupRestore => 'Restaurează din fișier';
+
+  @override
+  String get fileBackupRestoreConfirm =>
+      'Notițele lipsă sunt adăugate, cele mai vechi sunt înlocuite cu versiunea din fișier. Notițele mai noi rămân, nu se șterge nimic.';
+
+  @override
+  String fileBackupRestored(int added, int updated, int unchanged) {
+    return 'Adăugate: $added, actualizate: $updated, neschimbate: $unchanged';
+  }
+
+  @override
+  String get fileBackupInvalid =>
+      'Acest fișier nu este o copie de rezervă Notizblock sau este deteriorat';
 }

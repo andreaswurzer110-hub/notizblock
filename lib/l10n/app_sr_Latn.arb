@@ -241,5 +241,12 @@
   "closeOtherTabs": "Zatvori ostale kartice",
   "newOrOpenNote": "Nova beleška ili otvori postojeću",
   "tabMenuNew": "Novo",
-  "tabMenuOpen": "Otvori"
+  "tabMenuOpen": "Otvori",
+  "fileBackupSection": "Rezervna kopija bez Google diska",
+  "fileBackupCreate": "Sačuvaj kopiju u datoteku",
+  "fileBackupCreateSubtitle": "Sve beleške sa arhivom i fasciklama u jednoj datoteci (nešifrovano)",
+  "fileBackupRestore": "Vrati iz datoteke",
+  "fileBackupRestoreConfirm": "Beleške koje nedostaju se dodaju, starije se zamenjuju verzijom iz datoteke. Novije beleške ostaju, ništa se ne briše.",
+  "fileBackupRestored": "Dodato: {added}, ažurirano: {updated}, nepromenjeno: {unchanged}",
+  "fileBackupInvalid": "Ova datoteka nije rezervna kopija aplikacije Notizblock ili je oštećena"
 }

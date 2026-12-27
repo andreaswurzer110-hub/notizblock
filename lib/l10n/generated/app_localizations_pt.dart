@@ -812,4 +812,30 @@ class AppLocalizationsPt extends AppLocalizations {
 
   @override
   String get tabMenuOpen => 'Abrir';
+
+  @override
+  String get fileBackupSection => 'Backup sem Google Drive';
+
+  @override
+  String get fileBackupCreate => 'Salvar backup em arquivo';
+
+  @override
+  String get fileBackupCreateSubtitle =>
+      'Todas as notas, com arquivadas e pastas, em um só arquivo (sem criptografia)';
+
+  @override
+  String get fileBackupRestore => 'Restaurar de um arquivo';
+
+  @override
+  String get fileBackupRestoreConfirm =>
+      'As notas que faltam são adicionadas e as mais antigas são substituídas pela versão do arquivo. As mais recentes são mantidas e nada é excluído.';
+
+  @override
+  String fileBackupRestored(int added, int updated, int unchanged) {
+    return 'Adicionadas: $added, atualizadas: $updated, sem alteração: $unchanged';
+  }
+
+  @override
+  String get fileBackupInvalid =>
+      'Este arquivo não é um backup do Notizblock ou está danificado';
 }

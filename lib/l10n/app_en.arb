@@ -335,5 +335,12 @@
   "closeOtherTabs": "Close other tabs",
   "newOrOpenNote": "New note or open an existing one",
   "tabMenuNew": "New",
-  "tabMenuOpen": "Open"
+  "tabMenuOpen": "Open",
+  "fileBackupSection": "Backup without Google Drive",
+  "fileBackupCreate": "Back up to file",
+  "fileBackupCreateSubtitle": "All notes including archive and folders in one file (not encrypted)",
+  "fileBackupRestore": "Restore from file",
+  "fileBackupRestoreConfirm": "Missing notes are added, older ones are replaced by the version in the file. Newer notes are kept, nothing is deleted.",
+  "fileBackupRestored": "Added: {added}, updated: {updated}, unchanged: {unchanged}",
+  "fileBackupInvalid": "This file is not a Notizblock backup or is damaged"
 }

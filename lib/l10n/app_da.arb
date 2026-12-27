@@ -241,5 +241,12 @@
   "closeOtherTabs": "Luk andre faner",
   "newOrOpenNote": "Ny note eller åbn en eksisterende",
   "tabMenuNew": "Ny",
-  "tabMenuOpen": "Åbn"
+  "tabMenuOpen": "Åbn",
+  "fileBackupSection": "Sikkerhedskopi uden Google Drev",
+  "fileBackupCreate": "Sikkerhedskopiér til fil",
+  "fileBackupCreateSubtitle": "Alle noter inklusive arkiv og mapper i én fil (ikke krypteret)",
+  "fileBackupRestore": "Gendan fra fil",
+  "fileBackupRestoreConfirm": "Manglende noter tilføjes, ældre erstattes af versionen i filen. Nyere noter beholdes, intet slettes.",
+  "fileBackupRestored": "Tilføjet: {added}, opdateret: {updated}, uændret: {unchanged}",
+  "fileBackupInvalid": "Filen er ikke en Notizblock-sikkerhedskopi eller er beskadiget"
 }

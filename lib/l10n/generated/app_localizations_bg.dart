@@ -812,4 +812,30 @@ class AppLocalizationsBg extends AppLocalizations {
 
   @override
   String get tabMenuOpen => 'Отваряне';
+
+  @override
+  String get fileBackupSection => 'Резервно копие без Google Диск';
+
+  @override
+  String get fileBackupCreate => 'Запазване във файл';
+
+  @override
+  String get fileBackupCreateSubtitle =>
+      'Всички бележки с архива и папките в един файл (нешифрован)';
+
+  @override
+  String get fileBackupRestore => 'Възстановяване от файл';
+
+  @override
+  String get fileBackupRestoreConfirm =>
+      'Липсващите бележки се добавят, по-старите се заменят с версията от файла. По-новите бележки остават, нищо не се изтрива.';
+
+  @override
+  String fileBackupRestored(int added, int updated, int unchanged) {
+    return 'Добавени: $added, обновени: $updated, без промяна: $unchanged';
+  }
+
+  @override
+  String get fileBackupInvalid =>
+      'Този файл не е резервно копие на Notizblock или е повреден';
 }

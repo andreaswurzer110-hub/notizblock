@@ -807,4 +807,30 @@ class AppLocalizationsUk extends AppLocalizations {
 
   @override
   String get tabMenuOpen => 'Відкрити';
+
+  @override
+  String get fileBackupSection => 'Резервна копія без Google Диска';
+
+  @override
+  String get fileBackupCreate => 'Зберегти копію у файл';
+
+  @override
+  String get fileBackupCreateSubtitle =>
+      'Усі нотатки з архівом і папками в одному файлі (без шифрування)';
+
+  @override
+  String get fileBackupRestore => 'Відновити з файлу';
+
+  @override
+  String get fileBackupRestoreConfirm =>
+      'Відсутні нотатки буде додано, старіші замінено версією з файлу. Новіші залишаться, нічого не видаляється.';
+
+  @override
+  String fileBackupRestored(int added, int updated, int unchanged) {
+    return 'Додано: $added, оновлено: $updated, без змін: $unchanged';
+  }
+
+  @override
+  String get fileBackupInvalid =>
+      'Цей файл не є резервною копією Notizblock або пошкоджений';
 }

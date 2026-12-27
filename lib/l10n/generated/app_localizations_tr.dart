@@ -808,4 +808,30 @@ class AppLocalizationsTr extends AppLocalizations {
 
   @override
   String get tabMenuOpen => 'Aç';
+
+  @override
+  String get fileBackupSection => 'Google Drive olmadan yedekleme';
+
+  @override
+  String get fileBackupCreate => 'Dosyaya yedekle';
+
+  @override
+  String get fileBackupCreateSubtitle =>
+      'Arşiv ve klasörler dahil tüm notlar tek dosyada (şifrelenmemiş)';
+
+  @override
+  String get fileBackupRestore => 'Dosyadan geri yükle';
+
+  @override
+  String get fileBackupRestoreConfirm =>
+      'Eksik notlar eklenir, eskiler dosyadaki sürümle değiştirilir. Daha yeni notlar kalır, hiçbir şey silinmez.';
+
+  @override
+  String fileBackupRestored(int added, int updated, int unchanged) {
+    return 'Eklenen: $added, güncellenen: $updated, değişmeyen: $unchanged';
+  }
+
+  @override
+  String get fileBackupInvalid =>
+      'Bu dosya bir Notizblock yedeği değil veya bozuk';
 }

@@ -793,4 +793,29 @@ class AppLocalizationsJa extends AppLocalizations {
 
   @override
   String get tabMenuOpen => '開く';
+
+  @override
+  String get fileBackupSection => 'Google ドライブを使わないバックアップ';
+
+  @override
+  String get fileBackupCreate => 'ファイルにバックアップ';
+
+  @override
+  String get fileBackupCreateSubtitle =>
+      'アーカイブとフォルダを含むすべてのメモを1つのファイルに保存（暗号化なし）';
+
+  @override
+  String get fileBackupRestore => 'ファイルから復元';
+
+  @override
+  String get fileBackupRestoreConfirm =>
+      '不足しているメモを追加し、古いメモはファイルの内容に置き換えます。新しいメモは残り、何も削除されません。';
+
+  @override
+  String fileBackupRestored(int added, int updated, int unchanged) {
+    return '追加: $added、更新: $updated、変更なし: $unchanged';
+  }
+
+  @override
+  String get fileBackupInvalid => 'このファイルは Notizblock のバックアップではないか、破損しています';
 }

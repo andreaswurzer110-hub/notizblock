@@ -6,6 +6,7 @@ import 'package:path_provider/path_provider.dart';
 import '../models/note.dart';
 import '../services/database_service.dart';
 import '../services/widget_service.dart';
+import '../services/file_backup.dart';
 import '../services/google_drive_service.dart';
 import '../services/settings_store.dart';
 import 'settings_provider.dart';
@@ -554,6 +555,43 @@ class NotesProvider with ChangeNotifier, WidgetsBindingObserver {
       notifyListeners();
       return false;
     }
+  }
+
+  /// Alle Notizen (samt Archiv) und Ordner in eine Datei sichern. Liefert den
+  /// Pfad oder null bei Abbruch.
+  Future<String?> saveFileBackup() async => FileBackup.save(
+      await DatabaseService.instance.getAllNotes(includeArchived: true),
+      folders);
+
+  /// Sicherungsdatei einspielen: ergänzt und aktualisiert, löscht nie.
+  Future<FileBackupPlan> restoreFileBackup(FileBackupData data) async {
+    final db = DatabaseService.instance;
+    final plan = FileBackup.plan(
+        data.notes, await db.getAllNotes(includeArchived: true));
+    var changed = [...plan.added, ...plan.updated];
+    final drive = GoogleDriveService.instance;
+    // Ohne Drive bleiben die Änderungszeiten aus der Datei erhalten.
+    if (drive.isSignedIn || await drive.getLastSyncTime() != null) {
+      changed = FileBackup.restamp(changed, DateTime.now());
+    }
+    if (changed.isNotEmpty) await db.insertOrUpdateNotes(changed);
+    for (final n in plan.added) {
+      await db.clearDeletion(n.id);
+    }
+
+    await _reloadFoldersFromStore();
+    final missing =
+        data.folders.toSet().difference(_folders.toSet()).toList();
+    if (missing.isNotEmpty) {
+      _folders.addAll(missing);
+      await _saveFolders();
+    }
+
+    await loadNotes(silent: true);
+    await WidgetService.instance.updateWidget();
+    await _afterLocalWrite();
+    unawaited(drive.removeTombstones({for (final n in plan.added) n.id}));
+    return plan;
   }
 
   // Farbe ändern

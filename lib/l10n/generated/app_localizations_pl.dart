@@ -810,4 +810,30 @@ class AppLocalizationsPl extends AppLocalizations {
 
   @override
   String get tabMenuOpen => 'Otwórz';
+
+  @override
+  String get fileBackupSection => 'Kopia zapasowa bez Dysku Google';
+
+  @override
+  String get fileBackupCreate => 'Zapisz kopię do pliku';
+
+  @override
+  String get fileBackupCreateSubtitle =>
+      'Wszystkie notatki z archiwum i folderami w jednym pliku (bez szyfrowania)';
+
+  @override
+  String get fileBackupRestore => 'Przywróć z pliku';
+
+  @override
+  String get fileBackupRestoreConfirm =>
+      'Brakujące notatki zostaną dodane, starsze zastąpione wersją z pliku. Nowsze notatki pozostaną, nic nie zostanie usunięte.';
+
+  @override
+  String fileBackupRestored(int added, int updated, int unchanged) {
+    return 'Dodano: $added, zaktualizowano: $updated, bez zmian: $unchanged';
+  }
+
+  @override
+  String get fileBackupInvalid =>
+      'Ten plik nie jest kopią zapasową aplikacji Notizblock lub jest uszkodzony';
 }

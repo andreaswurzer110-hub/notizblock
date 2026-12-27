@@ -241,5 +241,12 @@
   "closeOtherTabs": "Zapri druge zavihke",
   "newOrOpenNote": "Nov zapisek ali odpri obstoječega",
   "tabMenuNew": "Novo",
-  "tabMenuOpen": "Odpri"
+  "tabMenuOpen": "Odpri",
+  "fileBackupSection": "Varnostna kopija brez Google Drive",
+  "fileBackupCreate": "Shrani kopijo v datoteko",
+  "fileBackupCreateSubtitle": "Vsi zapiski z arhivom in mapami v eni datoteki (nešifrirano)",
+  "fileBackupRestore": "Obnovi iz datoteke",
+  "fileBackupRestoreConfirm": "Manjkajoči zapiski se dodajo, starejši se zamenjajo z različico iz datoteke. Novejši zapiski ostanejo, nič se ne izbriše.",
+  "fileBackupRestored": "Dodano: {added}, posodobljeno: {updated}, nespremenjeno: {unchanged}",
+  "fileBackupInvalid": "Ta datoteka ni varnostna kopija aplikacije Notizblock ali je poškodovana"
 }

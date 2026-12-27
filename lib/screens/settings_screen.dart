@@ -2,6 +2,7 @@ import 'dart:io';
 import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
 import '../providers/settings_provider.dart';
+import '../services/file_backup.dart';
 import '../services/google_drive_service.dart';
 import '../services/autostart_service.dart';
 import '../services/support_service.dart';
@@ -247,6 +248,22 @@ class _SettingsScreenState extends State<SettingsScreen> {
             ),
             const Divider(),
           ],
+
+          // Sicherung in eine Datei, ohne Google-Konto (seit 1.44.0)
+          _buildSectionHeader(l10n.fileBackupSection),
+          ListTile(
+            leading: const Icon(Icons.save_alt),
+            title: Text(l10n.fileBackupCreate),
+            subtitle: Text(l10n.fileBackupCreateSubtitle),
+            onTap: () => _createFileBackup(l10n),
+          ),
+          ListTile(
+            leading: const Icon(Icons.settings_backup_restore),
+            title: Text(l10n.fileBackupRestore),
+            onTap: () => _restoreFileBackup(l10n),
+          ),
+
+          const Divider(),
 
           // Google Drive
           _buildSectionHeader(l10n.googleDrive),
@@ -743,6 +760,62 @@ class _SettingsScreenState extends State<SettingsScreen> {
           behavior: SnackBarBehavior.floating,
         ),
       );
+    }
+  }
+
+  void _snack(String text) {
+    if (!mounted) return;
+    ScaffoldMessenger.of(context).showSnackBar(SnackBar(
+      content: Text(text),
+      behavior: SnackBarBehavior.floating,
+      duration: const Duration(seconds: 6),
+    ));
+  }
+
+  Future<void> _createFileBackup(AppLocalizations l10n) async {
+    try {
+      final path = await context.read<NotesProvider>().saveFileBackup();
+      if (path != null) _snack(l10n.exportSaved(path));
+    } catch (e) {
+      _snack(l10n.exportFailed('$e'));
+    }
+  }
+
+  Future<void> _restoreFileBackup(AppLocalizations l10n) async {
+    final notes = context.read<NotesProvider>();
+    try {
+      final data = await FileBackup.pick();
+      if (data == null || !mounted) return;
+      final ok = await showDialog<bool>(
+        context: context,
+        builder: (context) => AlertDialog(
+          shape: RoundedRectangleBorder(
+            borderRadius: BorderRadius.circular(20),
+          ),
+          scrollable: true,
+          title: Text(l10n.fileBackupRestore),
+          content: Text(l10n.fileBackupRestoreConfirm),
+          actions: [
+            TextButton(
+              onPressed: () => Navigator.pop(context, false),
+              child: Text(l10n.cancel),
+            ),
+            TextButton(
+              onPressed: () => Navigator.pop(context, true),
+              child: Text(l10n.restore),
+            ),
+          ],
+        ),
+      );
+      if (ok != true) return;
+      final r = await notes.restoreFileBackup(data);
+      _snack(l10n.fileBackupRestored(
+          r.added.length, r.updated.length, r.unchanged));
+    } on FormatException {
+      _snack(l10n.fileBackupInvalid);
+    } catch (e) {
+      debugPrint('Sicherungsdatei einlesen fehlgeschlagen: $e');
+      _snack(l10n.restoreFailed);
     }
   }
 

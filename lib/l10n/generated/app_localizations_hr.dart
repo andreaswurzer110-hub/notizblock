@@ -810,4 +810,30 @@ class AppLocalizationsHr extends AppLocalizations {
 
   @override
   String get tabMenuOpen => 'Otvori';
+
+  @override
+  String get fileBackupSection => 'Sigurnosna kopija bez Google diska';
+
+  @override
+  String get fileBackupCreate => 'Spremi kopiju u datoteku';
+
+  @override
+  String get fileBackupCreateSubtitle =>
+      'Sve bilješke s arhivom i mapama u jednoj datoteci (nešifrirano)';
+
+  @override
+  String get fileBackupRestore => 'Vrati iz datoteke';
+
+  @override
+  String get fileBackupRestoreConfirm =>
+      'Bilješke koje nedostaju se dodaju, starije se zamjenjuju verzijom iz datoteke. Novije bilješke ostaju, ništa se ne briše.';
+
+  @override
+  String fileBackupRestored(int added, int updated, int unchanged) {
+    return 'Dodano: $added, ažurirano: $updated, nepromijenjeno: $unchanged';
+  }
+
+  @override
+  String get fileBackupInvalid =>
+      'Ova datoteka nije sigurnosna kopija aplikacije Notizblock ili je oštećena';
 }

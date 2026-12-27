@@ -241,5 +241,12 @@
   "closeOtherTabs": "Andere tabbladen sluiten",
   "newOrOpenNote": "Nieuwe notitie of bestaande openen",
   "tabMenuNew": "Nieuw",
-  "tabMenuOpen": "Openen"
+  "tabMenuOpen": "Openen",
+  "fileBackupSection": "Back-up zonder Google Drive",
+  "fileBackupCreate": "Back-up naar bestand",
+  "fileBackupCreateSubtitle": "Alle notities met archief en mappen in één bestand (niet versleuteld)",
+  "fileBackupRestore": "Terugzetten uit bestand",
+  "fileBackupRestoreConfirm": "Ontbrekende notities worden toegevoegd, oudere vervangen door de versie uit het bestand. Nieuwere notities blijven, er wordt niets verwijderd.",
+  "fileBackupRestored": "Toegevoegd: {added}, bijgewerkt: {updated}, ongewijzigd: {unchanged}",
+  "fileBackupInvalid": "Dit bestand is geen Notizblock-back-up of is beschadigd"
 }

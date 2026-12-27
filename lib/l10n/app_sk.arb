@@ -241,5 +241,12 @@
   "closeOtherTabs": "Zavrieť ostatné karty",
   "newOrOpenNote": "Nová poznámka alebo otvoriť existujúcu",
   "tabMenuNew": "Nové",
-  "tabMenuOpen": "Otvoriť"
+  "tabMenuOpen": "Otvoriť",
+  "fileBackupSection": "Záloha bez Disku Google",
+  "fileBackupCreate": "Zálohovať do súboru",
+  "fileBackupCreateSubtitle": "Všetky poznámky vrátane archívu a priečinkov v jednom súbore (nešifrované)",
+  "fileBackupRestore": "Obnoviť zo súboru",
+  "fileBackupRestoreConfirm": "Chýbajúce poznámky sa doplnia, staršie sa nahradia verziou zo súboru. Novšie poznámky zostanú, nič sa nevymaže.",
+  "fileBackupRestored": "Pridané: {added}, aktualizované: {updated}, bez zmeny: {unchanged}",
+  "fileBackupInvalid": "Tento súbor nie je záloha aplikácie Notizblock alebo je poškodený"
 }

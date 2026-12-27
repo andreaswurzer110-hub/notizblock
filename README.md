@@ -20,6 +20,7 @@ Notizblock AW – eine schlichte, mehrsprachige Notiz-App mit Home-Screen-Widget
 - 🎨 **Farbauswahl** - 8 verschiedene Post-it Farben
 - 🔍 **Suche** - Notizen schnell finden
 - 📱 **Home-Screen Widgets** - Einzelne Notizen als Post-it auf dem Startbildschirm (Android)
+- 💾 **Sicherung in eine Datei (seit 1.44.0)** - ohne Google-Konto, mit Wiederherstellen (siehe „Sicherung in eine Datei“)
 - ☁️ **Google Drive Backup** - Automatische und manuelle Sicherung
 - 🔄 **Plattformübergreifende Synchronisierung** - Zwischen Android, Windows und Linux
 - 🌍 **25 Sprachen** - startet in der Gerätesprache (sonst Englisch), in den Einstellungen umstellbar
@@ -134,6 +135,16 @@ Das Widget zeigt eine einzelne Notiz im Post-it Stil auf dem Startbildschirm an.
 5. Tippe auf das Widget um eine Notiz auszuwählen
 
 Das Widget passt sich der Größe an und zeigt Titel und Inhalt der Notiz.
+
+## Sicherung in eine Datei (seit 1.44.0)
+
+Einstellungen → „Sicherung ohne Google Drive“, alle Plattformen (`lib/services/file_backup.dart`).
+
+- **In Datei sichern**: eine `.json` mit allen Notizen (alle Typen, Formatierung, Farbe, Archiv) und der Ordnerliste. **Unverschlüsselt**, steht auch in der Oberfläche. Nicht enthalten: Einstellungen, eigene Wörter, gelöschte Notizen.
+- **Aus Datei wiederherstellen**: ergänzt Fehlendes, ersetzt Älteres, behält Neueres, löscht nie. Beschädigte oder fremde Dateien werden ganz abgelehnt.
+- **Mit Drive-Abgleich** bekommen zurückgeholte Notizen eine frische Änderungszeit (sonst würden sie nie hochgeladen bzw. von einer alten Löschung wieder entfernt) und ihre Löschmarke in Drive verschwindet. Ohne Abgleich bleibt das Datum aus der Datei.
+- Android: Beim Öffnen werden alle Dateien angeboten, weil manche Dateianbieter `.json` anders melden und sie sonst ausgegraut wären.
+- Tests: `test/file_backup_test.dart`.
 
 ## Google Drive Synchronisierung
 

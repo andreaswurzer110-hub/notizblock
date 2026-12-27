@@ -241,5 +241,12 @@
   "closeOtherTabs": "Fechar as outras abas",
   "newOrOpenNote": "Nova nota ou abrir uma existente",
   "tabMenuNew": "Nova",
-  "tabMenuOpen": "Abrir"
+  "tabMenuOpen": "Abrir",
+  "fileBackupSection": "Backup sem Google Drive",
+  "fileBackupCreate": "Salvar backup em arquivo",
+  "fileBackupCreateSubtitle": "Todas as notas, com arquivadas e pastas, em um só arquivo (sem criptografia)",
+  "fileBackupRestore": "Restaurar de um arquivo",
+  "fileBackupRestoreConfirm": "As notas que faltam são adicionadas e as mais antigas são substituídas pela versão do arquivo. As mais recentes são mantidas e nada é excluído.",
+  "fileBackupRestored": "Adicionadas: {added}, atualizadas: {updated}, sem alteração: {unchanged}",
+  "fileBackupInvalid": "Este arquivo não é um backup do Notizblock ou está danificado"
 }

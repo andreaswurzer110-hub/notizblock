@@ -804,4 +804,30 @@ class AppLocalizationsAr extends AppLocalizations {
 
   @override
   String get tabMenuOpen => 'فتح';
+
+  @override
+  String get fileBackupSection => 'نسخة احتياطية بدون Google Drive';
+
+  @override
+  String get fileBackupCreate => 'نسخ احتياطي إلى ملف';
+
+  @override
+  String get fileBackupCreateSubtitle =>
+      'جميع الملاحظات مع الأرشيف والمجلدات في ملف واحد (غير مشفّر)';
+
+  @override
+  String get fileBackupRestore => 'استعادة من ملف';
+
+  @override
+  String get fileBackupRestoreConfirm =>
+      'تُضاف الملاحظات الناقصة وتُستبدل الأقدم بنسخة الملف. تبقى الملاحظات الأحدث ولا يُحذف شيء.';
+
+  @override
+  String fileBackupRestored(int added, int updated, int unchanged) {
+    return 'أُضيفت: $added، حُدّثت: $updated، دون تغيير: $unchanged';
+  }
+
+  @override
+  String get fileBackupInvalid =>
+      'هذا الملف ليس نسخة احتياطية من Notizblock أو أنه تالف';
 }

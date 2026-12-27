@@ -241,5 +241,12 @@
   "closeOtherTabs": "Diğer sekmeleri kapat",
   "newOrOpenNote": "Yeni not veya mevcut olanı aç",
   "tabMenuNew": "Yeni",
-  "tabMenuOpen": "Aç"
+  "tabMenuOpen": "Aç",
+  "fileBackupSection": "Google Drive olmadan yedekleme",
+  "fileBackupCreate": "Dosyaya yedekle",
+  "fileBackupCreateSubtitle": "Arşiv ve klasörler dahil tüm notlar tek dosyada (şifrelenmemiş)",
+  "fileBackupRestore": "Dosyadan geri yükle",
+  "fileBackupRestoreConfirm": "Eksik notlar eklenir, eskiler dosyadaki sürümle değiştirilir. Daha yeni notlar kalır, hiçbir şey silinmez.",
+  "fileBackupRestored": "Eklenen: {added}, güncellenen: {updated}, değişmeyen: {unchanged}",
+  "fileBackupInvalid": "Bu dosya bir Notizblock yedeği değil veya bozuk"
 }

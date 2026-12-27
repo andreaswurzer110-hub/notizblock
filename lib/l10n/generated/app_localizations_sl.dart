@@ -809,4 +809,30 @@ class AppLocalizationsSl extends AppLocalizations {
 
   @override
   String get tabMenuOpen => 'Odpri';
+
+  @override
+  String get fileBackupSection => 'Varnostna kopija brez Google Drive';
+
+  @override
+  String get fileBackupCreate => 'Shrani kopijo v datoteko';
+
+  @override
+  String get fileBackupCreateSubtitle =>
+      'Vsi zapiski z arhivom in mapami v eni datoteki (nešifrirano)';
+
+  @override
+  String get fileBackupRestore => 'Obnovi iz datoteke';
+
+  @override
+  String get fileBackupRestoreConfirm =>
+      'Manjkajoči zapiski se dodajo, starejši se zamenjajo z različico iz datoteke. Novejši zapiski ostanejo, nič se ne izbriše.';
+
+  @override
+  String fileBackupRestored(int added, int updated, int unchanged) {
+    return 'Dodano: $added, posodobljeno: $updated, nespremenjeno: $unchanged';
+  }
+
+  @override
+  String get fileBackupInvalid =>
+      'Ta datoteka ni varnostna kopija aplikacije Notizblock ali je poškodovana';
 }

@@ -816,4 +816,30 @@ class AppLocalizationsEl extends AppLocalizations {
 
   @override
   String get tabMenuOpen => 'Άνοιγμα';
+
+  @override
+  String get fileBackupSection => 'Αντίγραφο ασφαλείας χωρίς Google Drive';
+
+  @override
+  String get fileBackupCreate => 'Αποθήκευση σε αρχείο';
+
+  @override
+  String get fileBackupCreateSubtitle =>
+      'Όλες οι σημειώσεις με αρχειοθήκη και φακέλους σε ένα αρχείο (χωρίς κρυπτογράφηση)';
+
+  @override
+  String get fileBackupRestore => 'Επαναφορά από αρχείο';
+
+  @override
+  String get fileBackupRestoreConfirm =>
+      'Όσες σημειώσεις λείπουν προστίθενται, οι παλαιότερες αντικαθίστανται από την έκδοση του αρχείου. Οι νεότερες παραμένουν, τίποτα δεν διαγράφεται.';
+
+  @override
+  String fileBackupRestored(int added, int updated, int unchanged) {
+    return 'Προστέθηκαν: $added, ενημερώθηκαν: $updated, αμετάβλητες: $unchanged';
+  }
+
+  @override
+  String get fileBackupInvalid =>
+      'Αυτό το αρχείο δεν είναι αντίγραφο ασφαλείας του Notizblock ή είναι κατεστραμμένο';
 }
