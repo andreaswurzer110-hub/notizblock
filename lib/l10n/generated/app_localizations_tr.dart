@@ -817,7 +817,7 @@ class AppLocalizationsTr extends AppLocalizations {
 
   @override
   String get fileBackupCreateSubtitle =>
-      'Arşiv ve klasörler dahil tüm notlar tek dosyada (şifrelenmemiş)';
+      'Arşiv ve klasörler dahil tüm notlar tek dosyada, istersen parolayla';
 
   @override
   String get fileBackupRestore => 'Dosyadan geri yükle';
@@ -834,4 +834,23 @@ class AppLocalizationsTr extends AppLocalizations {
   @override
   String get fileBackupInvalid =>
       'Bu dosya bir Notizblock yedeği değil veya bozuk';
+
+  @override
+  String get fileBackupEncrypt => 'Parolayla şifrele';
+
+  @override
+  String get fileBackupPassword => 'Parola';
+
+  @override
+  String get fileBackupPasswordRepeat => 'Parolayı tekrarla';
+
+  @override
+  String get fileBackupPasswordMismatch => 'Parolalar eşleşmiyor';
+
+  @override
+  String get fileBackupPasswordWarning =>
+      'Bu parola olmadan yedek açılamaz. Parola sıfırlanamaz.';
+
+  @override
+  String get fileBackupPasswordWrong => 'Yanlış parola veya bozuk dosya';
 }

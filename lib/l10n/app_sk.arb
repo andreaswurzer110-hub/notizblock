@@ -244,9 +244,15 @@
   "tabMenuOpen": "Otvoriť",
   "fileBackupSection": "Záloha bez Disku Google",
   "fileBackupCreate": "Zálohovať do súboru",
-  "fileBackupCreateSubtitle": "Všetky poznámky vrátane archívu a priečinkov v jednom súbore (nešifrované)",
+  "fileBackupCreateSubtitle": "Všetky poznámky vrátane archívu a priečinkov v jednom súbore, voliteľne s heslom",
   "fileBackupRestore": "Obnoviť zo súboru",
   "fileBackupRestoreConfirm": "Chýbajúce poznámky sa doplnia, staršie sa nahradia verziou zo súboru. Novšie poznámky zostanú, nič sa nevymaže.",
   "fileBackupRestored": "Pridané: {added}, aktualizované: {updated}, bez zmeny: {unchanged}",
-  "fileBackupInvalid": "Tento súbor nie je záloha aplikácie Notizblock alebo je poškodený"
+  "fileBackupInvalid": "Tento súbor nie je záloha aplikácie Notizblock alebo je poškodený",
+  "fileBackupEncrypt": "Zašifrovať heslom",
+  "fileBackupPassword": "Heslo",
+  "fileBackupPasswordRepeat": "Heslo znova",
+  "fileBackupPasswordMismatch": "Heslá sa nezhodujú",
+  "fileBackupPasswordWarning": "Bez tohto hesla sa záloha nedá otvoriť. Heslo sa nedá obnoviť.",
+  "fileBackupPasswordWrong": "Nesprávne heslo alebo poškodený súbor"
 }

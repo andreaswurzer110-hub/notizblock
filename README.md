@@ -140,10 +140,11 @@ Das Widget passt sich der Größe an und zeigt Titel und Inhalt der Notiz.
 
 Einstellungen → „Sicherung ohne Google Drive“, alle Plattformen (`lib/services/file_backup.dart`).
 
-- **In Datei sichern**: eine `.json` mit allen Notizen (alle Typen, Formatierung, Farbe, Archiv) und der Ordnerliste. **Unverschlüsselt**, steht auch in der Oberfläche. Nicht enthalten: Einstellungen, eigene Wörter, gelöschte Notizen.
+- **In Datei sichern**: eine `.json` mit allen Notizen (alle Typen, Formatierung, Farbe, Archiv) und der Ordnerliste. Nicht enthalten: Einstellungen, eigene Wörter, gelöschte Notizen.
 - **Aus Datei wiederherstellen**: ergänzt Fehlendes, ersetzt Älteres, behält Neueres, löscht nie. Beschädigte oder fremde Dateien werden ganz abgelehnt.
 - **Mit Drive-Abgleich** bekommen zurückgeholte Notizen eine frische Änderungszeit (sonst würden sie nie hochgeladen bzw. von einer alten Löschung wieder entfernt) und ihre Löschmarke in Drive verschwindet. Ohne Abgleich bleibt das Datum aus der Datei.
 - Android: Beim Öffnen werden alle Dateien angeboten, weil manche Dateianbieter `.json` anders melden und sie sonst ausgegraut wären.
+- **Mit Passwort (seit 1.45.0, wahlweise)**: Schalter im Dialog beim Sichern. AES-256-GCM, Schlüssel per PBKDF2-HMAC-SHA256 (600 000 Durchläufe), Paket `cryptography`, gerechnet im eigenen Isolate. Das Passwort wird nirgends gespeichert und lässt sich nicht zurücksetzen. Version 1.44.0 lehnt verschlüsselte Dateien als „keine Sicherung“ ab.
 - Tests: `test/file_backup_test.dart`.
 
 ## Google Drive Synchronisierung

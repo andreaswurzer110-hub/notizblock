@@ -822,7 +822,7 @@ class AppLocalizationsDe extends AppLocalizations {
 
   @override
   String get fileBackupCreateSubtitle =>
-      'Alle Notizen samt Archiv und Ordnern in einer Datei (unverschlüsselt)';
+      'Alle Notizen samt Archiv und Ordnern in einer Datei, auf Wunsch mit Passwort';
 
   @override
   String get fileBackupRestore => 'Aus Datei wiederherstellen';
@@ -839,4 +839,25 @@ class AppLocalizationsDe extends AppLocalizations {
   @override
   String get fileBackupInvalid =>
       'Diese Datei ist keine Notizblock-Sicherung oder beschädigt';
+
+  @override
+  String get fileBackupEncrypt => 'Mit Passwort verschlüsseln';
+
+  @override
+  String get fileBackupPassword => 'Passwort';
+
+  @override
+  String get fileBackupPasswordRepeat => 'Passwort wiederholen';
+
+  @override
+  String get fileBackupPasswordMismatch =>
+      'Die Passwörter stimmen nicht überein';
+
+  @override
+  String get fileBackupPasswordWarning =>
+      'Ohne dieses Passwort lässt sich die Sicherung nicht öffnen. Es kann nicht zurückgesetzt werden.';
+
+  @override
+  String get fileBackupPasswordWrong =>
+      'Falsches Passwort oder beschädigte Datei';
 }

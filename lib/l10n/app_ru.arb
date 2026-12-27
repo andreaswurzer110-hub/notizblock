@@ -244,9 +244,15 @@
   "tabMenuOpen": "Открыть",
   "fileBackupSection": "Резервная копия без Google Диска",
   "fileBackupCreate": "Сохранить копию в файл",
-  "fileBackupCreateSubtitle": "Все заметки с архивом и папками в одном файле (без шифрования)",
+  "fileBackupCreateSubtitle": "Все заметки с архивом и папками в одном файле, по желанию с паролем",
   "fileBackupRestore": "Восстановить из файла",
   "fileBackupRestoreConfirm": "Недостающие заметки будут добавлены, более старые заменены версией из файла. Более новые останутся, ничего не удаляется.",
   "fileBackupRestored": "Добавлено: {added}, обновлено: {updated}, без изменений: {unchanged}",
-  "fileBackupInvalid": "Этот файл не является резервной копией Notizblock или повреждён"
+  "fileBackupInvalid": "Этот файл не является резервной копией Notizblock или повреждён",
+  "fileBackupEncrypt": "Зашифровать паролем",
+  "fileBackupPassword": "Пароль",
+  "fileBackupPasswordRepeat": "Повторите пароль",
+  "fileBackupPasswordMismatch": "Пароли не совпадают",
+  "fileBackupPasswordWarning": "Без этого пароля резервную копию не открыть. Восстановить его нельзя.",
+  "fileBackupPasswordWrong": "Неверный пароль или повреждённый файл"
 }

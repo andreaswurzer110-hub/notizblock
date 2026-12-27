@@ -244,9 +244,15 @@
   "tabMenuOpen": "Odpri",
   "fileBackupSection": "Varnostna kopija brez Google Drive",
   "fileBackupCreate": "Shrani kopijo v datoteko",
-  "fileBackupCreateSubtitle": "Vsi zapiski z arhivom in mapami v eni datoteki (nešifrirano)",
+  "fileBackupCreateSubtitle": "Vsi zapiski z arhivom in mapami v eni datoteki, po želji z geslom",
   "fileBackupRestore": "Obnovi iz datoteke",
   "fileBackupRestoreConfirm": "Manjkajoči zapiski se dodajo, starejši se zamenjajo z različico iz datoteke. Novejši zapiski ostanejo, nič se ne izbriše.",
   "fileBackupRestored": "Dodano: {added}, posodobljeno: {updated}, nespremenjeno: {unchanged}",
-  "fileBackupInvalid": "Ta datoteka ni varnostna kopija aplikacije Notizblock ali je poškodovana"
+  "fileBackupInvalid": "Ta datoteka ni varnostna kopija aplikacije Notizblock ali je poškodovana",
+  "fileBackupEncrypt": "Šifriraj z geslom",
+  "fileBackupPassword": "Geslo",
+  "fileBackupPasswordRepeat": "Ponovi geslo",
+  "fileBackupPasswordMismatch": "Gesli se ne ujemata",
+  "fileBackupPasswordWarning": "Brez tega gesla varnostne kopije ni mogoče odpreti. Gesla ni mogoče ponastaviti.",
+  "fileBackupPasswordWrong": "Napačno geslo ali poškodovana datoteka"
 }

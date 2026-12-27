@@ -825,7 +825,7 @@ class AppLocalizationsFr extends AppLocalizations {
 
   @override
   String get fileBackupCreateSubtitle =>
-      'Toutes les notes, archives et dossiers compris, dans un seul fichier (non chiffré)';
+      'Toutes les notes, archives et dossiers compris, dans un seul fichier, avec mot de passe si vous le souhaitez';
 
   @override
   String get fileBackupRestore => 'Restaurer depuis un fichier';
@@ -842,4 +842,25 @@ class AppLocalizationsFr extends AppLocalizations {
   @override
   String get fileBackupInvalid =>
       'Ce fichier n’est pas une sauvegarde Notizblock ou est endommagé';
+
+  @override
+  String get fileBackupEncrypt => 'Chiffrer avec un mot de passe';
+
+  @override
+  String get fileBackupPassword => 'Mot de passe';
+
+  @override
+  String get fileBackupPasswordRepeat => 'Répéter le mot de passe';
+
+  @override
+  String get fileBackupPasswordMismatch =>
+      'Les mots de passe ne correspondent pas';
+
+  @override
+  String get fileBackupPasswordWarning =>
+      'Sans ce mot de passe, la sauvegarde ne peut pas être ouverte. Il ne peut pas être réinitialisé.';
+
+  @override
+  String get fileBackupPasswordWrong =>
+      'Mot de passe incorrect ou fichier endommagé';
 }

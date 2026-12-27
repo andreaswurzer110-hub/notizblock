@@ -819,7 +819,7 @@ class AppLocalizationsPl extends AppLocalizations {
 
   @override
   String get fileBackupCreateSubtitle =>
-      'Wszystkie notatki z archiwum i folderami w jednym pliku (bez szyfrowania)';
+      'Wszystkie notatki z archiwum i folderami w jednym pliku, opcjonalnie z hasłem';
 
   @override
   String get fileBackupRestore => 'Przywróć z pliku';
@@ -836,4 +836,24 @@ class AppLocalizationsPl extends AppLocalizations {
   @override
   String get fileBackupInvalid =>
       'Ten plik nie jest kopią zapasową aplikacji Notizblock lub jest uszkodzony';
+
+  @override
+  String get fileBackupEncrypt => 'Zaszyfruj hasłem';
+
+  @override
+  String get fileBackupPassword => 'Hasło';
+
+  @override
+  String get fileBackupPasswordRepeat => 'Powtórz hasło';
+
+  @override
+  String get fileBackupPasswordMismatch => 'Hasła nie są zgodne';
+
+  @override
+  String get fileBackupPasswordWarning =>
+      'Bez tego hasła nie można otworzyć kopii zapasowej. Hasła nie da się zresetować.';
+
+  @override
+  String get fileBackupPasswordWrong =>
+      'Nieprawidłowe hasło lub uszkodzony plik';
 }

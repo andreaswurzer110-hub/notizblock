@@ -137,6 +137,54 @@ void main() {
     expect(r.last.modifiedAt.isAfter(now), isTrue);
   });
 
+  group('mit Passwort', () {
+    final plain = utf8.encode(FileBackup.encode([note('a', t1)], ['X']));
+
+    test('verschlüsselt, mit richtigem Passwort lesbar', () async {
+      final watch = Stopwatch()..start();
+      final bytes = await FileBackup.build([note('a', t1, text: 'geheim')],
+          ['X'], password: 'Größe 😀');
+      debugPrint('Verschlüsseln: ${watch.elapsedMilliseconds} ms');
+      final text = utf8.decode(bytes);
+      for (final leak in ['geheim', 'T a', 'Größe']) {
+        expect(text, isNot(contains(leak)));
+      }
+      final source = FileBackup.open(bytes);
+      expect(source.data, isNull);
+      final data = await source.decrypt('Größe 😀');
+      expect(data.notes.single.content, 'geheim');
+      expect(data.folders, ['X']);
+      final out = Platform.environment['NB_KRYPTO'];
+      if (out != null) File(out).writeAsBytesSync(bytes);
+    });
+
+    test('falsches Passwort und veränderte Datei schlagen fehl', () async {
+      final bytes =
+          await FileBackup.encryptBytes(plain, 'richtig', iterations: 10);
+      await expectLater(
+          FileBackup.open(bytes).decrypt('falsch'), throwsA(anything));
+      final json = jsonDecode(utf8.decode(bytes)) as Map<String, dynamic>;
+      final data = base64.decode(json['data'] as String);
+      data[3] ^= 1;
+      json['data'] = base64.encode(data);
+      await expectLater(
+          FileBackup.open(utf8.encode(jsonEncode(json))).decrypt('richtig'),
+          throwsA(anything));
+      json['iterations'] = 2000000000;
+      expect(() => FileBackup.open(utf8.encode(jsonEncode(json))),
+          throwsFormatException);
+    });
+
+    test('jede Datei hat eigenes Salz und eigene Nonce', () async {
+      final a = jsonDecode(utf8.decode(
+          await FileBackup.encryptBytes(plain, 'x', iterations: 10))) as Map;
+      final b = jsonDecode(utf8.decode(
+          await FileBackup.encryptBytes(plain, 'x', iterations: 10))) as Map;
+      expect(a['salt'], isNot(b['salt']));
+      expect(a['nonce'], isNot(b['nonce']));
+    });
+  });
+
   for (final synced in [false, true]) {
     test('sichern, löschen, einlesen (Drive-Abgleich: $synced)', () async {
       if (synced) {
@@ -154,7 +202,7 @@ void main() {
       // Der Provider lädt seine Ordner beim Anlegen im Hintergrund.
       await Future<void>.delayed(const Duration(milliseconds: 300));
       await provider.createFolder('Leer');
-      expect(await provider.saveFileBackup(), file.path);
+      expect(await FileBackup.save(await provider.buildFileBackup()), file.path);
 
       await provider.deleteFolder('Leer');
       expect(provider.folders, isNot(contains('Leer')));
@@ -163,7 +211,7 @@ void main() {
       await db.insertOrUpdateNotes([note('bleibt', t2, text: 'neuer')]);
       expect(await db.getPendingDeletions(), hasLength(2));
 
-      final r = await provider.restoreFileBackup((await FileBackup.pick())!);
+      final r = await provider.restoreFileBackup((await FileBackup.pick())!.data!);
       expect(r.added, hasLength(2));
       expect(r.unchanged, 1);
       expect(await db.getPendingDeletions(), isEmpty,
@@ -205,7 +253,10 @@ void main() {
     tester.view.physicalSize = const Size(1080, 2340);
     tester.view.devicePixelRatio = 3.0;
     addTearDown(tester.view.reset);
-    file.writeAsStringSync(FileBackup.encode([], []));
+    // Verschlüsselte Datei: der Dialog zeigt zusätzlich das Passwortfeld.
+    file.writeAsBytesSync((await tester.runAsync(() => FileBackup.encryptBytes(
+        utf8.encode(FileBackup.encode([], [])), 'richtig',
+        iterations: 10)))!);
 
     for (final locale in SettingsProvider.supportedLocales) {
       final l10n = lookupAppLocalizations(locale);
@@ -262,7 +313,59 @@ void main() {
       expect(find.text(l10n.fileBackupRestoreConfirm), findsOneWidget,
           reason: '$locale');
       expect(tester.takeException(), isNull, reason: '$locale');
+      // Falsches Passwort: Meldung im Dialog, neuer Versuch möglich.
+      await tester.enterText(find.byType(TextField), 'falsch');
+      await tester.pump();
+      await tester.runAsync(() async {
+        await tester.tap(find.text(l10n.restore));
+        await Future<void>.delayed(const Duration(milliseconds: 500));
+      });
+      await tester.pump();
+      await tester.pump(const Duration(milliseconds: 400));
+      expect(find.text(l10n.fileBackupPasswordWrong), findsOneWidget,
+          reason: '$locale');
+      expect(tester.takeException(), isNull, reason: '$locale');
       await shot('dialog');
+      await tester.enterText(find.byType(TextField), 'richtig');
+      await tester.pump();
+      if (locale.languageCode == 'de') {
+        await tester.runAsync(() async {
+          await tester.tap(find.text(l10n.restore));
+          await Future<void>.delayed(const Duration(milliseconds: 800));
+        });
+        await tester.pump();
+        await tester.pump(const Duration(milliseconds: 400));
+        expect(find.text(l10n.fileBackupRestored(0, 0, 0)), findsOneWidget);
+      } else {
+        await tester.tap(find.text(l10n.cancel));
+      }
+      await tester.pump();
+      await tester.pump(const Duration(milliseconds: 400));
+
+      // Sichern: Schalter an, zwei verschiedene Passwörter.
+      await tester.scrollUntilVisible(find.text(l10n.fileBackupCreate), -100,
+          scrollable: find.byType(Scrollable).first);
+      await tester.pump(const Duration(milliseconds: 300));
+      await tester.tap(find.text(l10n.fileBackupCreate));
+      await tester.pump();
+      await tester.pump(const Duration(milliseconds: 400));
+      TextButton save() => tester
+          .widget<TextButton>(find.widgetWithText(TextButton, l10n.save));
+      expect(save().onPressed, isNotNull, reason: 'ohne Passwort möglich');
+      await tester.tap(find.descendant(
+          of: find.byType(AlertDialog), matching: find.byType(Switch)));
+      await tester.pump(const Duration(milliseconds: 400));
+      expect(save().onPressed, isNull, reason: 'leeres Passwort');
+      await tester.enterText(find.byType(TextField).first, 'eins');
+      await tester.enterText(find.byType(TextField).last, 'zwei');
+      await tester.pump();
+      await tester.tap(find.widgetWithText(TextButton, l10n.save));
+      await tester.pump();
+      await tester.pump(const Duration(milliseconds: 400));
+      expect(find.text(l10n.fileBackupPasswordMismatch), findsOneWidget);
+      expect(find.text(l10n.fileBackupPasswordWarning), findsOneWidget);
+      expect(tester.takeException(), isNull, reason: '$locale');
+      await shot('sichern');
       await tester.tap(find.text(l10n.cancel));
       await tester.pump();
       await tester.pump(const Duration(milliseconds: 400));

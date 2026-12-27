@@ -816,7 +816,7 @@ class AppLocalizationsDa extends AppLocalizations {
 
   @override
   String get fileBackupCreateSubtitle =>
-      'Alle noter inklusive arkiv og mapper i én fil (ikke krypteret)';
+      'Alle noter inklusive arkiv og mapper i én fil, med adgangskode hvis du ønsker det';
 
   @override
   String get fileBackupRestore => 'Gendan fra fil';
@@ -833,4 +833,24 @@ class AppLocalizationsDa extends AppLocalizations {
   @override
   String get fileBackupInvalid =>
       'Filen er ikke en Notizblock-sikkerhedskopi eller er beskadiget';
+
+  @override
+  String get fileBackupEncrypt => 'Kryptér med adgangskode';
+
+  @override
+  String get fileBackupPassword => 'Adgangskode';
+
+  @override
+  String get fileBackupPasswordRepeat => 'Gentag adgangskode';
+
+  @override
+  String get fileBackupPasswordMismatch => 'Adgangskoderne er ikke ens';
+
+  @override
+  String get fileBackupPasswordWarning =>
+      'Sikkerhedskopien kan ikke åbnes uden denne adgangskode. Den kan ikke nulstilles.';
+
+  @override
+  String get fileBackupPasswordWrong =>
+      'Forkert adgangskode eller beskadiget fil';
 }

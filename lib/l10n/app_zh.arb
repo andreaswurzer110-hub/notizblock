@@ -244,9 +244,15 @@
   "tabMenuOpen": "打开",
   "fileBackupSection": "不使用 Google 云端硬盘备份",
   "fileBackupCreate": "备份到文件",
-  "fileBackupCreateSubtitle": "所有笔记（含归档和文件夹）保存在一个文件中（未加密）",
+  "fileBackupCreateSubtitle": "所有笔记（含归档和文件夹）保存在一个文件中，可选择设置密码",
   "fileBackupRestore": "从文件恢复",
   "fileBackupRestoreConfirm": "将添加缺少的笔记，较旧的笔记会替换为文件中的版本。较新的笔记会保留，不会删除任何内容。",
   "fileBackupRestored": "已添加：{added}，已更新：{updated}，未更改：{unchanged}",
-  "fileBackupInvalid": "此文件不是 Notizblock 备份或已损坏"
+  "fileBackupInvalid": "此文件不是 Notizblock 备份或已损坏",
+  "fileBackupEncrypt": "使用密码加密",
+  "fileBackupPassword": "密码",
+  "fileBackupPasswordRepeat": "重复密码",
+  "fileBackupPasswordMismatch": "两次输入的密码不一致",
+  "fileBackupPasswordWarning": "没有此密码将无法打开备份，且密码无法重置。",
+  "fileBackupPasswordWrong": "密码错误或文件已损坏"
 }

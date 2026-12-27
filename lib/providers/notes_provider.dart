@@ -1,6 +1,7 @@
 ﻿import 'dart:async';
 import 'dart:convert';
 import 'dart:io';
+import 'dart:typed_data';
 import 'package:flutter/widgets.dart';
 import 'package:path_provider/path_provider.dart';
 import '../models/note.dart';
@@ -557,11 +558,13 @@ class NotesProvider with ChangeNotifier, WidgetsBindingObserver {
     }
   }
 
-  /// Alle Notizen (samt Archiv) und Ordner in eine Datei sichern. Liefert den
-  /// Pfad oder null bei Abbruch.
-  Future<String?> saveFileBackup() async => FileBackup.save(
-      await DatabaseService.instance.getAllNotes(includeArchived: true),
-      folders);
+  /// Inhalt einer Sicherungsdatei mit allen Notizen (samt Archiv) und Ordnern,
+  /// bei gesetztem [password] verschlüsselt.
+  Future<Uint8List> buildFileBackup({String? password}) async =>
+      FileBackup.build(
+          await DatabaseService.instance.getAllNotes(includeArchived: true),
+          folders,
+          password: password);
 
   /// Sicherungsdatei einspielen: ergänzt und aktualisiert, löscht nie.
   Future<FileBackupPlan> restoreFileBackup(FileBackupData data) async {

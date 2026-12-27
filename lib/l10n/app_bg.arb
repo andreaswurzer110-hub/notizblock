@@ -244,9 +244,15 @@
   "tabMenuOpen": "Отваряне",
   "fileBackupSection": "Резервно копие без Google Диск",
   "fileBackupCreate": "Запазване във файл",
-  "fileBackupCreateSubtitle": "Всички бележки с архива и папките в един файл (нешифрован)",
+  "fileBackupCreateSubtitle": "Всички бележки с архива и папките в един файл, по желание с парола",
   "fileBackupRestore": "Възстановяване от файл",
   "fileBackupRestoreConfirm": "Липсващите бележки се добавят, по-старите се заменят с версията от файла. По-новите бележки остават, нищо не се изтрива.",
   "fileBackupRestored": "Добавени: {added}, обновени: {updated}, без промяна: {unchanged}",
-  "fileBackupInvalid": "Този файл не е резервно копие на Notizblock или е повреден"
+  "fileBackupInvalid": "Този файл не е резервно копие на Notizblock или е повреден",
+  "fileBackupEncrypt": "Шифроване с парола",
+  "fileBackupPassword": "Парола",
+  "fileBackupPasswordRepeat": "Повторете паролата",
+  "fileBackupPasswordMismatch": "Паролите не съвпадат",
+  "fileBackupPasswordWarning": "Без тази парола резервното копие не може да се отвори. Тя не може да бъде възстановена.",
+  "fileBackupPasswordWrong": "Грешна парола или повреден файл"
 }

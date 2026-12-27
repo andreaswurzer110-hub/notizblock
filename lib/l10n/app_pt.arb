@@ -244,9 +244,15 @@
   "tabMenuOpen": "Abrir",
   "fileBackupSection": "Backup sem Google Drive",
   "fileBackupCreate": "Salvar backup em arquivo",
-  "fileBackupCreateSubtitle": "Todas as notas, com arquivadas e pastas, em um só arquivo (sem criptografia)",
+  "fileBackupCreateSubtitle": "Todas as notas, com arquivadas e pastas, em um só arquivo, com senha se quiser",
   "fileBackupRestore": "Restaurar de um arquivo",
   "fileBackupRestoreConfirm": "As notas que faltam são adicionadas e as mais antigas são substituídas pela versão do arquivo. As mais recentes são mantidas e nada é excluído.",
   "fileBackupRestored": "Adicionadas: {added}, atualizadas: {updated}, sem alteração: {unchanged}",
-  "fileBackupInvalid": "Este arquivo não é um backup do Notizblock ou está danificado"
+  "fileBackupInvalid": "Este arquivo não é um backup do Notizblock ou está danificado",
+  "fileBackupEncrypt": "Criptografar com senha",
+  "fileBackupPassword": "Senha",
+  "fileBackupPasswordRepeat": "Repetir senha",
+  "fileBackupPasswordMismatch": "As senhas não coincidem",
+  "fileBackupPasswordWarning": "Sem esta senha não é possível abrir o backup. Ela não pode ser redefinida.",
+  "fileBackupPasswordWrong": "Senha incorreta ou arquivo danificado"
 }

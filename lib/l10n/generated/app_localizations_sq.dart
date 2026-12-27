@@ -818,7 +818,7 @@ class AppLocalizationsSq extends AppLocalizations {
 
   @override
   String get fileBackupCreateSubtitle =>
-      'Të gjitha shënimet me arkivin dhe dosjet në një skedar (i pakriptuar)';
+      'Të gjitha shënimet me arkivin dhe dosjet në një skedar, me fjalëkalim nëse dëshiron';
 
   @override
   String get fileBackupRestore => 'Rikthe nga skedari';
@@ -835,4 +835,24 @@ class AppLocalizationsSq extends AppLocalizations {
   @override
   String get fileBackupInvalid =>
       'Ky skedar nuk është kopje rezervë e Notizblock ose është i dëmtuar';
+
+  @override
+  String get fileBackupEncrypt => 'Kripto me fjalëkalim';
+
+  @override
+  String get fileBackupPassword => 'Fjalëkalimi';
+
+  @override
+  String get fileBackupPasswordRepeat => 'Përsërit fjalëkalimin';
+
+  @override
+  String get fileBackupPasswordMismatch => 'Fjalëkalimet nuk përputhen';
+
+  @override
+  String get fileBackupPasswordWarning =>
+      'Pa këtë fjalëkalim kopja rezervë nuk mund të hapet. Ai nuk mund të rivendoset.';
+
+  @override
+  String get fileBackupPasswordWrong =>
+      'Fjalëkalim i gabuar ose skedar i dëmtuar';
 }

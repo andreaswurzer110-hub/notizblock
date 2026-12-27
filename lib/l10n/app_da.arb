@@ -244,9 +244,15 @@
   "tabMenuOpen": "Åbn",
   "fileBackupSection": "Sikkerhedskopi uden Google Drev",
   "fileBackupCreate": "Sikkerhedskopiér til fil",
-  "fileBackupCreateSubtitle": "Alle noter inklusive arkiv og mapper i én fil (ikke krypteret)",
+  "fileBackupCreateSubtitle": "Alle noter inklusive arkiv og mapper i én fil, med adgangskode hvis du ønsker det",
   "fileBackupRestore": "Gendan fra fil",
   "fileBackupRestoreConfirm": "Manglende noter tilføjes, ældre erstattes af versionen i filen. Nyere noter beholdes, intet slettes.",
   "fileBackupRestored": "Tilføjet: {added}, opdateret: {updated}, uændret: {unchanged}",
-  "fileBackupInvalid": "Filen er ikke en Notizblock-sikkerhedskopi eller er beskadiget"
+  "fileBackupInvalid": "Filen er ikke en Notizblock-sikkerhedskopi eller er beskadiget",
+  "fileBackupEncrypt": "Kryptér med adgangskode",
+  "fileBackupPassword": "Adgangskode",
+  "fileBackupPasswordRepeat": "Gentag adgangskode",
+  "fileBackupPasswordMismatch": "Adgangskoderne er ikke ens",
+  "fileBackupPasswordWarning": "Sikkerhedskopien kan ikke åbnes uden denne adgangskode. Den kan ikke nulstilles.",
+  "fileBackupPasswordWrong": "Forkert adgangskode eller beskadiget fil"
 }

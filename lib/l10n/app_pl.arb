@@ -244,9 +244,15 @@
   "tabMenuOpen": "Otwórz",
   "fileBackupSection": "Kopia zapasowa bez Dysku Google",
   "fileBackupCreate": "Zapisz kopię do pliku",
-  "fileBackupCreateSubtitle": "Wszystkie notatki z archiwum i folderami w jednym pliku (bez szyfrowania)",
+  "fileBackupCreateSubtitle": "Wszystkie notatki z archiwum i folderami w jednym pliku, opcjonalnie z hasłem",
   "fileBackupRestore": "Przywróć z pliku",
   "fileBackupRestoreConfirm": "Brakujące notatki zostaną dodane, starsze zastąpione wersją z pliku. Nowsze notatki pozostaną, nic nie zostanie usunięte.",
   "fileBackupRestored": "Dodano: {added}, zaktualizowano: {updated}, bez zmian: {unchanged}",
-  "fileBackupInvalid": "Ten plik nie jest kopią zapasową aplikacji Notizblock lub jest uszkodzony"
+  "fileBackupInvalid": "Ten plik nie jest kopią zapasową aplikacji Notizblock lub jest uszkodzony",
+  "fileBackupEncrypt": "Zaszyfruj hasłem",
+  "fileBackupPassword": "Hasło",
+  "fileBackupPasswordRepeat": "Powtórz hasło",
+  "fileBackupPasswordMismatch": "Hasła nie są zgodne",
+  "fileBackupPasswordWarning": "Bez tego hasła nie można otworzyć kopii zapasowej. Hasła nie da się zresetować.",
+  "fileBackupPasswordWrong": "Nieprawidłowe hasło lub uszkodzony plik"
 }

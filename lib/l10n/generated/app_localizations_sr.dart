@@ -820,7 +820,7 @@ class AppLocalizationsSr extends AppLocalizations {
 
   @override
   String get fileBackupCreateSubtitle =>
-      'Све белешке са архивом и фасциклама у једној датотеци (нешифровано)';
+      'Све белешке са архивом и фасциклама у једној датотеци, по жељи са лозинком';
 
   @override
   String get fileBackupRestore => 'Врати из датотеке';
@@ -837,6 +837,26 @@ class AppLocalizationsSr extends AppLocalizations {
   @override
   String get fileBackupInvalid =>
       'Ова датотека није резервна копија апликације Notizblock или је оштећена';
+
+  @override
+  String get fileBackupEncrypt => 'Шифруј лозинком';
+
+  @override
+  String get fileBackupPassword => 'Лозинка';
+
+  @override
+  String get fileBackupPasswordRepeat => 'Понови лозинку';
+
+  @override
+  String get fileBackupPasswordMismatch => 'Лозинке се не поклапају';
+
+  @override
+  String get fileBackupPasswordWarning =>
+      'Без ове лозинке резервна копија не може да се отвори. Лозинка не може да се врати.';
+
+  @override
+  String get fileBackupPasswordWrong =>
+      'Погрешна лозинка или оштећена датотека';
 }
 
 /// The translations for Serbian, using the Latin script (`sr_Latn`).
@@ -1655,7 +1675,7 @@ class AppLocalizationsSrLatn extends AppLocalizationsSr {
 
   @override
   String get fileBackupCreateSubtitle =>
-      'Sve beleške sa arhivom i fasciklama u jednoj datoteci (nešifrovano)';
+      'Sve beleške sa arhivom i fasciklama u jednoj datoteci, po želji sa lozinkom';
 
   @override
   String get fileBackupRestore => 'Vrati iz datoteke';
@@ -1672,4 +1692,24 @@ class AppLocalizationsSrLatn extends AppLocalizationsSr {
   @override
   String get fileBackupInvalid =>
       'Ova datoteka nije rezervna kopija aplikacije Notizblock ili je oštećena';
+
+  @override
+  String get fileBackupEncrypt => 'Šifruj lozinkom';
+
+  @override
+  String get fileBackupPassword => 'Lozinka';
+
+  @override
+  String get fileBackupPasswordRepeat => 'Ponovi lozinku';
+
+  @override
+  String get fileBackupPasswordMismatch => 'Lozinke se ne poklapaju';
+
+  @override
+  String get fileBackupPasswordWarning =>
+      'Bez ove lozinke rezervna kopija ne može da se otvori. Lozinka ne može da se vrati.';
+
+  @override
+  String get fileBackupPasswordWrong =>
+      'Pogrešna lozinka ili oštećena datoteka';
 }

@@ -1612,7 +1612,7 @@ abstract class AppLocalizations {
   /// No description provided for @fileBackupCreateSubtitle.
   ///
   /// In de, this message translates to:
-  /// **'Alle Notizen samt Archiv und Ordnern in einer Datei (unverschlüsselt)'**
+  /// **'Alle Notizen samt Archiv und Ordnern in einer Datei, auf Wunsch mit Passwort'**
   String get fileBackupCreateSubtitle;
 
   /// No description provided for @fileBackupRestore.
@@ -1638,6 +1638,42 @@ abstract class AppLocalizations {
   /// In de, this message translates to:
   /// **'Diese Datei ist keine Notizblock-Sicherung oder beschädigt'**
   String get fileBackupInvalid;
+
+  /// No description provided for @fileBackupEncrypt.
+  ///
+  /// In de, this message translates to:
+  /// **'Mit Passwort verschlüsseln'**
+  String get fileBackupEncrypt;
+
+  /// No description provided for @fileBackupPassword.
+  ///
+  /// In de, this message translates to:
+  /// **'Passwort'**
+  String get fileBackupPassword;
+
+  /// No description provided for @fileBackupPasswordRepeat.
+  ///
+  /// In de, this message translates to:
+  /// **'Passwort wiederholen'**
+  String get fileBackupPasswordRepeat;
+
+  /// No description provided for @fileBackupPasswordMismatch.
+  ///
+  /// In de, this message translates to:
+  /// **'Die Passwörter stimmen nicht überein'**
+  String get fileBackupPasswordMismatch;
+
+  /// No description provided for @fileBackupPasswordWarning.
+  ///
+  /// In de, this message translates to:
+  /// **'Ohne dieses Passwort lässt sich die Sicherung nicht öffnen. Es kann nicht zurückgesetzt werden.'**
+  String get fileBackupPasswordWarning;
+
+  /// No description provided for @fileBackupPasswordWrong.
+  ///
+  /// In de, this message translates to:
+  /// **'Falsches Passwort oder beschädigte Datei'**
+  String get fileBackupPasswordWrong;
 }
 
 class _AppLocalizationsDelegate

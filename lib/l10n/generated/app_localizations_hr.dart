@@ -819,7 +819,7 @@ class AppLocalizationsHr extends AppLocalizations {
 
   @override
   String get fileBackupCreateSubtitle =>
-      'Sve bilješke s arhivom i mapama u jednoj datoteci (nešifrirano)';
+      'Sve bilješke s arhivom i mapama u jednoj datoteci, po želji s lozinkom';
 
   @override
   String get fileBackupRestore => 'Vrati iz datoteke';
@@ -836,4 +836,24 @@ class AppLocalizationsHr extends AppLocalizations {
   @override
   String get fileBackupInvalid =>
       'Ova datoteka nije sigurnosna kopija aplikacije Notizblock ili je oštećena';
+
+  @override
+  String get fileBackupEncrypt => 'Šifriraj lozinkom';
+
+  @override
+  String get fileBackupPassword => 'Lozinka';
+
+  @override
+  String get fileBackupPasswordRepeat => 'Ponovi lozinku';
+
+  @override
+  String get fileBackupPasswordMismatch => 'Lozinke se ne podudaraju';
+
+  @override
+  String get fileBackupPasswordWarning =>
+      'Bez ove lozinke sigurnosna kopija ne može se otvoriti. Lozinka se ne može vratiti.';
+
+  @override
+  String get fileBackupPasswordWrong =>
+      'Pogrešna lozinka ili oštećena datoteka';
 }

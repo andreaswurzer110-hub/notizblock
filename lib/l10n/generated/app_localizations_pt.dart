@@ -821,7 +821,7 @@ class AppLocalizationsPt extends AppLocalizations {
 
   @override
   String get fileBackupCreateSubtitle =>
-      'Todas as notas, com arquivadas e pastas, em um só arquivo (sem criptografia)';
+      'Todas as notas, com arquivadas e pastas, em um só arquivo, com senha se quiser';
 
   @override
   String get fileBackupRestore => 'Restaurar de um arquivo';
@@ -838,4 +838,23 @@ class AppLocalizationsPt extends AppLocalizations {
   @override
   String get fileBackupInvalid =>
       'Este arquivo não é um backup do Notizblock ou está danificado';
+
+  @override
+  String get fileBackupEncrypt => 'Criptografar com senha';
+
+  @override
+  String get fileBackupPassword => 'Senha';
+
+  @override
+  String get fileBackupPasswordRepeat => 'Repetir senha';
+
+  @override
+  String get fileBackupPasswordMismatch => 'As senhas não coincidem';
+
+  @override
+  String get fileBackupPasswordWarning =>
+      'Sem esta senha não é possível abrir o backup. Ela não pode ser redefinida.';
+
+  @override
+  String get fileBackupPasswordWrong => 'Senha incorreta ou arquivo danificado';
 }

@@ -244,9 +244,15 @@
   "tabMenuOpen": "فتح",
   "fileBackupSection": "نسخة احتياطية بدون Google Drive",
   "fileBackupCreate": "نسخ احتياطي إلى ملف",
-  "fileBackupCreateSubtitle": "جميع الملاحظات مع الأرشيف والمجلدات في ملف واحد (غير مشفّر)",
+  "fileBackupCreateSubtitle": "جميع الملاحظات مع الأرشيف والمجلدات في ملف واحد، مع كلمة مرور إن أردت",
   "fileBackupRestore": "استعادة من ملف",
   "fileBackupRestoreConfirm": "تُضاف الملاحظات الناقصة وتُستبدل الأقدم بنسخة الملف. تبقى الملاحظات الأحدث ولا يُحذف شيء.",
   "fileBackupRestored": "أُضيفت: {added}، حُدّثت: {updated}، دون تغيير: {unchanged}",
-  "fileBackupInvalid": "هذا الملف ليس نسخة احتياطية من Notizblock أو أنه تالف"
+  "fileBackupInvalid": "هذا الملف ليس نسخة احتياطية من Notizblock أو أنه تالف",
+  "fileBackupEncrypt": "التشفير بكلمة مرور",
+  "fileBackupPassword": "كلمة المرور",
+  "fileBackupPasswordRepeat": "تكرار كلمة المرور",
+  "fileBackupPasswordMismatch": "كلمتا المرور غير متطابقتين",
+  "fileBackupPasswordWarning": "لا يمكن فتح النسخة الاحتياطية بدون كلمة المرور هذه، ولا يمكن إعادة تعيينها.",
+  "fileBackupPasswordWrong": "كلمة مرور خاطئة أو ملف تالف"
 }

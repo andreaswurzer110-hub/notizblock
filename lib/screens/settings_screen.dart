@@ -9,6 +9,7 @@ import '../services/support_service.dart';
 import '../services/spell_check_service.dart';
 import '../providers/notes_provider.dart';
 import '../widgets/color_picker.dart';
+import '../widgets/file_backup_dialogs.dart';
 import '../widgets/sheet_body.dart';
 import 'archive_screen.dart';
 import 'spell_words_screen.dart';
@@ -774,7 +775,11 @@ class _SettingsScreenState extends State<SettingsScreen> {
 
   Future<void> _createFileBackup(AppLocalizations l10n) async {
     try {
-      final path = await context.read<NotesProvider>().saveFileBackup();
+      final notes = context.read<NotesProvider>();
+      final bytes = await showFileBackupCreateDialog(
+          context, (password) => notes.buildFileBackup(password: password));
+      if (bytes == null) return;
+      final path = await FileBackup.save(bytes);
       if (path != null) _snack(l10n.exportSaved(path));
     } catch (e) {
       _snack(l10n.exportFailed('$e'));
@@ -784,30 +789,10 @@ class _SettingsScreenState extends State<SettingsScreen> {
   Future<void> _restoreFileBackup(AppLocalizations l10n) async {
     final notes = context.read<NotesProvider>();
     try {
-      final data = await FileBackup.pick();
-      if (data == null || !mounted) return;
-      final ok = await showDialog<bool>(
-        context: context,
-        builder: (context) => AlertDialog(
-          shape: RoundedRectangleBorder(
-            borderRadius: BorderRadius.circular(20),
-          ),
-          scrollable: true,
-          title: Text(l10n.fileBackupRestore),
-          content: Text(l10n.fileBackupRestoreConfirm),
-          actions: [
-            TextButton(
-              onPressed: () => Navigator.pop(context, false),
-              child: Text(l10n.cancel),
-            ),
-            TextButton(
-              onPressed: () => Navigator.pop(context, true),
-              child: Text(l10n.restore),
-            ),
-          ],
-        ),
-      );
-      if (ok != true) return;
+      final source = await FileBackup.pick();
+      if (source == null || !mounted) return;
+      final data = await showFileBackupRestoreDialog(context, source);
+      if (data == null) return;
       final r = await notes.restoreFileBackup(data);
       _snack(l10n.fileBackupRestored(
           r.added.length, r.updated.length, r.unchanged));

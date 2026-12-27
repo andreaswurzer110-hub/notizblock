@@ -819,7 +819,7 @@ class AppLocalizationsSk extends AppLocalizations {
 
   @override
   String get fileBackupCreateSubtitle =>
-      'Všetky poznámky vrátane archívu a priečinkov v jednom súbore (nešifrované)';
+      'Všetky poznámky vrátane archívu a priečinkov v jednom súbore, voliteľne s heslom';
 
   @override
   String get fileBackupRestore => 'Obnoviť zo súboru';
@@ -836,4 +836,23 @@ class AppLocalizationsSk extends AppLocalizations {
   @override
   String get fileBackupInvalid =>
       'Tento súbor nie je záloha aplikácie Notizblock alebo je poškodený';
+
+  @override
+  String get fileBackupEncrypt => 'Zašifrovať heslom';
+
+  @override
+  String get fileBackupPassword => 'Heslo';
+
+  @override
+  String get fileBackupPasswordRepeat => 'Heslo znova';
+
+  @override
+  String get fileBackupPasswordMismatch => 'Heslá sa nezhodujú';
+
+  @override
+  String get fileBackupPasswordWarning =>
+      'Bez tohto hesla sa záloha nedá otvoriť. Heslo sa nedá obnoviť.';
+
+  @override
+  String get fileBackupPasswordWrong => 'Nesprávne heslo alebo poškodený súbor';
 }

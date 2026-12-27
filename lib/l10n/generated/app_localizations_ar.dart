@@ -813,7 +813,7 @@ class AppLocalizationsAr extends AppLocalizations {
 
   @override
   String get fileBackupCreateSubtitle =>
-      'جميع الملاحظات مع الأرشيف والمجلدات في ملف واحد (غير مشفّر)';
+      'جميع الملاحظات مع الأرشيف والمجلدات في ملف واحد، مع كلمة مرور إن أردت';
 
   @override
   String get fileBackupRestore => 'استعادة من ملف';
@@ -830,4 +830,23 @@ class AppLocalizationsAr extends AppLocalizations {
   @override
   String get fileBackupInvalid =>
       'هذا الملف ليس نسخة احتياطية من Notizblock أو أنه تالف';
+
+  @override
+  String get fileBackupEncrypt => 'التشفير بكلمة مرور';
+
+  @override
+  String get fileBackupPassword => 'كلمة المرور';
+
+  @override
+  String get fileBackupPasswordRepeat => 'تكرار كلمة المرور';
+
+  @override
+  String get fileBackupPasswordMismatch => 'كلمتا المرور غير متطابقتين';
+
+  @override
+  String get fileBackupPasswordWarning =>
+      'لا يمكن فتح النسخة الاحتياطية بدون كلمة المرور هذه، ولا يمكن إعادة تعيينها.';
+
+  @override
+  String get fileBackupPasswordWrong => 'كلمة مرور خاطئة أو ملف تالف';
 }

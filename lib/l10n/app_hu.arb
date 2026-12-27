@@ -244,9 +244,15 @@
   "tabMenuOpen": "Megnyitás",
   "fileBackupSection": "Biztonsági mentés Google Drive nélkül",
   "fileBackupCreate": "Mentés fájlba",
-  "fileBackupCreateSubtitle": "Minden jegyzet az archívummal és a mappákkal egy fájlban (titkosítatlan)",
+  "fileBackupCreateSubtitle": "Minden jegyzet az archívummal és a mappákkal egy fájlban, kívánságra jelszóval",
   "fileBackupRestore": "Visszaállítás fájlból",
   "fileBackupRestoreConfirm": "A hiányzó jegyzetek hozzáadódnak, a régebbieket a fájlban lévő változat váltja fel. Az újabb jegyzetek megmaradnak, semmi sem törlődik.",
   "fileBackupRestored": "Hozzáadva: {added}, frissítve: {updated}, változatlan: {unchanged}",
-  "fileBackupInvalid": "Ez a fájl nem Notizblock biztonsági mentés, vagy sérült"
+  "fileBackupInvalid": "Ez a fájl nem Notizblock biztonsági mentés, vagy sérült",
+  "fileBackupEncrypt": "Titkosítás jelszóval",
+  "fileBackupPassword": "Jelszó",
+  "fileBackupPasswordRepeat": "Jelszó újra",
+  "fileBackupPasswordMismatch": "A jelszavak nem egyeznek",
+  "fileBackupPasswordWarning": "E jelszó nélkül a mentés nem nyitható meg. A jelszó nem állítható vissza.",
+  "fileBackupPasswordWrong": "Hibás jelszó vagy sérült fájl"
 }

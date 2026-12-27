@@ -244,9 +244,15 @@
   "tabMenuOpen": "Deschide",
   "fileBackupSection": "Copie de rezervă fără Google Drive",
   "fileBackupCreate": "Salvează copia într-un fișier",
-  "fileBackupCreateSubtitle": "Toate notițele, cu arhivă și dosare, într-un singur fișier (necriptat)",
+  "fileBackupCreateSubtitle": "Toate notițele, cu arhivă și dosare, într-un singur fișier, opțional cu parolă",
   "fileBackupRestore": "Restaurează din fișier",
   "fileBackupRestoreConfirm": "Notițele lipsă sunt adăugate, cele mai vechi sunt înlocuite cu versiunea din fișier. Notițele mai noi rămân, nu se șterge nimic.",
   "fileBackupRestored": "Adăugate: {added}, actualizate: {updated}, neschimbate: {unchanged}",
-  "fileBackupInvalid": "Acest fișier nu este o copie de rezervă Notizblock sau este deteriorat"
+  "fileBackupInvalid": "Acest fișier nu este o copie de rezervă Notizblock sau este deteriorat",
+  "fileBackupEncrypt": "Criptează cu parolă",
+  "fileBackupPassword": "Parolă",
+  "fileBackupPasswordRepeat": "Repetă parola",
+  "fileBackupPasswordMismatch": "Parolele nu se potrivesc",
+  "fileBackupPasswordWarning": "Fără această parolă, copia de rezervă nu poate fi deschisă. Parola nu poate fi resetată.",
+  "fileBackupPasswordWrong": "Parolă greșită sau fișier deteriorat"
 }

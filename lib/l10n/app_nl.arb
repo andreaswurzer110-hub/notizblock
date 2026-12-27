@@ -244,9 +244,15 @@
   "tabMenuOpen": "Openen",
   "fileBackupSection": "Back-up zonder Google Drive",
   "fileBackupCreate": "Back-up naar bestand",
-  "fileBackupCreateSubtitle": "Alle notities met archief en mappen in één bestand (niet versleuteld)",
+  "fileBackupCreateSubtitle": "Alle notities met archief en mappen in één bestand, desgewenst met wachtwoord",
   "fileBackupRestore": "Terugzetten uit bestand",
   "fileBackupRestoreConfirm": "Ontbrekende notities worden toegevoegd, oudere vervangen door de versie uit het bestand. Nieuwere notities blijven, er wordt niets verwijderd.",
   "fileBackupRestored": "Toegevoegd: {added}, bijgewerkt: {updated}, ongewijzigd: {unchanged}",
-  "fileBackupInvalid": "Dit bestand is geen Notizblock-back-up of is beschadigd"
+  "fileBackupInvalid": "Dit bestand is geen Notizblock-back-up of is beschadigd",
+  "fileBackupEncrypt": "Versleutelen met wachtwoord",
+  "fileBackupPassword": "Wachtwoord",
+  "fileBackupPasswordRepeat": "Wachtwoord herhalen",
+  "fileBackupPasswordMismatch": "De wachtwoorden komen niet overeen",
+  "fileBackupPasswordWarning": "Zonder dit wachtwoord kan de back-up niet worden geopend. Het kan niet worden hersteld.",
+  "fileBackupPasswordWrong": "Onjuist wachtwoord of beschadigd bestand"
 }

@@ -258,9 +258,15 @@
   "tabMenuOpen": "Apri",
   "fileBackupSection": "Backup senza Google Drive",
   "fileBackupCreate": "Salva backup su file",
-  "fileBackupCreateSubtitle": "Tutte le note, con archivio e cartelle, in un unico file (non cifrato)",
+  "fileBackupCreateSubtitle": "Tutte le note, con archivio e cartelle, in un unico file, con password se vuoi",
   "fileBackupRestore": "Ripristina da file",
   "fileBackupRestoreConfirm": "Le note mancanti vengono aggiunte, quelle più vecchie sostituite dalla versione nel file. Le note più recenti restano, nulla viene eliminato.",
   "fileBackupRestored": "Aggiunte: {added}, aggiornate: {updated}, invariate: {unchanged}",
-  "fileBackupInvalid": "Questo file non è un backup di Notizblock o è danneggiato"
+  "fileBackupInvalid": "Questo file non è un backup di Notizblock o è danneggiato",
+  "fileBackupEncrypt": "Cifra con password",
+  "fileBackupPassword": "Password",
+  "fileBackupPasswordRepeat": "Ripeti password",
+  "fileBackupPasswordMismatch": "Le password non coincidono",
+  "fileBackupPasswordWarning": "Senza questa password il backup non può essere aperto. Non può essere reimpostata.",
+  "fileBackupPasswordWrong": "Password errata o file danneggiato"
 }

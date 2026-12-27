@@ -244,9 +244,15 @@
   "tabMenuOpen": "開く",
   "fileBackupSection": "Google ドライブを使わないバックアップ",
   "fileBackupCreate": "ファイルにバックアップ",
-  "fileBackupCreateSubtitle": "アーカイブとフォルダを含むすべてのメモを1つのファイルに保存（暗号化なし）",
+  "fileBackupCreateSubtitle": "アーカイブとフォルダを含むすべてのメモを1つのファイルに保存（パスワード設定可）",
   "fileBackupRestore": "ファイルから復元",
   "fileBackupRestoreConfirm": "不足しているメモを追加し、古いメモはファイルの内容に置き換えます。新しいメモは残り、何も削除されません。",
   "fileBackupRestored": "追加: {added}、更新: {updated}、変更なし: {unchanged}",
-  "fileBackupInvalid": "このファイルは Notizblock のバックアップではないか、破損しています"
+  "fileBackupInvalid": "このファイルは Notizblock のバックアップではないか、破損しています",
+  "fileBackupEncrypt": "パスワードで暗号化",
+  "fileBackupPassword": "パスワード",
+  "fileBackupPasswordRepeat": "パスワードを再入力",
+  "fileBackupPasswordMismatch": "パスワードが一致しません",
+  "fileBackupPasswordWarning": "このパスワードがないとバックアップを開けません。パスワードの再設定はできません。",
+  "fileBackupPasswordWrong": "パスワードが違うか、ファイルが破損しています"
 }

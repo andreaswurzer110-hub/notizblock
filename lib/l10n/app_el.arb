@@ -244,9 +244,15 @@
   "tabMenuOpen": "Άνοιγμα",
   "fileBackupSection": "Αντίγραφο ασφαλείας χωρίς Google Drive",
   "fileBackupCreate": "Αποθήκευση σε αρχείο",
-  "fileBackupCreateSubtitle": "Όλες οι σημειώσεις με αρχειοθήκη και φακέλους σε ένα αρχείο (χωρίς κρυπτογράφηση)",
+  "fileBackupCreateSubtitle": "Όλες οι σημειώσεις με αρχειοθήκη και φακέλους σε ένα αρχείο, προαιρετικά με κωδικό",
   "fileBackupRestore": "Επαναφορά από αρχείο",
   "fileBackupRestoreConfirm": "Όσες σημειώσεις λείπουν προστίθενται, οι παλαιότερες αντικαθίστανται από την έκδοση του αρχείου. Οι νεότερες παραμένουν, τίποτα δεν διαγράφεται.",
   "fileBackupRestored": "Προστέθηκαν: {added}, ενημερώθηκαν: {updated}, αμετάβλητες: {unchanged}",
-  "fileBackupInvalid": "Αυτό το αρχείο δεν είναι αντίγραφο ασφαλείας του Notizblock ή είναι κατεστραμμένο"
+  "fileBackupInvalid": "Αυτό το αρχείο δεν είναι αντίγραφο ασφαλείας του Notizblock ή είναι κατεστραμμένο",
+  "fileBackupEncrypt": "Κρυπτογράφηση με κωδικό",
+  "fileBackupPassword": "Κωδικός πρόσβασης",
+  "fileBackupPasswordRepeat": "Επανάληψη κωδικού",
+  "fileBackupPasswordMismatch": "Οι κωδικοί δεν ταιριάζουν",
+  "fileBackupPasswordWarning": "Χωρίς αυτόν τον κωδικό το αντίγραφο ασφαλείας δεν ανοίγει. Δεν μπορεί να γίνει επαναφορά του κωδικού.",
+  "fileBackupPasswordWrong": "Λάθος κωδικός ή κατεστραμμένο αρχείο"
 }

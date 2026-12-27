@@ -796,7 +796,7 @@ class AppLocalizationsZh extends AppLocalizations {
   String get fileBackupCreate => '备份到文件';
 
   @override
-  String get fileBackupCreateSubtitle => '所有笔记（含归档和文件夹）保存在一个文件中（未加密）';
+  String get fileBackupCreateSubtitle => '所有笔记（含归档和文件夹）保存在一个文件中，可选择设置密码';
 
   @override
   String get fileBackupRestore => '从文件恢复';
@@ -812,4 +812,22 @@ class AppLocalizationsZh extends AppLocalizations {
 
   @override
   String get fileBackupInvalid => '此文件不是 Notizblock 备份或已损坏';
+
+  @override
+  String get fileBackupEncrypt => '使用密码加密';
+
+  @override
+  String get fileBackupPassword => '密码';
+
+  @override
+  String get fileBackupPasswordRepeat => '重复密码';
+
+  @override
+  String get fileBackupPasswordMismatch => '两次输入的密码不一致';
+
+  @override
+  String get fileBackupPasswordWarning => '没有此密码将无法打开备份，且密码无法重置。';
+
+  @override
+  String get fileBackupPasswordWrong => '密码错误或文件已损坏';
 }

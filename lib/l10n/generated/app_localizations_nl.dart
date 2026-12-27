@@ -822,7 +822,7 @@ class AppLocalizationsNl extends AppLocalizations {
 
   @override
   String get fileBackupCreateSubtitle =>
-      'Alle notities met archief en mappen in één bestand (niet versleuteld)';
+      'Alle notities met archief en mappen in één bestand, desgewenst met wachtwoord';
 
   @override
   String get fileBackupRestore => 'Terugzetten uit bestand';
@@ -839,4 +839,24 @@ class AppLocalizationsNl extends AppLocalizations {
   @override
   String get fileBackupInvalid =>
       'Dit bestand is geen Notizblock-back-up of is beschadigd';
+
+  @override
+  String get fileBackupEncrypt => 'Versleutelen met wachtwoord';
+
+  @override
+  String get fileBackupPassword => 'Wachtwoord';
+
+  @override
+  String get fileBackupPasswordRepeat => 'Wachtwoord herhalen';
+
+  @override
+  String get fileBackupPasswordMismatch => 'De wachtwoorden komen niet overeen';
+
+  @override
+  String get fileBackupPasswordWarning =>
+      'Zonder dit wachtwoord kan de back-up niet worden geopend. Het kan niet worden hersteld.';
+
+  @override
+  String get fileBackupPasswordWrong =>
+      'Onjuist wachtwoord of beschadigd bestand';
 }

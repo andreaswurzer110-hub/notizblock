@@ -821,7 +821,7 @@ class AppLocalizationsHu extends AppLocalizations {
 
   @override
   String get fileBackupCreateSubtitle =>
-      'Minden jegyzet az archívummal és a mappákkal egy fájlban (titkosítatlan)';
+      'Minden jegyzet az archívummal és a mappákkal egy fájlban, kívánságra jelszóval';
 
   @override
   String get fileBackupRestore => 'Visszaállítás fájlból';
@@ -838,4 +838,23 @@ class AppLocalizationsHu extends AppLocalizations {
   @override
   String get fileBackupInvalid =>
       'Ez a fájl nem Notizblock biztonsági mentés, vagy sérült';
+
+  @override
+  String get fileBackupEncrypt => 'Titkosítás jelszóval';
+
+  @override
+  String get fileBackupPassword => 'Jelszó';
+
+  @override
+  String get fileBackupPasswordRepeat => 'Jelszó újra';
+
+  @override
+  String get fileBackupPasswordMismatch => 'A jelszavak nem egyeznek';
+
+  @override
+  String get fileBackupPasswordWarning =>
+      'E jelszó nélkül a mentés nem nyitható meg. A jelszó nem állítható vissza.';
+
+  @override
+  String get fileBackupPasswordWrong => 'Hibás jelszó vagy sérült fájl';
 }

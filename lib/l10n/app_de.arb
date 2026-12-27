@@ -429,7 +429,7 @@
   "tabMenuOpen": "Öffnen",
   "fileBackupSection": "Sicherung ohne Google Drive",
   "fileBackupCreate": "In Datei sichern",
-  "fileBackupCreateSubtitle": "Alle Notizen samt Archiv und Ordnern in einer Datei (unverschlüsselt)",
+  "fileBackupCreateSubtitle": "Alle Notizen samt Archiv und Ordnern in einer Datei, auf Wunsch mit Passwort",
   "fileBackupRestore": "Aus Datei wiederherstellen",
   "fileBackupRestoreConfirm": "Fehlende Notizen werden ergänzt, ältere durch die Fassung aus der Datei ersetzt. Neuere Notizen bleiben, gelöscht wird nichts.",
   "fileBackupRestored": "Ergänzt: {added}, aktualisiert: {updated}, unverändert: {unchanged}",
@@ -440,5 +440,11 @@
       "unchanged": {"type": "int"}
     }
   },
-  "fileBackupInvalid": "Diese Datei ist keine Notizblock-Sicherung oder beschädigt"
+  "fileBackupInvalid": "Diese Datei ist keine Notizblock-Sicherung oder beschädigt",
+  "fileBackupEncrypt": "Mit Passwort verschlüsseln",
+  "fileBackupPassword": "Passwort",
+  "fileBackupPasswordRepeat": "Passwort wiederholen",
+  "fileBackupPasswordMismatch": "Die Passwörter stimmen nicht überein",
+  "fileBackupPasswordWarning": "Ohne dieses Passwort lässt sich die Sicherung nicht öffnen. Es kann nicht zurückgesetzt werden.",
+  "fileBackupPasswordWrong": "Falsches Passwort oder beschädigte Datei"
 }

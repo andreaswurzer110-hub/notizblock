@@ -825,7 +825,7 @@ class AppLocalizationsEl extends AppLocalizations {
 
   @override
   String get fileBackupCreateSubtitle =>
-      'Όλες οι σημειώσεις με αρχειοθήκη και φακέλους σε ένα αρχείο (χωρίς κρυπτογράφηση)';
+      'Όλες οι σημειώσεις με αρχειοθήκη και φακέλους σε ένα αρχείο, προαιρετικά με κωδικό';
 
   @override
   String get fileBackupRestore => 'Επαναφορά από αρχείο';
@@ -842,4 +842,23 @@ class AppLocalizationsEl extends AppLocalizations {
   @override
   String get fileBackupInvalid =>
       'Αυτό το αρχείο δεν είναι αντίγραφο ασφαλείας του Notizblock ή είναι κατεστραμμένο';
+
+  @override
+  String get fileBackupEncrypt => 'Κρυπτογράφηση με κωδικό';
+
+  @override
+  String get fileBackupPassword => 'Κωδικός πρόσβασης';
+
+  @override
+  String get fileBackupPasswordRepeat => 'Επανάληψη κωδικού';
+
+  @override
+  String get fileBackupPasswordMismatch => 'Οι κωδικοί δεν ταιριάζουν';
+
+  @override
+  String get fileBackupPasswordWarning =>
+      'Χωρίς αυτόν τον κωδικό το αντίγραφο ασφαλείας δεν ανοίγει. Δεν μπορεί να γίνει επαναφορά του κωδικού.';
+
+  @override
+  String get fileBackupPasswordWrong => 'Λάθος κωδικός ή κατεστραμμένο αρχείο';
 }

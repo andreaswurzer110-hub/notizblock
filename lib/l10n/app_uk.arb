@@ -244,9 +244,15 @@
   "tabMenuOpen": "Відкрити",
   "fileBackupSection": "Резервна копія без Google Диска",
   "fileBackupCreate": "Зберегти копію у файл",
-  "fileBackupCreateSubtitle": "Усі нотатки з архівом і папками в одному файлі (без шифрування)",
+  "fileBackupCreateSubtitle": "Усі нотатки з архівом і папками в одному файлі, за бажанням із паролем",
   "fileBackupRestore": "Відновити з файлу",
   "fileBackupRestoreConfirm": "Відсутні нотатки буде додано, старіші замінено версією з файлу. Новіші залишаться, нічого не видаляється.",
   "fileBackupRestored": "Додано: {added}, оновлено: {updated}, без змін: {unchanged}",
-  "fileBackupInvalid": "Цей файл не є резервною копією Notizblock або пошкоджений"
+  "fileBackupInvalid": "Цей файл не є резервною копією Notizblock або пошкоджений",
+  "fileBackupEncrypt": "Зашифрувати паролем",
+  "fileBackupPassword": "Пароль",
+  "fileBackupPasswordRepeat": "Повторіть пароль",
+  "fileBackupPasswordMismatch": "Паролі не збігаються",
+  "fileBackupPasswordWarning": "Без цього пароля резервну копію не відкрити. Відновити його неможливо.",
+  "fileBackupPasswordWrong": "Неправильний пароль або пошкоджений файл"
 }

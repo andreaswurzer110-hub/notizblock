@@ -258,9 +258,15 @@
   "tabMenuOpen": "Ouvrir",
   "fileBackupSection": "Sauvegarde sans Google Drive",
   "fileBackupCreate": "Sauvegarder dans un fichier",
-  "fileBackupCreateSubtitle": "Toutes les notes, archives et dossiers compris, dans un seul fichier (non chiffré)",
+  "fileBackupCreateSubtitle": "Toutes les notes, archives et dossiers compris, dans un seul fichier, avec mot de passe si vous le souhaitez",
   "fileBackupRestore": "Restaurer depuis un fichier",
   "fileBackupRestoreConfirm": "Les notes manquantes sont ajoutées, les plus anciennes remplacées par la version du fichier. Les plus récentes sont conservées, rien n’est supprimé.",
   "fileBackupRestored": "Ajoutées : {added}, mises à jour : {updated}, inchangées : {unchanged}",
-  "fileBackupInvalid": "Ce fichier n’est pas une sauvegarde Notizblock ou est endommagé"
+  "fileBackupInvalid": "Ce fichier n’est pas une sauvegarde Notizblock ou est endommagé",
+  "fileBackupEncrypt": "Chiffrer avec un mot de passe",
+  "fileBackupPassword": "Mot de passe",
+  "fileBackupPasswordRepeat": "Répéter le mot de passe",
+  "fileBackupPasswordMismatch": "Les mots de passe ne correspondent pas",
+  "fileBackupPasswordWarning": "Sans ce mot de passe, la sauvegarde ne peut pas être ouverte. Il ne peut pas être réinitialisé.",
+  "fileBackupPasswordWrong": "Mot de passe incorrect ou fichier endommagé"
 }

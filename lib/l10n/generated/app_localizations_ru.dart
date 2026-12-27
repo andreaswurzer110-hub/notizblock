@@ -817,7 +817,7 @@ class AppLocalizationsRu extends AppLocalizations {
 
   @override
   String get fileBackupCreateSubtitle =>
-      'Все заметки с архивом и папками в одном файле (без шифрования)';
+      'Все заметки с архивом и папками в одном файле, по желанию с паролем';
 
   @override
   String get fileBackupRestore => 'Восстановить из файла';
@@ -834,4 +834,23 @@ class AppLocalizationsRu extends AppLocalizations {
   @override
   String get fileBackupInvalid =>
       'Этот файл не является резервной копией Notizblock или повреждён';
+
+  @override
+  String get fileBackupEncrypt => 'Зашифровать паролем';
+
+  @override
+  String get fileBackupPassword => 'Пароль';
+
+  @override
+  String get fileBackupPasswordRepeat => 'Повторите пароль';
+
+  @override
+  String get fileBackupPasswordMismatch => 'Пароли не совпадают';
+
+  @override
+  String get fileBackupPasswordWarning =>
+      'Без этого пароля резервную копию не открыть. Восстановить его нельзя.';
+
+  @override
+  String get fileBackupPasswordWrong => 'Неверный пароль или повреждённый файл';
 }

@@ -818,7 +818,7 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get fileBackupCreateSubtitle =>
-      'All notes including archive and folders in one file (not encrypted)';
+      'All notes including archive and folders in one file, with a password if you like';
 
   @override
   String get fileBackupRestore => 'Restore from file';
@@ -835,4 +835,23 @@ class AppLocalizationsEn extends AppLocalizations {
   @override
   String get fileBackupInvalid =>
       'This file is not a Notizblock backup or is damaged';
+
+  @override
+  String get fileBackupEncrypt => 'Encrypt with password';
+
+  @override
+  String get fileBackupPassword => 'Password';
+
+  @override
+  String get fileBackupPasswordRepeat => 'Repeat password';
+
+  @override
+  String get fileBackupPasswordMismatch => 'The passwords do not match';
+
+  @override
+  String get fileBackupPasswordWarning =>
+      'The backup cannot be opened without this password. It cannot be reset.';
+
+  @override
+  String get fileBackupPasswordWrong => 'Wrong password or damaged file';
 }

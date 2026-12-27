@@ -244,9 +244,15 @@
   "tabMenuOpen": "Hap",
   "fileBackupSection": "Kopje rezervë pa Google Drive",
   "fileBackupCreate": "Ruaj kopjen në skedar",
-  "fileBackupCreateSubtitle": "Të gjitha shënimet me arkivin dhe dosjet në një skedar (i pakriptuar)",
+  "fileBackupCreateSubtitle": "Të gjitha shënimet me arkivin dhe dosjet në një skedar, me fjalëkalim nëse dëshiron",
   "fileBackupRestore": "Rikthe nga skedari",
   "fileBackupRestoreConfirm": "Shënimet që mungojnë shtohen, më të vjetrat zëvendësohen me versionin e skedarit. Shënimet më të reja mbeten, asgjë nuk fshihet.",
   "fileBackupRestored": "Shtuar: {added}, përditësuar: {updated}, pa ndryshim: {unchanged}",
-  "fileBackupInvalid": "Ky skedar nuk është kopje rezervë e Notizblock ose është i dëmtuar"
+  "fileBackupInvalid": "Ky skedar nuk është kopje rezervë e Notizblock ose është i dëmtuar",
+  "fileBackupEncrypt": "Kripto me fjalëkalim",
+  "fileBackupPassword": "Fjalëkalimi",
+  "fileBackupPasswordRepeat": "Përsërit fjalëkalimin",
+  "fileBackupPasswordMismatch": "Fjalëkalimet nuk përputhen",
+  "fileBackupPasswordWarning": "Pa këtë fjalëkalim kopja rezervë nuk mund të hapet. Ai nuk mund të rivendoset.",
+  "fileBackupPasswordWrong": "Fjalëkalim i gabuar ose skedar i dëmtuar"
 }

@@ -819,7 +819,7 @@ class AppLocalizationsRo extends AppLocalizations {
 
   @override
   String get fileBackupCreateSubtitle =>
-      'Toate notițele, cu arhivă și dosare, într-un singur fișier (necriptat)';
+      'Toate notițele, cu arhivă și dosare, într-un singur fișier, opțional cu parolă';
 
   @override
   String get fileBackupRestore => 'Restaurează din fișier';
@@ -836,4 +836,23 @@ class AppLocalizationsRo extends AppLocalizations {
   @override
   String get fileBackupInvalid =>
       'Acest fișier nu este o copie de rezervă Notizblock sau este deteriorat';
+
+  @override
+  String get fileBackupEncrypt => 'Criptează cu parolă';
+
+  @override
+  String get fileBackupPassword => 'Parolă';
+
+  @override
+  String get fileBackupPasswordRepeat => 'Repetă parola';
+
+  @override
+  String get fileBackupPasswordMismatch => 'Parolele nu se potrivesc';
+
+  @override
+  String get fileBackupPasswordWarning =>
+      'Fără această parolă, copia de rezervă nu poate fi deschisă. Parola nu poate fi resetată.';
+
+  @override
+  String get fileBackupPasswordWrong => 'Parolă greșită sau fișier deteriorat';
 }

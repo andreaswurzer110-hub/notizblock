@@ -244,9 +244,15 @@
   "tabMenuOpen": "Aç",
   "fileBackupSection": "Google Drive olmadan yedekleme",
   "fileBackupCreate": "Dosyaya yedekle",
-  "fileBackupCreateSubtitle": "Arşiv ve klasörler dahil tüm notlar tek dosyada (şifrelenmemiş)",
+  "fileBackupCreateSubtitle": "Arşiv ve klasörler dahil tüm notlar tek dosyada, istersen parolayla",
   "fileBackupRestore": "Dosyadan geri yükle",
   "fileBackupRestoreConfirm": "Eksik notlar eklenir, eskiler dosyadaki sürümle değiştirilir. Daha yeni notlar kalır, hiçbir şey silinmez.",
   "fileBackupRestored": "Eklenen: {added}, güncellenen: {updated}, değişmeyen: {unchanged}",
-  "fileBackupInvalid": "Bu dosya bir Notizblock yedeği değil veya bozuk"
+  "fileBackupInvalid": "Bu dosya bir Notizblock yedeği değil veya bozuk",
+  "fileBackupEncrypt": "Parolayla şifrele",
+  "fileBackupPassword": "Parola",
+  "fileBackupPasswordRepeat": "Parolayı tekrarla",
+  "fileBackupPasswordMismatch": "Parolalar eşleşmiyor",
+  "fileBackupPasswordWarning": "Bu parola olmadan yedek açılamaz. Parola sıfırlanamaz.",
+  "fileBackupPasswordWrong": "Yanlış parola veya bozuk dosya"
 }

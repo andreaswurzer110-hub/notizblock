@@ -802,7 +802,7 @@ class AppLocalizationsJa extends AppLocalizations {
 
   @override
   String get fileBackupCreateSubtitle =>
-      'アーカイブとフォルダを含むすべてのメモを1つのファイルに保存（暗号化なし）';
+      'アーカイブとフォルダを含むすべてのメモを1つのファイルに保存（パスワード設定可）';
 
   @override
   String get fileBackupRestore => 'ファイルから復元';
@@ -818,4 +818,23 @@ class AppLocalizationsJa extends AppLocalizations {
 
   @override
   String get fileBackupInvalid => 'このファイルは Notizblock のバックアップではないか、破損しています';
+
+  @override
+  String get fileBackupEncrypt => 'パスワードで暗号化';
+
+  @override
+  String get fileBackupPassword => 'パスワード';
+
+  @override
+  String get fileBackupPasswordRepeat => 'パスワードを再入力';
+
+  @override
+  String get fileBackupPasswordMismatch => 'パスワードが一致しません';
+
+  @override
+  String get fileBackupPasswordWarning =>
+      'このパスワードがないとバックアップを開けません。パスワードの再設定はできません。';
+
+  @override
+  String get fileBackupPasswordWrong => 'パスワードが違うか、ファイルが破損しています';
 }
