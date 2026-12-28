@@ -5,10 +5,13 @@ import '../models/autopool.dart';
 import '../models/note.dart';
 import '../models/shopping_list.dart';
 import '../providers/notes_provider.dart';
+import '../services/database_service.dart';
 import '../services/google_drive_service.dart';
 import 'package:notizblock/l10n/generated/app_localizations.dart';
 import '../utils/date_display.dart';
 import '../utils/steuerzeichen.dart';
+import '../utils/version_compare.dart';
+import 'version_diff_view.dart';
 
 /// Versionsverlauf einer Notiz: die in Google Drive liegenden früheren Stände
 /// ansehen und bei Bedarf wiederherstellen.
@@ -16,7 +19,11 @@ import '../utils/steuerzeichen.dart';
 /// Die Snapshots schreibt der Sync ohnehin bei jedem Hochladen (`history/`,
 /// die neuesten 30 je Notiz). Sichtbar gemacht sind sie vor allem für den Fall,
 /// dass zwei Geräte dieselbe Notiz geändert haben: dabei gewinnt die neuere
-/// Fassung, die andere ist hier zu finden.
+/// Fassung, die andere ist hier zu finden. Die Liste kennzeichnet deshalb den
+/// aktuell angezeigten Stand, überschriebene Fassungen und den letzten
+/// gemeinsamen Stand davor ([markVersions]); eine geöffnete Version zeigt die
+/// Unterschiede zur aktuellen Notiz.
+///
 /// [onRestore] wird gebraucht, wenn kein [NotesProvider] verfügbar ist – etwa
 /// im Sticky-Fenster, das ein eigener Prozess ohne Provider ist. Dort schreibt
 /// der Aufrufer den Stand selbst (über den DatabaseService) und aktualisiert
@@ -58,12 +65,56 @@ class _VersionList extends StatefulWidget {
 }
 
 class _VersionListState extends State<_VersionList> {
-  late Future<List<NoteVersion>> _future;
+  late Future<_History> _future;
+
+  /// So viele der neuesten Stände werden höchstens geladen, um den aktuellen
+  /// zu finden (nur bei Snapshots vor 1.46.0 nötig).
+  static const int _maxLookups = 5;
 
   @override
   void initState() {
     super.initState();
-    _future = GoogleDriveService.instance.getNoteVersions(widget.note.id);
+    _future = _load();
+  }
+
+  /// Der Stand, den die Notiz jetzt hat. Kommt während der Anzeige ein Abgleich
+  /// dazwischen, kennt ihn der Provider; das Sticky-Fenster hat keinen.
+  Note get _current =>
+      (widget.onRestore == null
+          ? context.read<NotesProvider?>()?.getNoteById(widget.note.id)
+          : null) ??
+      widget.note;
+
+  Future<_History> _load() async {
+    final current = _current;
+    final id = current.modifiedAt.toIso8601String();
+    final drive = GoogleDriveService.instance;
+    final versions = await drive.getNoteVersions(current.id);
+
+    // Snapshots vor 1.46.0 nennen ihre Fassung nur im Inhalt. Der aktuelle
+    // Stand ist fast immer einer der neuesten – nur dort nachsehen.
+    for (var i = 0; i < versions.length && i < _maxLookups; i++) {
+      if (versions.any((v) => v.version == id)) break;
+      if (versions[i].version != null) continue;
+      final note = await drive.loadNoteVersion(versions[i].fileId);
+      if (note == null) continue;
+      versions[i] = versions[i].withVersion(note.modifiedAt.toIso8601String());
+    }
+
+    // Noch nicht hochgeladen: Worauf der Stand aufsetzt, weiß die Datenbank.
+    String? base;
+    if (!versions.any((v) => v.version == id)) {
+      try {
+        base = await DatabaseService.instance.getSyncBase(current.id);
+      } catch (e) {
+        debugPrint('Basis für den Versionsverlauf nicht lesbar: $e');
+      }
+    }
+    return _History(
+      versions,
+      markVersions(versions, current: id, currentBase: base),
+      current,
+    );
   }
 
   String _formatDate(DateTime d) =>
@@ -108,7 +159,7 @@ class _VersionListState extends State<_VersionList> {
             ),
             const Divider(height: 1),
             Flexible(
-              child: FutureBuilder<List<NoteVersion>>(
+              child: FutureBuilder<_History>(
                 future: _future,
                 builder: (ctx, snapshot) {
                   if (snapshot.connectionState != ConnectionState.done) {
@@ -124,7 +175,9 @@ class _VersionListState extends State<_VersionList> {
                           style: TextStyle(color: theme.hintColor)),
                     );
                   }
-                  final versions = snapshot.data ?? const <NoteVersion>[];
+                  final history = snapshot.data!;
+                  final versions = history.versions;
+                  final marks = history.marks;
                   if (versions.isEmpty) {
                     return Padding(
                       padding: const EdgeInsets.all(32),
@@ -132,10 +185,25 @@ class _VersionListState extends State<_VersionList> {
                           style: TextStyle(color: theme.hintColor)),
                     );
                   }
+                  // Steht der aktuelle Stand noch nicht im Verlauf (gerade erst
+                  // geändert), bekommt er eine eigene Zeile obenauf.
+                  final extra = marks.current == null ? 1 : 0;
                   return ListView.builder(
                     shrinkWrap: true,
-                    itemCount: versions.length,
-                    itemBuilder: (ctx, i) {
+                    itemCount: versions.length + extra,
+                    itemBuilder: (ctx, index) {
+                      if (index < extra) {
+                        final title = history.current.title.trim();
+                        return ListTile(
+                          leading: const Icon(Icons.edit_note),
+                          title: Text(_formatDate(history.current.modifiedAt)),
+                          subtitle: _subtitle(
+                            [if (title.isNotEmpty) title],
+                            [_currentLabel(theme, l10n)],
+                          ),
+                        );
+                      }
+                      final i = index - extra;
                       final v = versions[i];
                       // Untertitel: von welchem Gerät der Stand stammt (bei
                       // Konflikten die entscheidende Information) + Titel.
@@ -149,14 +217,25 @@ class _VersionListState extends State<_VersionList> {
                             ? Icons.delete_outline
                             : Icons.schedule),
                         title: Text(_formatDate(v.savedAt)),
-                        subtitle: details.isEmpty
-                            ? null
-                            : Text(
-                                details.join(' · '),
-                                maxLines: 1,
-                                overflow: TextOverflow.ellipsis,
-                              ),
-                        onTap: () => _openVersion(v),
+                        subtitle: _subtitle(details, [
+                          if (i == marks.current) _currentLabel(theme, l10n),
+                          if (marks.diverged.contains(i))
+                            _MarkLabel(
+                              icon: Icons.call_split,
+                              text: l10n.versionDiverged,
+                              color: theme.colorScheme.errorContainer,
+                              onColor: theme.colorScheme.onErrorContainer,
+                            ),
+                          if (marks.common.contains(i))
+                            _MarkLabel(
+                              icon: Icons.device_hub,
+                              text: l10n.versionCommon,
+                              color: theme.colorScheme.surfaceContainerHighest,
+                              onColor: theme.colorScheme.onSurfaceVariant,
+                            ),
+                        ]),
+                        onTap: () =>
+                            _openVersion(v, isCurrent: i == marks.current),
                       );
                     },
                   );
@@ -169,8 +248,39 @@ class _VersionListState extends State<_VersionList> {
     );
   }
 
+  Widget _currentLabel(ThemeData theme, AppLocalizations l10n) => _MarkLabel(
+        icon: Icons.visibility_outlined,
+        text: l10n.versionCurrent,
+        color: theme.colorScheme.primaryContainer,
+        onColor: theme.colorScheme.onPrimaryContainer,
+      );
+
+  /// Gerät/Titel in einer Zeile, darunter die Kennzeichnungen.
+  Widget? _subtitle(List<String> details, List<Widget> labels) {
+    if (details.isEmpty && labels.isEmpty) return null;
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: [
+        if (details.isNotEmpty)
+          Text(
+            details.join(' · '),
+            maxLines: 1,
+            overflow: TextOverflow.ellipsis,
+          ),
+        if (labels.isNotEmpty)
+          Padding(
+            padding: const EdgeInsets.only(top: 4),
+            child: Wrap(spacing: 6, runSpacing: 4, children: labels),
+          ),
+      ],
+    );
+  }
+
   /// Einen Stand laden und anzeigen; von dort aus wiederherstellbar.
-  Future<void> _openVersion(NoteVersion version) async {
+  /// [isCurrent]: Die Notiz zeigt genau diesen Stand, es gibt nichts
+  /// wiederherzustellen.
+  Future<void> _openVersion(NoteVersion version,
+      {bool isCurrent = false}) async {
     final l10n = AppLocalizations.of(context)!;
     final messenger = ScaffoldMessenger.of(context);
     final note = await GoogleDriveService.instance.loadNoteVersion(version.fileId);
@@ -182,6 +292,7 @@ class _VersionListState extends State<_VersionList> {
       ));
       return;
     }
+    final current = _current;
 
     final restore = await showDialog<bool>(
       context: context,
@@ -190,29 +301,22 @@ class _VersionListState extends State<_VersionList> {
         title: Text(_formatDate(version.savedAt)),
         content: SizedBox(
           width: 420,
-          child: SingleChildScrollView(
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              mainAxisSize: MainAxisSize.min,
-              children: [
-                if (note.title.trim().isNotEmpty) ...[
-                  Text(note.title,
-                      style: const TextStyle(fontWeight: FontWeight.bold)),
-                  const SizedBox(height: 8),
-                ],
-                Text(anzeigeText(_previewOf(note))),
-              ],
-            ),
+          child: VersionDiffView(
+            versionTitle: note.title,
+            versionText: anzeigeText(_previewOf(note)),
+            currentTitle: current.title,
+            currentText: anzeigeText(_previewOf(current)),
           ),
         ),
         actions: [
           TextButton(
               onPressed: () => Navigator.pop(ctx, false),
               child: Text(l10n.close)),
-          FilledButton(
-            onPressed: () => Navigator.pop(ctx, true),
-            child: Text(l10n.versionRestore),
-          ),
+          if (!isCurrent)
+            FilledButton(
+              onPressed: () => Navigator.pop(ctx, true),
+              child: Text(l10n.versionRestore),
+            ),
         ],
       ),
     );
@@ -271,4 +375,46 @@ class _VersionListState extends State<_VersionList> {
     }
     return note.content;
   }
+}
+
+class _History {
+  final List<NoteVersion> versions;
+  final VersionMarks marks;
+  final Note current;
+  const _History(this.versions, this.marks, this.current);
+}
+
+/// Kleine farbige Kennzeichnung an einem Stand. Bricht bei großer Schrift um,
+/// statt den Text zu kürzen.
+class _MarkLabel extends StatelessWidget {
+  final IconData icon;
+  final String text;
+  final Color color;
+  final Color onColor;
+
+  const _MarkLabel({
+    required this.icon,
+    required this.text,
+    required this.color,
+    required this.onColor,
+  });
+
+  @override
+  Widget build(BuildContext context) => Container(
+        padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 2),
+        decoration: BoxDecoration(
+          color: color,
+          borderRadius: BorderRadius.circular(8),
+        ),
+        child: Row(
+          mainAxisSize: MainAxisSize.min,
+          children: [
+            Icon(icon, size: 14, color: onColor),
+            const SizedBox(width: 4),
+            Flexible(
+              child: Text(text, style: TextStyle(fontSize: 12, color: onColor)),
+            ),
+          ],
+        ),
+      );
 }

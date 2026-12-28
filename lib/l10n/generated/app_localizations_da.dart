@@ -665,6 +665,24 @@ class AppLocalizationsDa extends AppLocalizations {
   String get versionDeletedMarker => 'slettet';
 
   @override
+  String get versionCurrent => 'Vises nu';
+
+  @override
+  String get versionDiverged => 'Afvigende version';
+
+  @override
+  String get versionCommon => 'Seneste fælles version';
+
+  @override
+  String get versionOnlyHere => 'Kun i denne version';
+
+  @override
+  String get versionOnlyCurrent => 'Kun i den aktuelle note';
+
+  @override
+  String get versionSameText => 'Samme tekst som i den aktuelle note';
+
+  @override
   String get versionRestore => 'Gendan';
 
   @override

@@ -666,6 +666,24 @@ class AppLocalizationsUk extends AppLocalizations {
   String get versionDeletedMarker => 'видалена';
 
   @override
+  String get versionCurrent => 'Показано зараз';
+
+  @override
+  String get versionDiverged => 'Версія з розбіжностями';
+
+  @override
+  String get versionCommon => 'Остання спільна версія';
+
+  @override
+  String get versionOnlyHere => 'Лише в цій версії';
+
+  @override
+  String get versionOnlyCurrent => 'Лише в поточній нотатці';
+
+  @override
+  String get versionSameText => 'Той самий текст, що й у поточній нотатці';
+
+  @override
   String get versionRestore => 'Відновити';
 
   @override

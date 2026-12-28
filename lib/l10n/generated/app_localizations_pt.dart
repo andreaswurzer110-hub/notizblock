@@ -669,6 +669,24 @@ class AppLocalizationsPt extends AppLocalizations {
   String get versionDeletedMarker => 'excluída';
 
   @override
+  String get versionCurrent => 'Exibida agora';
+
+  @override
+  String get versionDiverged => 'Versão divergente';
+
+  @override
+  String get versionCommon => 'Última versão em comum';
+
+  @override
+  String get versionOnlyHere => 'Só nesta versão';
+
+  @override
+  String get versionOnlyCurrent => 'Só na nota atual';
+
+  @override
+  String get versionSameText => 'Mesmo texto da nota atual';
+
+  @override
   String get versionRestore => 'Restaurar';
 
   @override

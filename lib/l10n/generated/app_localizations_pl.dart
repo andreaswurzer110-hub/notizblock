@@ -668,6 +668,24 @@ class AppLocalizationsPl extends AppLocalizations {
   String get versionDeletedMarker => 'usunięta';
 
   @override
+  String get versionCurrent => 'Obecnie wyświetlana';
+
+  @override
+  String get versionDiverged => 'Wersja rozbieżna';
+
+  @override
+  String get versionCommon => 'Ostatnia wspólna wersja';
+
+  @override
+  String get versionOnlyHere => 'Tylko w tej wersji';
+
+  @override
+  String get versionOnlyCurrent => 'Tylko w bieżącej notatce';
+
+  @override
+  String get versionSameText => 'Ten sam tekst co w bieżącej notatce';
+
+  @override
   String get versionRestore => 'Przywróć';
 
   @override

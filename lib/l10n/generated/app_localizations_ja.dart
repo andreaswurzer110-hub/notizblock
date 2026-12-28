@@ -656,6 +656,24 @@ class AppLocalizationsJa extends AppLocalizations {
   String get versionDeletedMarker => '削除済み';
 
   @override
+  String get versionCurrent => '現在表示中';
+
+  @override
+  String get versionDiverged => '内容が分かれたバージョン';
+
+  @override
+  String get versionCommon => '最後の共通バージョン';
+
+  @override
+  String get versionOnlyHere => 'このバージョンのみ';
+
+  @override
+  String get versionOnlyCurrent => '現在のメモのみ';
+
+  @override
+  String get versionSameText => '現在のメモと同じ内容';
+
+  @override
   String get versionRestore => '復元';
 
   @override

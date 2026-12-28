@@ -669,6 +669,24 @@ class AppLocalizationsHu extends AppLocalizations {
   String get versionDeletedMarker => 'törölve';
 
   @override
+  String get versionCurrent => 'Jelenleg látható';
+
+  @override
+  String get versionDiverged => 'Eltérő verzió';
+
+  @override
+  String get versionCommon => 'Utolsó közös verzió';
+
+  @override
+  String get versionOnlyHere => 'Csak ebben a verzióban';
+
+  @override
+  String get versionOnlyCurrent => 'Csak a jelenlegi jegyzetben';
+
+  @override
+  String get versionSameText => 'A szöveg megegyezik a jelenlegi jegyzettel';
+
+  @override
   String get versionRestore => 'Visszaállítás';
 
   @override

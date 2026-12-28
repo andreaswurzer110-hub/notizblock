@@ -668,6 +668,24 @@ class AppLocalizationsRo extends AppLocalizations {
   String get versionDeletedMarker => 'ștearsă';
 
   @override
+  String get versionCurrent => 'Afișată acum';
+
+  @override
+  String get versionDiverged => 'Versiune divergentă';
+
+  @override
+  String get versionCommon => 'Ultima versiune comună';
+
+  @override
+  String get versionOnlyHere => 'Doar în această versiune';
+
+  @override
+  String get versionOnlyCurrent => 'Doar în notița actuală';
+
+  @override
+  String get versionSameText => 'Același text ca în notița actuală';
+
+  @override
   String get versionRestore => 'Restaurează';
 
   @override

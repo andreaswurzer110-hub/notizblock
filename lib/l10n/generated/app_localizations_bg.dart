@@ -670,6 +670,24 @@ class AppLocalizationsBg extends AppLocalizations {
   String get versionDeletedMarker => 'изтрита';
 
   @override
+  String get versionCurrent => 'Показва се сега';
+
+  @override
+  String get versionDiverged => 'Различаваща се версия';
+
+  @override
+  String get versionCommon => 'Последна обща версия';
+
+  @override
+  String get versionOnlyHere => 'Само в тази версия';
+
+  @override
+  String get versionOnlyCurrent => 'Само в текущата бележка';
+
+  @override
+  String get versionSameText => 'Същият текст като в текущата бележка';
+
+  @override
   String get versionRestore => 'Възстановяване';
 
   @override

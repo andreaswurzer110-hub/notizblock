@@ -663,6 +663,24 @@ class AppLocalizationsAr extends AppLocalizations {
   String get versionDeletedMarker => 'محذوفة';
 
   @override
+  String get versionCurrent => 'المعروض حاليًا';
+
+  @override
+  String get versionDiverged => 'إصدار مختلف';
+
+  @override
+  String get versionCommon => 'آخر إصدار مشترك';
+
+  @override
+  String get versionOnlyHere => 'في هذا الإصدار فقط';
+
+  @override
+  String get versionOnlyCurrent => 'في الملاحظة الحالية فقط';
+
+  @override
+  String get versionSameText => 'النص نفسه كما في الملاحظة الحالية';
+
+  @override
   String get versionRestore => 'استعادة';
 
   @override

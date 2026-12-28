@@ -668,6 +668,24 @@ class AppLocalizationsEs extends AppLocalizations {
   String get versionDeletedMarker => 'eliminada';
 
   @override
+  String get versionCurrent => 'Se muestra ahora';
+
+  @override
+  String get versionDiverged => 'Versión divergente';
+
+  @override
+  String get versionCommon => 'Última versión común';
+
+  @override
+  String get versionOnlyHere => 'Solo en esta versión';
+
+  @override
+  String get versionOnlyCurrent => 'Solo en la nota actual';
+
+  @override
+  String get versionSameText => 'Mismo texto que en la nota actual';
+
+  @override
   String get versionRestore => 'Restaurar';
 
   @override

@@ -667,6 +667,24 @@ class AppLocalizationsRu extends AppLocalizations {
   String get versionDeletedMarker => 'удалена';
 
   @override
+  String get versionCurrent => 'Показана сейчас';
+
+  @override
+  String get versionDiverged => 'Расходящаяся версия';
+
+  @override
+  String get versionCommon => 'Последняя общая версия';
+
+  @override
+  String get versionOnlyHere => 'Только в этой версии';
+
+  @override
+  String get versionOnlyCurrent => 'Только в текущей заметке';
+
+  @override
+  String get versionSameText => 'Тот же текст, что в текущей заметке';
+
+  @override
   String get versionRestore => 'Восстановить';
 
   @override

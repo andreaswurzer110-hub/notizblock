@@ -668,6 +668,24 @@ class AppLocalizationsSr extends AppLocalizations {
   String get versionDeletedMarker => 'избрисано';
 
   @override
+  String get versionCurrent => 'Тренутно приказано';
+
+  @override
+  String get versionDiverged => 'Верзија која одступа';
+
+  @override
+  String get versionCommon => 'Последња заједничка верзија';
+
+  @override
+  String get versionOnlyHere => 'Само у овој верзији';
+
+  @override
+  String get versionOnlyCurrent => 'Само у тренутној белешци';
+
+  @override
+  String get versionSameText => 'Исти текст као у тренутној белешци';
+
+  @override
   String get versionRestore => 'Врати';
 
   @override
@@ -1521,6 +1539,24 @@ class AppLocalizationsSrLatn extends AppLocalizationsSr {
 
   @override
   String get versionDeletedMarker => 'izbrisano';
+
+  @override
+  String get versionCurrent => 'Trenutno prikazano';
+
+  @override
+  String get versionDiverged => 'Verzija koja odstupa';
+
+  @override
+  String get versionCommon => 'Poslednja zajednička verzija';
+
+  @override
+  String get versionOnlyHere => 'Samo u ovoj verziji';
+
+  @override
+  String get versionOnlyCurrent => 'Samo u trenutnoj belešci';
+
+  @override
+  String get versionSameText => 'Isti tekst kao u trenutnoj belešci';
 
   @override
   String get versionRestore => 'Vrati';

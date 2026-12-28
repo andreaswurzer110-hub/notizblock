@@ -668,6 +668,24 @@ class AppLocalizationsHr extends AppLocalizations {
   String get versionDeletedMarker => 'izbrisano';
 
   @override
+  String get versionCurrent => 'Trenutačno prikazano';
+
+  @override
+  String get versionDiverged => 'Verzija koja odstupa';
+
+  @override
+  String get versionCommon => 'Zadnja zajednička verzija';
+
+  @override
+  String get versionOnlyHere => 'Samo u ovoj verziji';
+
+  @override
+  String get versionOnlyCurrent => 'Samo u trenutačnoj bilješci';
+
+  @override
+  String get versionSameText => 'Isti tekst kao u trenutačnoj bilješci';
+
+  @override
   String get versionRestore => 'Vrati';
 
   @override

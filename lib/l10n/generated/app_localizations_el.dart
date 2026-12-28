@@ -674,6 +674,24 @@ class AppLocalizationsEl extends AppLocalizations {
   String get versionDeletedMarker => 'διαγράφηκε';
 
   @override
+  String get versionCurrent => 'Εμφανίζεται τώρα';
+
+  @override
+  String get versionDiverged => 'Έκδοση που αποκλίνει';
+
+  @override
+  String get versionCommon => 'Τελευταία κοινή έκδοση';
+
+  @override
+  String get versionOnlyHere => 'Μόνο σε αυτή την έκδοση';
+
+  @override
+  String get versionOnlyCurrent => 'Μόνο στην τρέχουσα σημείωση';
+
+  @override
+  String get versionSameText => 'Ίδιο κείμενο με την τρέχουσα σημείωση';
+
+  @override
   String get versionRestore => 'Επαναφορά';
 
   @override

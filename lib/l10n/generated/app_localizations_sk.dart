@@ -668,6 +668,24 @@ class AppLocalizationsSk extends AppLocalizations {
   String get versionDeletedMarker => 'odstránené';
 
   @override
+  String get versionCurrent => 'Práve zobrazené';
+
+  @override
+  String get versionDiverged => 'Odlišná verzia';
+
+  @override
+  String get versionCommon => 'Posledná spoločná verzia';
+
+  @override
+  String get versionOnlyHere => 'Iba v tejto verzii';
+
+  @override
+  String get versionOnlyCurrent => 'Iba v aktuálnej poznámke';
+
+  @override
+  String get versionSameText => 'Rovnaký text ako v aktuálnej poznámke';
+
+  @override
   String get versionRestore => 'Obnoviť';
 
   @override

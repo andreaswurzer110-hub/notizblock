@@ -668,6 +668,24 @@ class AppLocalizationsSq extends AppLocalizations {
   String get versionDeletedMarker => 'fshirë';
 
   @override
+  String get versionCurrent => 'Shfaqet tani';
+
+  @override
+  String get versionDiverged => 'Version i ndryshëm';
+
+  @override
+  String get versionCommon => 'Versioni i fundit i përbashkët';
+
+  @override
+  String get versionOnlyHere => 'Vetëm në këtë version';
+
+  @override
+  String get versionOnlyCurrent => 'Vetëm në shënimin aktual';
+
+  @override
+  String get versionSameText => 'I njëjti tekst si në shënimin aktual';
+
+  @override
   String get versionRestore => 'Rikthe';
 
   @override

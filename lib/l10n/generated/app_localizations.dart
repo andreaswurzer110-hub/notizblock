@@ -1339,6 +1339,42 @@ abstract class AppLocalizations {
   /// **'gelöscht'**
   String get versionDeletedMarker;
 
+  /// No description provided for @versionCurrent.
+  ///
+  /// In de, this message translates to:
+  /// **'Aktuell angezeigt'**
+  String get versionCurrent;
+
+  /// No description provided for @versionDiverged.
+  ///
+  /// In de, this message translates to:
+  /// **'Abweichende Fassung'**
+  String get versionDiverged;
+
+  /// No description provided for @versionCommon.
+  ///
+  /// In de, this message translates to:
+  /// **'Letzter gemeinsamer Stand'**
+  String get versionCommon;
+
+  /// No description provided for @versionOnlyHere.
+  ///
+  /// In de, this message translates to:
+  /// **'Nur in dieser Version'**
+  String get versionOnlyHere;
+
+  /// No description provided for @versionOnlyCurrent.
+  ///
+  /// In de, this message translates to:
+  /// **'Nur in der aktuellen Notiz'**
+  String get versionOnlyCurrent;
+
+  /// No description provided for @versionSameText.
+  ///
+  /// In de, this message translates to:
+  /// **'Gleicher Text wie in der aktuellen Notiz'**
+  String get versionSameText;
+
   /// No description provided for @versionRestore.
   ///
   /// In de, this message translates to:

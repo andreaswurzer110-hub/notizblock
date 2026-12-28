@@ -84,6 +84,9 @@ class GoogleDriveService {
   /// selbst – `Note.fromJson` ignoriert es, ältere App-Versionen ebenso.
   static const String _basedOnKey = 'basedOn';
 
+  /// Eigenschaft an Historien-Dateien: `modifiedAt` der gesicherten Fassung.
+  static const String _versionKey = 'version';
+
   /// Zusatzfeld in `notes/<id>.json`: welches Gerät diese Fassung geschrieben
   /// hat ([DeviceInfoService.describe], dieselbe Bezeichnung wie im
   /// Versionsverlauf). Dient allein der Konflikt-Erkennung: Eine Datei, die
@@ -798,7 +801,8 @@ class GoogleDriveService {
             // Vor dem Überschreiben die LOKALE Fassung in die Historie retten –
             // sie wurde nie hochgeladen und wäre sonst endgültig weg.
             if (isConflict) {
-              await _writeHistorySnapshot(historyFolderId, local);
+              await _writeHistorySnapshot(historyFolderId, local,
+                  basedOn: base);
             }
             await DatabaseService.instance.insertOrUpdateNotes([note]);
             // Ab jetzt ist DIESE Fassung unser gemeinsamer Stand mit Drive.
@@ -882,7 +886,7 @@ class GoogleDriveService {
         // Historie ist Beiwerk: ein Fehler hier darf den Sync NICHT abbrechen
         // (sonst bliebe u.a. der Zeitstempel-Wasserstand am Ende ungeschrieben).
         try {
-          await _writeHistorySnapshot(historyFolderId, note);
+          await _writeHistorySnapshot(historyFolderId, note, basedOn: basedOn);
         } catch (e) {
           debugPrint('Historie-Schnappschuss fehlgeschlagen: $e');
         }
@@ -1266,7 +1270,7 @@ class GoogleDriveService {
       final res = await _driveApi!.files.list(
         q: query,
         spaces: 'drive',
-        $fields: 'nextPageToken, files(id,name,modifiedTime)',
+        $fields: 'nextPageToken, files(id,name,modifiedTime,properties)',
         pageSize: 1000,
         pageToken: pageToken,
       );
@@ -1332,13 +1336,14 @@ class GoogleDriveService {
   }
 
   // Datei nur anlegen (für eindeutig benannte Historie-Snapshots).
-  Future<void> _createFile(
-      String folderId, String name, String content) async {
+  Future<void> _createFile(String folderId, String name, String content,
+      {Map<String, String>? properties}) async {
     final bytes = utf8.encode(content);
     await _driveApi!.files.create(
       drive.File()
         ..name = name
-        ..parents = [folderId],
+        ..parents = [folderId]
+        ..properties = properties,
       uploadMedia: drive.Media(Stream.value(bytes), bytes.length),
       $fields: 'id',
     );
@@ -1522,8 +1527,12 @@ class GoogleDriveService {
     return parent.isBefore(ours);
   }
 
+  /// [basedOn]: Fassung, auf der [note] aufsetzt. Steht mit der eigenen Fassung
+  /// als Drive-Eigenschaft an der Datei (seit 1.46.0), damit der Versionsverlauf
+  /// ohne Herunterladen zeigen kann, welcher Stand gerade angezeigt wird und wo
+  /// zwei Geräte auseinandergelaufen sind (siehe `markVersions`).
   Future<void> _writeHistorySnapshot(String historyFolderId, Note note,
-      {bool deleted = false}) async {
+      {bool deleted = false, String? basedOn}) async {
     // Dateiname: <id>__<zeitstempel>__<titel>__<gerät>[__geloescht].json
     // (id vorne = leicht gruppierbar; das Gerät steht seit 1.30.1 dabei, damit
     // im Versionsverlauf erkennbar ist, von welchem Gerät ein Stand kommt.
@@ -1533,7 +1542,16 @@ class GoogleDriveService {
     final device = _sanitizeTitle(await DeviceInfoService.describe());
     final marker = deleted ? '__geloescht' : '';
     final name = '${note.id}__${ts}__${safeTitle}__$device$marker.json';
-    await _createFile(historyFolderId, name, jsonEncode(note.toJson()));
+    final own = note.modifiedAt.toIso8601String();
+    // `properties` statt `appProperties`: Letztere sieht nur derselbe
+    // OAuth-Client, Handy und PC haben aber verschiedene.
+    await _createFile(historyFolderId, name, jsonEncode(note.toJson()),
+        properties: {
+          _versionKey: own,
+          // Zeigt die Basis auf sich selbst (schon hochgeladene Fassung wird vor
+          // dem Überschreiben nochmals gesichert), sagt sie nichts aus.
+          if (basedOn != null && basedOn != own) _basedOnKey: basedOn,
+        });
   }
 
   String _sanitizeTitle(String title) {
@@ -1618,6 +1636,8 @@ class GoogleDriveService {
         name,
         fileId: f.id!,
         fallbackTime: f.modifiedTime,
+        version: f.properties?[_versionKey],
+        basedOn: f.properties?[_basedOnKey],
       ));
     }
     versions.sort((a, b) => b.savedAt.compareTo(a.savedAt));
@@ -1734,6 +1754,11 @@ class NoteVersion {
   final String device;
   /// Snapshot einer gelöschten Notiz.
   final bool deleted;
+  /// `modifiedAt` der gesicherten Fassung (ISO) – identifiziert sie eindeutig.
+  /// `null` bei Snapshots aus Versionen vor 1.46.0.
+  final String? version;
+  /// Fassung, auf der diese aufsetzt (`null` = unbekannt).
+  final String? basedOn;
 
   NoteVersion({
     required this.fileId,
@@ -1741,7 +1766,19 @@ class NoteVersion {
     required this.title,
     this.device = '',
     this.deleted = false,
+    this.version,
+    this.basedOn,
   });
+
+  NoteVersion withVersion(String version) => NoteVersion(
+        fileId: fileId,
+        savedAt: savedAt,
+        title: title,
+        device: device,
+        deleted: deleted,
+        version: version,
+        basedOn: basedOn,
+      );
 
   /// Aus dem Dateinamen der Historie lesen:
   /// `<id>__<zeitstempel>__<titel>[__<gerät>][__geloescht].json`.
@@ -1758,6 +1795,8 @@ class NoteVersion {
     String name, {
     required String fileId,
     DateTime? fallbackTime,
+    String? version,
+    String? basedOn,
   }) {
     final parts = name.replaceAll('.json', '').split('__');
     DateTime? saved;
@@ -1780,6 +1819,8 @@ class NoteVersion {
       title: title,
       device: device,
       deleted: parts.contains('geloescht'),
+      version: version,
+      basedOn: basedOn,
     );
   }
 }

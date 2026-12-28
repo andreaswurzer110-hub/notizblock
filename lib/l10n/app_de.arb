@@ -356,6 +356,12 @@
   "versionHistoryEmpty": "Noch keine früheren Versionen vorhanden",
   "versionHistoryFailed": "Verlauf konnte nicht geladen werden",
   "versionDeletedMarker": "gelöscht",
+  "versionCurrent": "Aktuell angezeigt",
+  "versionDiverged": "Abweichende Fassung",
+  "versionCommon": "Letzter gemeinsamer Stand",
+  "versionOnlyHere": "Nur in dieser Version",
+  "versionOnlyCurrent": "Nur in der aktuellen Notiz",
+  "versionSameText": "Gleicher Text wie in der aktuellen Notiz",
   "versionRestore": "Wiederherstellen",
   "versionRestoreConfirm": "Stand vom {date} wiederherstellen? Der aktuelle Stand bleibt im Verlauf erhalten.",
   "@versionRestoreConfirm": {

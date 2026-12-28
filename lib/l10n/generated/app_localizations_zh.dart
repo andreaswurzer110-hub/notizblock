@@ -652,6 +652,24 @@ class AppLocalizationsZh extends AppLocalizations {
   String get versionDeletedMarker => '已删除';
 
   @override
+  String get versionCurrent => '当前显示';
+
+  @override
+  String get versionDiverged => '有分歧的版本';
+
+  @override
+  String get versionCommon => '最后的共同版本';
+
+  @override
+  String get versionOnlyHere => '仅在此版本中';
+
+  @override
+  String get versionOnlyCurrent => '仅在当前笔记中';
+
+  @override
+  String get versionSameText => '与当前笔记文字相同';
+
+  @override
   String get versionRestore => '恢复';
 
   @override

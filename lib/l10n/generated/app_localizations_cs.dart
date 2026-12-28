@@ -667,6 +667,24 @@ class AppLocalizationsCs extends AppLocalizations {
   String get versionDeletedMarker => 'smazáno';
 
   @override
+  String get versionCurrent => 'Právě zobrazeno';
+
+  @override
+  String get versionDiverged => 'Odlišná verze';
+
+  @override
+  String get versionCommon => 'Poslední společná verze';
+
+  @override
+  String get versionOnlyHere => 'Jen v této verzi';
+
+  @override
+  String get versionOnlyCurrent => 'Jen v aktuální poznámce';
+
+  @override
+  String get versionSameText => 'Stejný text jako v aktuální poznámce';
+
+  @override
   String get versionRestore => 'Obnovit';
 
   @override

@@ -666,6 +666,24 @@ class AppLocalizationsTr extends AppLocalizations {
   String get versionDeletedMarker => 'silindi';
 
   @override
+  String get versionCurrent => 'Şu anda gösterilen';
+
+  @override
+  String get versionDiverged => 'Farklılaşan sürüm';
+
+  @override
+  String get versionCommon => 'Son ortak sürüm';
+
+  @override
+  String get versionOnlyHere => 'Yalnızca bu sürümde';
+
+  @override
+  String get versionOnlyCurrent => 'Yalnızca güncel notta';
+
+  @override
+  String get versionSameText => 'Güncel notla aynı metin';
+
+  @override
   String get versionRestore => 'Geri yükle';
 
   @override

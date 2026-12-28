@@ -158,6 +158,20 @@ Die App unterstützt bidirektionale Synchronisierung:
 
 Die Daten werden als JSON-Datei im Ordner "Notizblock Backup" in Google Drive gespeichert.
 
+## Frühere Versionen (Kennzeichnung seit 1.46.0)
+
+„Frühere Versionen“ listet die Stände aus dem Drive-Ordner `history/` (neueste 30 je Notiz) und kennzeichnet:
+
+- **Aktuell angezeigt** – der Stand, den die Notiz gerade zeigt. Steht er noch nicht im Verlauf (eben erst getippt), bekommt er eine eigene Zeile obenauf.
+- **Abweichende Fassung** – auf einem anderen Gerät entstanden und beim Abgleich überschrieben. Bei mehreren Zwischenständen nur der letzte.
+- **Letzter gemeinsamer Stand** – ab hier liefen die Geräte auseinander.
+
+Eine geöffnete Version zeigt die Unterschiede zur aktuellen Notiz zeilenweise in beschrifteten Kästen („Nur in dieser Version“ / „Nur in der aktuellen Notiz“) und rollt zur ersten Abweichung (`lib/widgets/version_diff_view.dart`).
+
+- **Woher:** Jeder Snapshot trägt als Drive-Eigenschaft seine Fassung (`version` = `modifiedAt`) und die, auf der er aufsetzt (`basedOn`). `markVersions` (`lib/utils/version_compare.dart`) geht von der aktuellen Fassung rückwärts; was davon abzweigt, wurde überschrieben. `properties`, nicht `appProperties`: Letztere sieht nur derselbe OAuth-Client, Handy und PC haben verschiedene.
+- **Ältere Snapshots** haben die Angaben nicht: „Aktuell angezeigt“ wird dann über den Inhalt der neuesten 5 gefunden, Abweichungen von früher bleiben ohne Kennzeichnung (lieber keine als eine falsche). Auch Geräte mit älterer App schreiben ohne Angaben – es müssen also alle Geräte 1.46.0 haben.
+- Tests: `test/version_history_test.dart` (Bilder mit `NB_BILDER=<Ordner>`).
+
 ## Plattformübergreifende Nutzung
 
 1. Installiere die App auf allen Geräten (Android, Windows, Linux)
