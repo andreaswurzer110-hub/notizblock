@@ -6,19 +6,25 @@ import 'package:flutter/rendering.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:notizblock/l10n/generated/app_localizations.dart';
+import 'package:notizblock/models/autopool.dart';
 import 'package:notizblock/models/note.dart';
+import 'package:notizblock/models/shopping_list.dart';
 import 'package:notizblock/models/text_format.dart';
 import 'package:notizblock/providers/note_tabs_controller.dart';
 import 'package:notizblock/providers/notes_provider.dart';
 import 'package:notizblock/providers/settings_provider.dart';
+import 'package:notizblock/screens/autopool_editor_screen.dart';
 import 'package:notizblock/screens/home_screen.dart';
 import 'package:notizblock/screens/note_editor_screen.dart';
+import 'package:notizblock/screens/shopping_list_editor_screen.dart';
 import 'package:notizblock/screens/sticky_note_screen.dart';
 import 'package:notizblock/screens/tabs_screen.dart';
 import 'package:notizblock/services/database_service.dart';
+import 'package:notizblock/widgets/autopool_table.dart';
 import 'package:notizblock/widgets/find_bar.dart';
 import 'package:notizblock/widgets/formatted_text_controller.dart';
 import 'package:notizblock/widgets/note_card.dart';
+import 'package:notizblock/widgets/shopping_list_view.dart';
 import 'package:notizblock/widgets/text_scale.dart';
 import 'package:path_provider_platform_interface/path_provider_platform_interface.dart';
 import 'package:plugin_platform_interface/plugin_platform_interface.dart';
@@ -475,6 +481,252 @@ void main() {
     expect(find.byType(FindBar, skipOffstage: false), findsOneWidget);
     await finish(tester);
   }, variant: windows);
+
+  // Einkaufsliste und Autopool: viele einzelne Felder (seit 1.49.0). Andi:
+  // „warum kann bei der Einkaufsliste und beim Autopool nichts durchsuchen?“
+  group('Listen', () {
+    Note shopping() => Note(
+          title: 'Milch und mehr',
+          content: '',
+          type: 'shopping',
+          autopoolData: ShoppingListData([
+            for (var i = 1; i <= 30; i++)
+              ShoppingItem(i == 20 ? 'Hafermilch' : 'Artikel $i',
+                  quantity: 1, done: false),
+            for (var i = 1; i <= 30; i++)
+              ShoppingItem(i == 30 ? 'Milchreis' : 'Fertig $i',
+                  quantity: 1, done: true),
+          ]).toJsonString(),
+        );
+
+    Note autopool() => Note(
+          title: 'Geräte',
+          content: '',
+          type: 'autopool',
+          autopoolData: AutopoolData([
+            for (var i = 1; i <= 25; i++)
+              AutopoolRow(
+                  ['Notebook $i', 'Win 11', 'Linz', 'INV$i', 'SN-$i-X', '1.1.26'],
+                  marked: i == 25, color: i == 25 ? '#FFCC80' : null),
+          ]).toJsonString(),
+        );
+
+    /// Angesprungener Treffer: Text seines Felds und Platz im Fenster.
+    (String, Rect) hit(WidgetTester tester) {
+      for (final element in find.byType(RichText).evaluate()) {
+        final rich = element.widget as RichText;
+        var found = false;
+        rich.text.visitChildren((span) {
+          final color = span.style?.backgroundColor;
+          found |= color == FindColors.warm.current ||
+              color == FindColors.cool.current;
+          return !found;
+        });
+        if (found) {
+          return (
+            rich.text.toPlainText(),
+            tester.getRect(find.byWidget(rich))
+          );
+        }
+      }
+      for (final element in find.byType(EditableText).evaluate()) {
+        final field = element.widget as EditableText;
+        final span = field.controller.buildTextSpan(
+            context: element, style: field.style, withComposing: false);
+        var found = false;
+        span.visitChildren((s) {
+          final color = s.style?.backgroundColor;
+          found |= color == FindColors.warm.current ||
+              color == FindColors.cool.current;
+          return !found;
+        });
+        if (found) {
+          return (field.controller.text, tester.getRect(find.byWidget(field)));
+        }
+      }
+      fail('kein angesprungener Treffer');
+    }
+
+    void expectHit(WidgetTester tester, String text) {
+      final (shown, rect) = hit(tester);
+      expect(shown, text);
+      expect(rect.top, greaterThanOrEqualTo(tester.getRect(bar).bottom - 1));
+      expect(
+          rect.bottom,
+          lessThanOrEqualTo(tester.view.physicalSize.height /
+              tester.view.devicePixelRatio));
+    }
+
+    testWidgets('Einkaufsliste: Überschrift, Artikel, eingeklapptes Erledigt',
+        (tester) async {
+      final note = shopping();
+      final provider = await start(
+          tester, ShoppingListEditorScreen(note: note),
+          notes: [note]);
+      final before = provider.getNoteById(note.id)!.modifiedAt;
+      final header = find.textContaining('Erledigt');
+      await tester.ensureVisible(header);
+      await settle(tester);
+      await tester.tap(header);
+      await settle(tester);
+      expect(find.text('Milchreis'), findsNothing);
+
+      await ctrlF(tester);
+      await search(tester, 'milch');
+      expect(find.text('1/3'), findsOneWidget);
+      expectHit(tester, 'Milch und mehr');
+      await key(tester, LogicalKeyboardKey.f3);
+      await settle(tester);
+      expectHit(tester, 'Hafermilch');
+      await picture(tester, 'liste');
+      await key(tester, LogicalKeyboardKey.f3);
+      await settle(tester);
+      expect(find.text('3/3'), findsOneWidget);
+      expectHit(tester, 'Milchreis');
+      await picture(tester, 'liste_erledigt');
+
+      // Zurück zum Artikel, Esc: Treffer steht markiert im Feld.
+      await key(tester, LogicalKeyboardKey.f3, shift: true);
+      await key(tester, LogicalKeyboardKey.escape);
+      await settle(tester);
+      expect(bar, findsNothing);
+      final item = tester
+          .widgetList<TextField>(find.byType(TextField))
+          .firstWhere((f) => f.controller!.text == 'Hafermilch');
+      expect(item.focusNode!.hasFocus, isTrue);
+      expect(item.controller!.selection.textInside('Hafermilch'), 'milch');
+
+      // Nur gesucht: nichts gespeichert.
+      await tester.pump(const Duration(seconds: 2));
+      await settle(tester);
+      expect(provider.getNoteById(note.id)!.modifiedAt, before);
+      await finish(tester);
+    }, variant: windows);
+
+    testWidgets('Einkaufsliste: abhaken und Abgleich bei offener Suche',
+        (tester) async {
+      final note = shopping();
+      await start(tester, ShoppingListEditorScreen(note: note), notes: [note]);
+      await ctrlF(tester);
+      await search(tester, 'hafer');
+      expect(find.text('1/1'), findsOneWidget);
+      await settle(tester);
+      // Abgehakt: Treffer bleibt, jetzt unter „Erledigt“.
+      final row = find.ancestor(
+          of: find.widgetWithText(TextField, 'Hafermilch'),
+          matching: find.byType(Row));
+      await tester.tap(
+          find.descendant(of: row.first, matching: find.byType(Checkbox)));
+      await settle(tester);
+      expect(find.text('1/1'), findsOneWidget);
+      expect(hit(tester).$1, 'Hafermilch');
+      // Andere Liste vom Abgleich: neue Felder werden mit durchsucht.
+      tester.state<ShoppingListViewState>(find.byType(ShoppingListView)).setData(
+          ShoppingListData([
+            ShoppingItem('Haferflocken', quantity: 1, done: false),
+            ShoppingItem('Hafer', quantity: 1, done: false),
+          ]).toJsonString());
+      await settle(tester);
+      expect(find.text('1/2'), findsOneWidget);
+      expect(tester.takeException(), isNull);
+      await key(tester, LogicalKeyboardKey.escape);
+      await finish(tester);
+    }, variant: windows);
+
+    testWidgets('Autopool: Zellen, gefärbte Zeile, Zeile löschen',
+        (tester) async {
+      final note = autopool();
+      final provider = await start(tester, AutopoolEditorScreen(note: note),
+          notes: [note], size: const Size(1000, 600));
+      final before = provider.getNoteById(note.id)!.modifiedAt;
+      await ctrlF(tester);
+      await search(tester, 'sn-25');
+      await settle(tester);
+      expect(find.text('1/1'), findsOneWidget);
+      expectHit(tester, 'SN-25-X');
+      await picture(tester, 'autopool');
+      await tester.pump(const Duration(seconds: 2));
+      await settle(tester);
+      expect(provider.getNoteById(note.id)!.modifiedAt, before);
+
+      await search(tester, 'linz');
+      expect(find.text('1/25'), findsOneWidget);
+      await key(tester, LogicalKeyboardKey.f3, shift: true);
+      await settle(tester);
+      expect(find.text('25/25'), findsOneWidget);
+      final table = tester.state<AutopoolTableState>(find.byType(AutopoolTable));
+      table.setData(AutopoolData([
+        AutopoolRow(['A', 'B', 'Linz', '', '', '']),
+        AutopoolRow(['Linz', 'Wels']),
+      ]).toJsonString());
+      await settle(tester);
+      expect(find.text('2/2'), findsOneWidget);
+      await key(tester, LogicalKeyboardKey.enter);
+      await settle(tester);
+      expect(find.text('1/2'), findsOneWidget);
+      expect(tester.takeException(), isNull);
+      await finish(tester);
+    }, variant: windows);
+
+    for (final (name, scaler) in [
+      ('normal', TextScaler.noScaling),
+      ('1,5-fach', const TextScaler.linear(maxTextScale)),
+      ('Android 14 bei 200 %', const _Android14()),
+    ]) {
+      final file = name.replaceAll(RegExp('[^A-Za-z0-9]'), '');
+      for (final (kind, make, term, last) in [
+        ('liste', shopping, 'milch', 'Milchreis'),
+        ('autopool', autopool, 'sn-2', 'SN-25-X'),
+      ]) {
+        testWidgets('$kind im Notizzettel, $name', (tester) async {
+          final note = make();
+          await start(tester, StickyNoteScreen(noteId: note.id),
+              notes: [note], size: const Size(320, 340), scaler: scaler);
+          await ctrlF(tester);
+          await search(tester, term);
+          await key(tester, LogicalKeyboardKey.enter, shift: true);
+          await settle(tester);
+          expectHit(tester, last);
+          expect(tester.getRect(bar).right, lessThanOrEqualTo(320));
+          await picture(tester, 'zettel_${kind}_$file');
+          await key(tester, LogicalKeyboardKey.escape);
+          expect(bar, findsNothing);
+          expect(tester.takeException(), isNull);
+          await finish(tester);
+        }, variant: windows);
+
+        testWidgets('$kind am Handy, $name', (tester) async {
+          final note = make();
+          await start(
+              tester,
+              kind == 'liste'
+                  ? ShoppingListEditorScreen(note: note)
+                  : AutopoolEditorScreen(note: note),
+              notes: [note],
+              size: const Size(360, 780),
+              scaler: scaler,
+              brightness: Brightness.dark);
+          await tester.tap(find.byIcon(Icons.more_vert));
+          await settle(tester);
+          await tester.tap(find.text('Suchen'));
+          await settle(tester);
+          expect(tester.widget<TextField>(query).focusNode!.hasFocus, isTrue);
+          await search(tester, term);
+          await tester.tap(find.byTooltip('Vorheriger Treffer'));
+          await settle(tester);
+          expectHit(tester, last);
+          await picture(tester, 'handy_${kind}_$file');
+          await tester.binding.handlePopRoute();
+          await settle(tester);
+          expect(bar, findsNothing);
+          expect(tester.testTextInput.isVisible, isFalse);
+          expect(find.byType(Scaffold), findsOneWidget);
+          expect(tester.takeException(), isNull);
+          await finish(tester);
+        }, variant: TargetPlatformVariant.only(TargetPlatform.android));
+      }
+    }
+  });
 
   group('Handy', () {
     final android = TargetPlatformVariant.only(TargetPlatform.android);

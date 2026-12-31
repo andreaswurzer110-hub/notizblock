@@ -711,14 +711,12 @@ class _StickyNoteScreenState extends State<StickyNoteScreen>
       title: _windowTitle(note),
       info: note,
       NoteMenu(
-        find: note.isAutopool || note.isShopping
-            ? null
-            : NoteMenuItem(
-                icon: Icons.search,
-                title: l10n.search,
-                shortcut: findShortcutLabel(context),
-                onTap: _openFind,
-              ),
+        find: NoteMenuItem(
+          icon: Icons.search,
+          title: l10n.search,
+          shortcut: findShortcutLabel(context),
+          onTap: _openFind,
+        ),
         edit: [
           NoteMenuItem(
             icon: note.isPinned ? Icons.push_pin : Icons.push_pin_outlined,
@@ -1098,10 +1096,9 @@ class _StickyNoteScreenState extends State<StickyNoteScreen>
 
     // Der Titel steht in der Fenster-Titelleiste (window_manager.setTitle),
     // daher hier nur Toolbar + Notiz-Inhalt – keine doppelte Überschrift.
-    final isText = !_note!.isAutopool && !_note!.isShopping;
     return FindShortcuts(
-      onFind: isText ? _openFind : null,
-      isOpen: _findOpen && isText,
+      onFind: _openFind,
+      isOpen: _findOpen,
       onNext: () => _findBar.currentState?.next(),
       onPrevious: () => _findBar.currentState?.previous(),
       onClose: () => _findBar.currentState?.close(),
@@ -1116,10 +1113,19 @@ class _StickyNoteScreenState extends State<StickyNoteScreen>
             onShowVersions: _showVersions,
             compact: true,
           ),
-          if (_findOpen && isText)
+          if (_findOpen)
             FindBar(
               key: _findBar,
-              fields: [FindField(_contentController, _contentFocus)],
+              fields: () => _note!.isAutopool
+                  ? _autopoolKey.currentState?.findFields ?? const []
+                  : _note!.isShopping
+                      ? _shoppingKey.currentState?.findFields ?? const []
+                      : [FindField(_contentController, _contentFocus)],
+              changes: _note!.isAutopool
+                  ? _autopoolKey.currentState?.findChanges
+                  : _note!.isShopping
+                      ? _shoppingKey.currentState?.findChanges
+                      : null,
               noteColor: backgroundColor,
               foreground: _textColor,
               margin: const EdgeInsets.fromLTRB(8, 4, 8, 4),

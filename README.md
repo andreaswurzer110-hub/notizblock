@@ -257,7 +257,16 @@ erscheinen bei der Einkaufsliste“. Gilt in Editor, Tab-Modus und Notizzettel
 - Die Treffer sind nur Hintergrundfarbe in `FormattedTextController.buildTextSpan`
   (`setFind`), Text und `modifiedAt` bleiben unberührt. Farben je nach Notizfarbe
   (`FindColors`): orange, auf gelb/orange/rot blau.
-- Einkaufsliste und Autopool haben keine Suche in der Notiz.
+- **Einkaufsliste und Autopool (seit 1.49.0):** gleiche Leiste über alle Felder,
+  im Editor samt Überschrift. `ShoppingListViewState`/`AutopoolTableState` liefern
+  die Felder als `findFields` in Anzeige-Reihenfolge und melden Änderungen
+  (Zeile neu/weg/umsortiert, Abgleich) über `findChanges`; die Leiste hebt dann neu
+  hervor, ohne zu springen. „Erledigt“ wird mitdurchsucht und bei einem Treffer
+  aufgeklappt (dort Text statt Feld, daher `FindField.onReveal`). Gefärbte
+  Autopool-Zeilen bestimmen die Trefferfarbe selbst (`FindField.background`).
+  Spaltenüberschriften werden nicht durchsucht.
+- **Falle:** Einzeilige Felder markieren am PC beim Fokussieren alles – `close()`
+  setzt die Markierung des Treffers deshalb nach dem Bild noch einmal.
 - **Falle:** `FindShortcuts` hört über `HardwareKeyboard` statt über
   `CallbackShortcuts` – eine frisch geöffnete Notiz hat keinen Fokus, Strg+F käme
   sonst erst nach einem Klick in den Text an. Deshalb prüft es selbst, ob seine
@@ -273,7 +282,7 @@ Alle Menüs zu einer Notiz kommen aus `lib/widgets/note_menu.dart` und sind glei
 geordnet: ⋮ in den drei Editoren und im Notizzettel, langes Drücken und
 Rechtsklick in der Übersicht.
 
-1. Suchen (nur Textnotizen)
+1. Suchen (nicht in der Übersicht, dort oben die Lupe)
 2. Anheften, Widget, Farbe, In Ordner verschieben, „Weitere Optionen ›“
 3. Einstellungen (nicht in der Übersicht, dort steht das Zahnrad oben), Löschen
 

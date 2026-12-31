@@ -232,7 +232,7 @@ void main() {
   }, variant: windows);
 
   for (final type in ['shopping', 'autopool']) {
-    testWidgets('$type: gleich geordnet, ohne Suchen', (tester) async {
+    testWidgets('$type: gleich geordnet', (tester) async {
       final note = Note(title: 'Liste', content: '', type: type);
       await start(
           tester,
@@ -242,7 +242,7 @@ void main() {
           notes: [note]);
       await open(tester);
       expect(entries(tester),
-          [...edit, 'Weitere Optionen', 'Einstellungen', 'Löschen']);
+          ['Suchen', ...edit, 'Weitere Optionen', 'Einstellungen', 'Löschen']);
       await choose(tester, 'Weitere Optionen');
       expect(entries(tester), more);
       // Einträge arbeiten nach dem Schließen weiter.

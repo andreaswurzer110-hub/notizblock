@@ -4,6 +4,8 @@ import 'dart:math' as math;
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import '../models/shopping_list.dart';
+import 'find_bar.dart';
+import 'formatted_text_controller.dart';
 import 'package:notizblock/l10n/generated/app_localizations.dart';
 
 /// Editierbare Einkaufsliste. Zwei Sektionen:
@@ -57,13 +59,16 @@ class ShoppingListView extends StatefulWidget {
 /// Ein Artikel im Bearbeitungszustand: Controller/Fokus fürs Namensfeld plus
 /// Menge und Erledigt-Flag.
 class _ItemCtrl {
-  final TextEditingController controller;
+  // Formatiert wird hier nichts – der Controller hebt die Suchtreffer hervor.
+  final FormattedTextController controller;
   final FocusNode focus;
+  // Zeile unter „Erledigt“ (dort Text statt Feld), um dorthin zu scrollen.
+  final GlobalKey doneRow = GlobalKey();
   int quantity;
   bool done;
 
   _ItemCtrl({required String name, required this.quantity, required this.done})
-      : controller = TextEditingController(text: name),
+      : controller = FormattedTextController(text: name),
         focus = FocusNode();
 
   void dispose() {
@@ -135,6 +140,7 @@ class ShoppingListViewState extends State<ShoppingListView> {
   @override
   void dispose() {
     _disposeItems();
+    _findChanges.dispose();
     super.dispose();
   }
 
@@ -142,6 +148,37 @@ class ShoppingListViewState extends State<ShoppingListView> {
 
   /// True, wenn gerade in irgendeinem Artikelfeld getippt wird.
   bool get hasFocus => _items.any((i) => i.focus.hasFocus);
+
+  final ValueNotifier<int> _findChanges = ValueNotifier(0);
+
+  /// Für die Suchleiste: meldet, dass sich [findFields] geändert haben kann.
+  Listenable get findChanges => _findChanges;
+
+  /// Artikel in der Reihenfolge der Anzeige: Einkaufsliste, dann „Erledigt“.
+  List<FindField> get findFields => [
+        for (final i in _items)
+          if (!i.done) FindField(i.controller, i.focus),
+        for (final i in _items)
+          if (i.done)
+            FindField(i.controller, i.focus, onReveal: () => _revealDone(i)),
+      ];
+
+  void _revealDone(_ItemCtrl item) {
+    if (!_completedExpanded) {
+      setState(() => _completedExpanded = true);
+      WidgetsBinding.instance.addPostFrameCallback((_) => _revealDone(item));
+      return;
+    }
+    final row = item.doneRow.currentContext?.findRenderObject();
+    row?.showOnScreen(rect: row.paintBounds.inflate(40));
+  }
+
+  // Jede Änderung an den Zeilen läuft über setState.
+  @override
+  void setState(VoidCallback fn) {
+    super.setState(fn);
+    _findChanges.value++;
+  }
 
   /// Aktueller Stand als JSON-String (für Speichern). Leere Zeilen (kein Name)
   /// werden weggelassen – sie sind nur UI-Platzhalter einer neuen Zeile.
@@ -428,8 +465,8 @@ class ShoppingListViewState extends State<ShoppingListView> {
   // Zeile in der Erledigt-Liste: [ ✓ Artikel (durchgestrichen) ] [ ×N ] [ ☑ ] [ 🗑 ]
   // Häkchen entfernen holt den Artikel zurück in die Einkaufsliste.
   Widget _completedRow(_ItemCtrl item) {
-    final text = item.controller.text.trim();
     return Padding(
+      key: item.doneRow,
       padding: const EdgeInsets.symmetric(vertical: 1),
       child: Row(
         crossAxisAlignment: CrossAxisAlignment.center,
@@ -437,13 +474,21 @@ class ShoppingListViewState extends State<ShoppingListView> {
           Expanded(
             child: Padding(
               padding: const EdgeInsets.symmetric(horizontal: 6, vertical: 6),
-              child: Text(
-                text,
-                style: TextStyle(
-                  fontSize: 15 * widget.fontScale,
-                  color: _tc.withValues(alpha: 0.55),
-                  decoration: TextDecoration.lineThrough,
-                  decorationColor: _tc.withValues(alpha: 0.55),
+              // Über den Controller gezeichnet, damit Suchtreffer auch hier
+              // hervorgehoben sind.
+              child: ListenableBuilder(
+                listenable: item.controller,
+                builder: (context, _) => Text.rich(
+                  item.controller.buildTextSpan(
+                    context: context,
+                    style: TextStyle(
+                      fontSize: 15 * widget.fontScale,
+                      color: _tc.withValues(alpha: 0.55),
+                      decoration: TextDecoration.lineThrough,
+                      decorationColor: _tc.withValues(alpha: 0.55),
+                    ),
+                    withComposing: false,
+                  ),
                 ),
               ),
             ),

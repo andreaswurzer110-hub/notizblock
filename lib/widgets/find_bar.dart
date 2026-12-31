@@ -102,15 +102,32 @@ bool get findOnTouch =>
     defaultTargetPlatform == TargetPlatform.android ||
     defaultTargetPlatform == TargetPlatform.iOS;
 
-/// Ein durchsuchtes Textfeld (Überschrift oder Notiztext).
+/// Ein durchsuchtes Textfeld (Überschrift, Notiztext, Artikel, Tabellenzelle).
 class FindField {
-  const FindField(this.controller, this.focusNode);
+  const FindField(this.controller, this.focusNode,
+      {this.background, this.onReveal});
 
   final FormattedTextController controller;
   final FocusNode focusNode;
+
+  /// Eigene Hintergrundfarbe (gefärbte Autopool-Zeile) statt der Notizfarbe –
+  /// danach richtet sich die Farbe der Treffer.
+  final Color? background;
+
+  /// Nur für Text ohne Eingabefeld (erledigter Artikel): ins Bild holen.
+  final VoidCallback? onReveal;
+
+  // Listen und Tabellen liefern die Felder bei jedem Aufruf neu; gemeint ist
+  // dasselbe Feld, solange es derselbe Controller ist.
+  @override
+  bool operator ==(Object other) =>
+      other is FindField && identical(other.controller, controller);
+
+  @override
+  int get hashCode => identityHashCode(controller);
 }
 
-/// Suchleiste einer Textnotiz (Editor und Notizzettel): Suchbegriff, „3/12“,
+/// Suchleiste einer Notiz (Editoren und Notizzettel): Suchbegriff, „3/12“,
 /// zurück, weiter, schließen. Die Treffer hebt [FormattedTextController] im
 /// Text hervor; der Text selbst bleibt unberührt.
 ///
@@ -120,14 +137,19 @@ class FindBar extends StatefulWidget {
   const FindBar({
     super.key,
     required this.fields,
+    this.changes,
     required this.noteColor,
     required this.foreground,
     required this.onClosed,
     this.margin = const EdgeInsets.fromLTRB(12, 8, 12, 0),
   });
 
-  /// In Lesereihenfolge.
-  final List<FindField> fields;
+  /// Alle Felder in Lesereihenfolge. Eine Funktion, weil Einkaufsliste und
+  /// Autopool laufend Felder dazubekommen, verlieren und umsortieren.
+  final List<FindField> Function() fields;
+
+  /// Meldet solche Änderungen; null = immer dieselben Felder.
+  final Listenable? changes;
   final Color noteColor;
 
   /// Textfarbe der Notiz.
@@ -152,6 +174,9 @@ class FindBarState extends State<FindBar> {
   int _anchorOffset = 0;
   // Feld mit der Schreibmarke beim Öffnen – dorthin geht es zurück.
   FindField? _origin;
+  // Feld und Nummer des aktuellen Treffers.
+  FormattedTextController? _currentController;
+  int _currentIndex = -1;
 
   @override
   void initState() {
@@ -159,27 +184,69 @@ class FindBarState extends State<FindBar> {
     // Erst nach dem Bild: Die Hervorhebung meldet sich bei den Bildschirmen,
     // und die dürfen nicht mitten im Aufbau neu bauen.
     WidgetsBinding.instance.addPostFrameCallback((_) => start());
+    widget.changes?.addListener(_fieldsChanged);
+  }
+
+  @override
+  void didUpdateWidget(FindBar oldWidget) {
+    super.didUpdateWidget(oldWidget);
+    if (oldWidget.changes != widget.changes) {
+      oldWidget.changes?.removeListener(_fieldsChanged);
+      widget.changes?.addListener(_fieldsChanged);
+    }
   }
 
   @override
   void dispose() {
+    widget.changes?.removeListener(_fieldsChanged);
     _query.dispose();
     _queryFocus.dispose();
     super.dispose();
   }
 
-  List<(FindField, int)> get _matches => [
-        for (final field in widget.fields)
+  /// Alle Treffer: Feld, dessen Platz in der Reihenfolge, Nummer im Feld.
+  List<({FindField field, int position, int index})> get _matches => [
+        for (final (position, field) in widget.fields().indexed)
           for (var i = 0; i < field.controller.findMatches.length; i++)
-            (field, i),
+            (field: field, position: position, index: i),
       ];
+
+  bool _refreshing = false;
+
+  // Zeilen dazugekommen, weg oder umsortiert (auch durch einen Abgleich): neue
+  // Felder ebenso hervorheben, ohne zu springen. Erst nach dem Bild, die
+  // Meldung kommt mitten aus einem setState.
+  void _fieldsChanged() {
+    if (_refreshing) return;
+    _refreshing = true;
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      _refreshing = false;
+      if (!mounted) return;
+      _setQuery();
+      final matches = _matches;
+      var target = matches.indexWhere((match) =>
+          identical(match.field.controller, _currentController) &&
+          match.index == _currentIndex);
+      if (target < 0) target = math.min(_current, matches.length - 1);
+      _mark(target);
+    });
+  }
+
+  void _setQuery() {
+    for (final field in widget.fields()) {
+      field.controller.setFind(_query.text,
+          current: identical(field.controller, _currentController)
+              ? _currentIndex
+              : -1,
+          colors: FindColors.on(field.background ?? widget.noteColor));
+    }
+  }
 
   /// Strg+F (auch bei schon offener Leiste): in den Suchbegriff springen, eine
   /// Markierung im Text wird zum Suchbegriff.
   void start() {
     if (!mounted) return;
-    for (var i = 0; i < widget.fields.length; i++) {
-      final field = widget.fields[i];
+    for (final (i, field) in widget.fields().indexed) {
       if (!field.focusNode.hasFocus) continue;
       final selection = field.controller.selection;
       _origin = field;
@@ -200,18 +267,13 @@ class FindBarState extends State<FindBar> {
 
   // Suchbegriff geändert: erster Treffer ab der Ausgangsstelle, sonst von vorn.
   void _search() {
-    for (final field in widget.fields) {
-      field.controller
-          .setFind(_query.text, colors: FindColors.on(widget.noteColor));
-    }
+    _setQuery();
     final matches = _matches;
-    var target = matches.indexWhere((match) {
-      final field = widget.fields.indexOf(match.$1);
-      return field > _anchorField ||
-          (field == _anchorField &&
-              match.$1.controller.findMatches[match.$2].start >=
-                  _anchorOffset);
-    });
+    var target = matches.indexWhere((match) =>
+        match.position > _anchorField ||
+        (match.position == _anchorField &&
+            match.field.controller.findMatches[match.index].start >=
+                _anchorOffset));
     if (target < 0 && matches.isNotEmpty) target = 0;
     _show(target);
   }
@@ -228,28 +290,32 @@ class FindBarState extends State<FindBar> {
     _show((from + by) % count);
   }
 
-  void _show(int target) {
-    final matches = _matches;
-    final match = target < 0 ? null : matches[target];
-    for (final field in widget.fields) {
-      field.controller.setFind(_query.text,
-          current: identical(field, match?.$1) ? match!.$2 : -1);
-    }
+  // Treffer Nummer [target] als den aktuellen kennzeichnen (-1 = keiner).
+  void _mark(int target) {
+    final match = target < 0 ? null : _matches[target];
+    _currentController = match?.field.controller;
+    _currentIndex = match?.index ?? -1;
+    _setQuery();
     setState(() => _current = target);
-    if (match == null) return;
-    final (field, index) = match;
+  }
+
+  void _show(int target) {
+    _mark(target);
+    if (target < 0) return;
+    final (:field, :position, :index) = _matches[target];
     final offset = field.controller.findMatches[index].start;
     // Weitertippen im Suchfeld sucht ab hier.
-    _anchorField = widget.fields.indexOf(field);
+    _anchorField = position;
     _anchorOffset = offset;
     WidgetsBinding.instance
         .addPostFrameCallback((_) => _reveal(field, offset));
   }
 
-  // Treffer ins Bild scrollen: im Notizzettel scrollt das Textfeld selbst, im
-  // Editor die Seite darum herum (dort mit etwas Luft zum Rand).
+  // Treffer ins Bild scrollen: im Text-Notizzettel scrollt das Textfeld selbst,
+  // sonst die Seite darum herum (dort mit etwas Luft zum Rand).
   void _reveal(FindField field, int offset) {
     if (!mounted) return;
+    if (field.onReveal != null) return field.onReveal!();
     final editable =
         field.focusNode.context?.findAncestorStateOfType<EditableTextState>();
     if (editable == null || offset > field.controller.text.length) return;
@@ -265,24 +331,36 @@ class FindBarState extends State<FindBar> {
     final match = _current >= 0 && matches.isNotEmpty
         ? matches[math.min(_current, matches.length - 1)]
         : null;
-    final range = match?.$1.controller.findMatches[match.$2];
+    final range = match?.field.controller.findMatches[match.index];
+    final fields = widget.fields();
     // Wer schon wieder im Text schreibt, behält seine Schreibmarke.
-    final writing = widget.fields.any((f) => f.focusNode.hasFocus);
+    final writing = fields.any((f) => f.focusNode.hasFocus);
     // Am Handy nur gelesen und gesucht: Die Tastatur soll zugehen, nicht im
     // Text wieder aufgehen.
     final reading = findOnTouch && !writing && _origin == null;
     if (reading) _queryFocus.unfocus();
-    for (final field in widget.fields) {
+    for (final field in fields) {
       field.controller.setFind('');
     }
     widget.onClosed();
     if (writing || reading) return;
     if (match != null) {
-      match.$1.controller.selection =
+      // Ein erledigter Artikel hat kein Feld zum Weiterschreiben.
+      if (match.field.onReveal != null) return;
+      final FindField(:controller, :focusNode) = match.field;
+      final selection =
           TextSelection(baseOffset: range!.start, extentOffset: range.end);
-      match.$1.focusNode.requestFocus();
-    } else {
-      _origin?.focusNode.requestFocus();
+      controller.selection = selection;
+      focusNode.requestFocus();
+      // Einzeilige Felder markieren am PC beim Fokussieren alles – danach
+      // wieder nur den Treffer.
+      WidgetsBinding.instance.addPostFrameCallback((_) {
+        if (focusNode.hasFocus && selection.end <= controller.text.length) {
+          controller.selection = selection;
+        }
+      });
+    } else if (fields.contains(_origin)) {
+      _origin!.focusNode.requestFocus();
     }
   }
 
@@ -317,7 +395,7 @@ class FindBarState extends State<FindBar> {
       // Der Text kann sich bei offener Leiste ändern (Tippen, Abgleich).
       child: ListenableBuilder(
         listenable: Listenable.merge(
-            [for (final field in widget.fields) field.controller]),
+            [for (final field in widget.fields()) field.controller]),
         builder: (context, field) {
           final count = _matches.length;
           return Row(

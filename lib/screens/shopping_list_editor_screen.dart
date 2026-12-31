@@ -12,7 +12,9 @@ import '../widgets/editor_tab.dart';
 import '../widgets/shopping_list_view.dart';
 import '../widgets/color_picker.dart';
 import '../widgets/conflict_banner.dart';
+import '../widgets/find_bar.dart';
 import '../widgets/folder_picker.dart';
+import '../widgets/formatted_text_controller.dart';
 import '../widgets/print_menu.dart';
 import '../widgets/note_menu.dart';
 import '../widgets/version_history.dart';
@@ -46,7 +48,13 @@ class ShoppingListEditorScreen extends StatefulWidget {
 class _ShoppingListEditorScreenState extends State<ShoppingListEditorScreen> {
   final GlobalKey<ShoppingListViewState> _listKey =
       GlobalKey<ShoppingListViewState>();
-  late TextEditingController _titleController;
+  // Formatiert wird hier nichts – der Controller hebt die Suchtreffer hervor.
+  late FormattedTextController _titleController;
+  final FocusNode _titleFocus = FocusNode();
+  String _knownTitle = '';
+  // Suche in der Notiz (Strg+F oder ⋮ → „Suchen“).
+  bool _findOpen = false;
+  final GlobalKey<FindBarState> _findBar = GlobalKey<FindBarState>();
   late String _selectedColor;
   late String _shoppingJson;
   bool _isPinned = false;
@@ -71,14 +79,15 @@ class _ShoppingListEditorScreenState extends State<ShoppingListEditorScreen> {
   @override
   void initState() {
     super.initState();
-    _titleController = TextEditingController(text: widget.note?.title ?? '');
+    _knownTitle = widget.note?.title ?? '';
+    _titleController = FormattedTextController(text: _knownTitle);
     _selectedColor = widget.note?.color ?? '#FFFDE7';
     _isPinned = widget.note?.isPinned ?? false;
     _shoppingJson = widget.note?.autopoolData ?? '';
     _folder = widget.note?.folder ??
         context.read<NotesProvider>().selectedFolder;
     _currentNote = widget.note;
-    _titleController.addListener(_onChanged);
+    _titleController.addListener(_onTitleChanged);
     // Beim Öffnen sofort abgleichen (siehe NotesProvider.syncOnOpen).
     if (!isNewNote) {
       WidgetsBinding.instance.addPostFrameCallback((_) {
@@ -102,9 +111,27 @@ class _ShoppingListEditorScreenState extends State<ShoppingListEditorScreen> {
   @override
   void dispose() {
     _saveDebounce?.cancel();
-    _titleController.removeListener(_onChanged);
+    _titleController.removeListener(_onTitleChanged);
     _titleController.dispose();
+    _titleFocus.dispose();
     super.dispose();
+  }
+
+  // Der Controller meldet auch Schreibmarke und Suchtreffer – gespeichert wird
+  // nur, wenn sich der Text geändert hat.
+  void _onTitleChanged() {
+    if (_titleController.text == _knownTitle) return;
+    _knownTitle = _titleController.text;
+    _onChanged();
+  }
+
+  // Strg+F: Suchleiste öffnen bzw. zurück in den Suchbegriff springen.
+  void _openFind() {
+    if (_findOpen) {
+      _findBar.currentState?.start();
+    } else {
+      setState(() => _findOpen = true);
+    }
   }
 
   void _onChanged() {
@@ -350,6 +377,12 @@ class _ShoppingListEditorScreenState extends State<ShoppingListEditorScreen> {
       context,
       info: isNewNote ? null : note,
       NoteMenu(
+        find: NoteMenuItem(
+          icon: Icons.search,
+          title: l10n.search,
+          shortcut: findOnTouch ? null : findShortcutLabel(context),
+          onTap: _openFind,
+        ),
         edit: [
           NoteMenuItem(
             icon: _isPinned ? Icons.push_pin : Icons.push_pin_outlined,
@@ -528,6 +561,7 @@ class _ShoppingListEditorScreenState extends State<ShoppingListEditorScreen> {
     ];
     final titleField = TextField(
       controller: _titleController,
+      focusNode: _titleFocus,
       style: TextStyle(
         fontSize: 22 * fontScale,
         fontWeight: FontWeight.bold,
@@ -553,9 +587,21 @@ class _ShoppingListEditorScreenState extends State<ShoppingListEditorScreen> {
       onPopInvokedWithResult: (didPop, result) async {
         // Im Tab-Modus schließt nur der Tab selbst (×, Strg+W) den Editor.
         if (didPop || _tab != null) return;
+        // Zurück-Geste bei offener Suche schließt zuerst die Suchleiste.
+        final find = _findBar.currentState;
+        if (_findOpen && find != null) {
+          find.close();
+          return;
+        }
         await _handleBack();
       },
-      child: Scaffold(
+      child: FindShortcuts(
+        onFind: _openFind,
+        isOpen: _findOpen,
+        onNext: () => _findBar.currentState?.next(),
+        onPrevious: () => _findBar.currentState?.previous(),
+        onClose: () => _findBar.currentState?.close(),
+        child: Scaffold(
         backgroundColor: scaffoldColor,
         appBar: _tab != null ? null : AppBar(
           backgroundColor: appBarColor,
@@ -593,7 +639,23 @@ class _ShoppingListEditorScreenState extends State<ShoppingListEditorScreen> {
                     foreground: noteTextColor,
                     padding: const EdgeInsets.fromLTRB(10, 4, 4, 0),
                   ),
-            SingleChildScrollView(
+            Column(children: [
+            if (_findOpen)
+              FindBar(
+                key: _findBar,
+                fields: () => [
+                  FindField(_titleController, _titleFocus),
+                  ...?_listKey.currentState?.findFields,
+                ],
+                changes: _listKey.currentState?.findChanges,
+                noteColor: noteColor,
+                foreground: noteTextColor,
+                onClosed: () => setState(() => _findOpen = false),
+              ),
+            // Schlüssel: Mit und ohne Suchleiste dieselbe Bildlauffläche.
+            Expanded(
+            key: const ValueKey('noteScroll'),
+            child: SingleChildScrollView(
             // Unten um die System-Navigationsleiste einrücken, sonst verschwindet
             // der „Artikel hinzufügen"-Button hinter den System-Buttons.
             padding: EdgeInsets.fromLTRB(10, _tab == null ? 8 : 4, 10,
@@ -622,7 +684,10 @@ class _ShoppingListEditorScreenState extends State<ShoppingListEditorScreen> {
             ),
           ),
           ),
+          ]),
+          ),
         ),
+      ),
       ),
     );
   }

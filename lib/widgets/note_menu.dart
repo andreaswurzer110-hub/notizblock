@@ -38,7 +38,7 @@ class NoteMenuItem {
 /// Das Menü einer Notiz – überall gleich geordnet (⋮ in den Editoren und im
 /// Notizzettel, langes Drücken und Rechtsklick in der Übersicht):
 ///
-/// 1. Suchen ([find], nur Textnotizen)
+/// 1. Suchen ([find], nicht in der Übersicht)
 /// 2. was man an der Notiz einstellt ([edit]) und „Weitere Optionen ›“
 /// 3. Einstellungen und Löschen ([last])
 ///

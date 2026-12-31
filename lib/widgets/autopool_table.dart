@@ -6,6 +6,8 @@ import '../models/autopool.dart';
 import '../screens/autopool_scan_screen.dart';
 import '../utils/date_display.dart';
 import 'color_picker.dart';
+import 'find_bar.dart';
+import 'formatted_text_controller.dart';
 import 'package:notizblock/l10n/generated/app_localizations.dart';
 
 /// Editierbare Autopool-Tabelle (Standardzeile 6 Spalten, verkürzte Zeilen mit
@@ -84,7 +86,8 @@ class AutopoolTableState extends State<AutopoolTable> {
   // Widget-Tests (laufen als „Android") sehen den Button und prüfen die Leiste.
   bool get _canScan => defaultTargetPlatform == TargetPlatform.android;
 
-  final List<List<TextEditingController>> _rows = [];
+  // Formatiert wird hier nichts – der Controller hebt die Suchtreffer hervor.
+  final List<List<FormattedTextController>> _rows = [];
   final List<List<FocusNode>> _focus = [];
   final List<bool> _marked = [];
   // Eigene Zeilenfarbe je Zeile (Hex `#RRGGBB`) oder null = Zebra-Standard.
@@ -111,7 +114,7 @@ class AutopoolTableState extends State<AutopoolTable> {
     _colors.clear();
     _moveMode = null;
     for (final r in data.rows) {
-      _rows.add([for (final c in r.cells) TextEditingController(text: c)]);
+      _rows.add([for (final c in r.cells) FormattedTextController(text: c)]);
       _focus.add([for (var i = 0; i < r.cells.length; i++) FocusNode()]);
       _marked.add(r.marked);
       _colors.add(r.color);
@@ -136,6 +139,7 @@ class AutopoolTableState extends State<AutopoolTable> {
   @override
   void dispose() {
     _disposeControllers();
+    _findChanges.dispose();
     super.dispose();
   }
 
@@ -143,6 +147,27 @@ class AutopoolTableState extends State<AutopoolTable> {
 
   /// True, wenn gerade in irgendeiner Zelle getippt wird.
   bool get hasFocus => _focus.any((row) => row.any((f) => f.hasFocus));
+
+  final ValueNotifier<int> _findChanges = ValueNotifier(0);
+
+  /// Für die Suchleiste: meldet, dass sich [findFields] geändert haben kann.
+  Listenable get findChanges => _findChanges;
+
+  /// Alle Zellen Zeile für Zeile.
+  List<FindField> get findFields => [
+        for (var r = 0; r < _rows.length; r++)
+          for (var c = 0; c < _rows[r].length; c++)
+            FindField(_rows[r][c], _focus[r][c],
+                background:
+                    _colors[r] == null ? null : _parseColor(_colors[r]!)),
+      ];
+
+  // Jede Änderung an den Zeilen läuft über setState.
+  @override
+  void setState(VoidCallback fn) {
+    super.setState(fn);
+    _findChanges.value++;
+  }
 
   /// Aktueller Stand als JSON-String (für Speichern).
   String get currentJson => _toData().toJsonString();
@@ -164,7 +189,7 @@ class AutopoolTableState extends State<AutopoolTable> {
       Color(int.parse('FF${hex.replaceFirst('#', '')}', radix: 16));
 
   void _addEmptyRowInternal({int cols = kAutopoolColCount}) {
-    _rows.add([for (var i = 0; i < cols; i++) TextEditingController()]);
+    _rows.add([for (var i = 0; i < cols; i++) FormattedTextController()]);
     _focus.add([for (var i = 0; i < cols; i++) FocusNode()]);
     _marked.add(false);
     _colors.add(null);
@@ -184,7 +209,7 @@ class AutopoolTableState extends State<AutopoolTable> {
   void _duplicateRow(int index) {
     setState(() {
       _rows.insert(index + 1,
-          [for (final c in _rows[index]) TextEditingController(text: c.text)]);
+          [for (final c in _rows[index]) FormattedTextController(text: c.text)]);
       _focus.insert(
           index + 1, [for (var i = 0; i < _rows[index].length; i++) FocusNode()]);
       _marked.insert(index + 1, _marked[index]);

@@ -1183,7 +1183,7 @@ class _NoteEditorScreenState extends State<NoteEditorScreen>
             if (_findOpen)
               FindBar(
                 key: _findBar,
-                fields: [
+                fields: () => [
                   FindField(_titleController, _titleFocus),
                   FindField(_contentController, _contentFocus),
                 ],
