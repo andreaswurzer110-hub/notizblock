@@ -227,7 +227,8 @@ class FormattedTextController extends TextEditingController {
         ? value.composing
         : TextRange.empty;
     final misspelled = _visibleSpellRanges(composing);
-    if (!hasFormatting && misspelled.isEmpty) {
+    final found = findMatches;
+    if (!hasFormatting && misspelled.isEmpty && found.isEmpty) {
       return super.buildTextSpan(
           context: context, style: style, withComposing: withComposing);
     }
@@ -240,8 +241,52 @@ class FormattedTextController extends TextEditingController {
         baseColor: style?.color,
         composing: composing,
         misspelled: misspelled,
+        found: found,
+        currentFound: _findCurrent,
+        findColors: _findColors,
       ),
     );
+  }
+
+  // --- Suche in der Notiz (Strg+F, seit 1.47.0) ----------------------------
+
+  String _findQuery = '';
+  int _findCurrent = -1;
+  FindColors _findColors = FindColors.warm;
+  String? _findText;
+  List<TextRange> _findMatches = const [];
+
+  /// Fundstellen des Suchbegriffs im aktuellen Text, Groß-/Kleinschreibung
+  /// egal. Nach einer Textänderung sucht der nächste Aufruf neu.
+  List<TextRange> get findMatches {
+    if (_findText != text) {
+      _findText = text;
+      _findMatches = _findQuery.isEmpty
+          ? const []
+          : [
+              for (final m in RegExp(RegExp.escape(_findQuery),
+                      caseSensitive: false, unicode: true)
+                  .allMatches(text))
+                TextRange(start: m.start, end: m.end),
+            ];
+    }
+    return _findMatches;
+  }
+
+  /// Suchbegriff ('' = Suche aus) und angesprungener Treffer (-1 = keiner).
+  /// Ändert nur die Anzeige, weder Text noch Schreibmarke.
+  void setFind(String query, {int current = -1, FindColors? colors}) {
+    colors ??= _findColors;
+    if (query == _findQuery &&
+        current == _findCurrent &&
+        identical(colors, _findColors)) {
+      return;
+    }
+    if (query != _findQuery) _findText = null;
+    _findQuery = query;
+    _findCurrent = current;
+    _findColors = colors;
+    notifyListeners();
   }
 
   // --- Rechtschreibprüfung (seit 1.39.0) -----------------------------------

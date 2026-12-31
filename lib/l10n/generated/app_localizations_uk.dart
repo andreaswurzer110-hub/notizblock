@@ -24,6 +24,12 @@ class AppLocalizationsUk extends AppLocalizations {
   String get searchHint => 'Пошук нотаток...';
 
   @override
+  String get findPrevious => 'Попередній збіг';
+
+  @override
+  String get findNext => 'Наступний збіг';
+
+  @override
   String get delete => 'Видалити';
 
   @override

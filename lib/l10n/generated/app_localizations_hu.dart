@@ -24,6 +24,12 @@ class AppLocalizationsHu extends AppLocalizations {
   String get searchHint => 'Keresés a jegyzetekben...';
 
   @override
+  String get findPrevious => 'Előző találat';
+
+  @override
+  String get findNext => 'Következő találat';
+
+  @override
   String get delete => 'Törlés';
 
   @override

@@ -245,6 +245,25 @@ erscheinen bei der Einkaufsliste“. Gilt in Editor, Tab-Modus und Notizzettel
 - Tests: `test/shopping_list_view_test.dart`, `test/shopping_sort_test.dart`, große Schrift
   in `test/text_scale_test.dart`.
 
+## Suchen mit Strg+F (Windows/Linux, seit 1.47.0)
+
+- **Übersicht:** Strg+F öffnet die Suche über alle Notizen (wie die Lupe), Esc
+  beendet sie.
+- **Textnotiz (Editor, Tab, Notizzettel):** Strg+F blendet eine Leiste ein
+  (`lib/widgets/find_bar.dart`): Suchbegriff, „3/12“, zurück, weiter, schließen.
+  Enter/F3 = weiter, Umschalt+Enter/Umschalt+F3 = zurück, Esc = schließen (der
+  Treffer steht dann markiert im Text). Groß-/Kleinschreibung egal; eine
+  Markierung im Text wird zum Suchbegriff. Der Editor sucht auch in der Überschrift.
+- Die Treffer sind nur Hintergrundfarbe in `FormattedTextController.buildTextSpan`
+  (`setFind`), Text und `modifiedAt` bleiben unberührt. Farben je nach Notizfarbe
+  (`FindColors`): orange, auf gelb/orange/rot blau.
+- Einkaufsliste und Autopool haben keine Suche in der Notiz.
+- **Falle:** `FindShortcuts` hört über `HardwareKeyboard` statt über
+  `CallbackShortcuts` – eine frisch geöffnete Notiz hat keinen Fokus, Strg+F käme
+  sonst erst nach einem Klick in den Text an. Deshalb prüft es selbst, ob seine
+  Seite vorne ist (Dialog darüber, versteckter Tab).
+- Ohne Tastatur gibt es keinen Weg zur Leiste, darum bleibt Android außen vor.
+
 ## Tab-Modus (Windows/Linux, seit 1.38.0)
 
 Andis Wunsch: „vom Prinzip so wie der Editor bei W11“, aber die einfachen

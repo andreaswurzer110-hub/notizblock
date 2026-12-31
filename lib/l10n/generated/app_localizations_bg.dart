@@ -24,6 +24,12 @@ class AppLocalizationsBg extends AppLocalizations {
   String get searchHint => 'Търсене в бележките...';
 
   @override
+  String get findPrevious => 'Предишен резултат';
+
+  @override
+  String get findNext => 'Следващ резултат';
+
+  @override
   String get delete => 'Изтриване';
 
   @override

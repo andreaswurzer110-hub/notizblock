@@ -24,6 +24,12 @@ class AppLocalizationsEs extends AppLocalizations {
   String get searchHint => 'Buscar notas...';
 
   @override
+  String get findPrevious => 'Resultado anterior';
+
+  @override
+  String get findNext => 'Resultado siguiente';
+
+  @override
   String get delete => 'Eliminar';
 
   @override

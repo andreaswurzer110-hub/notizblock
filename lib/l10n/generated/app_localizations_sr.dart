@@ -24,6 +24,12 @@ class AppLocalizationsSr extends AppLocalizations {
   String get searchHint => 'Претражи белешке...';
 
   @override
+  String get findPrevious => 'Претходни резултат';
+
+  @override
+  String get findNext => 'Следећи резултат';
+
+  @override
   String get delete => 'Избриши';
 
   @override
@@ -895,6 +901,12 @@ class AppLocalizationsSrLatn extends AppLocalizationsSr {
 
   @override
   String get searchHint => 'Pretraži beleške...';
+
+  @override
+  String get findPrevious => 'Prethodni rezultat';
+
+  @override
+  String get findNext => 'Sledeći rezultat';
 
   @override
   String get delete => 'Izbriši';

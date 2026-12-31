@@ -5,6 +5,8 @@
   "settings": "Ayarlar",
   "search": "Ara",
   "searchHint": "Notlarda ara...",
+  "findPrevious": "Önceki sonuç",
+  "findNext": "Sonraki sonuç",
   "delete": "Sil",
   "deleteNote": "Notu sil",
   "deleteNoteConfirm": "Bu notu gerçekten silmek istiyor musunuz?",

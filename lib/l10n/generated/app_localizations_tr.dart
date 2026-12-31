@@ -24,6 +24,12 @@ class AppLocalizationsTr extends AppLocalizations {
   String get searchHint => 'Notlarda ara...';
 
   @override
+  String get findPrevious => 'Önceki sonuç';
+
+  @override
+  String get findNext => 'Sonraki sonuç';
+
+  @override
   String get delete => 'Sil';
 
   @override

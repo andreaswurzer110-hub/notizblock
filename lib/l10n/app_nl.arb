@@ -5,6 +5,8 @@
   "settings": "Instellingen",
   "search": "Zoeken",
   "searchHint": "Notities zoeken...",
+  "findPrevious": "Vorige resultaat",
+  "findNext": "Volgende resultaat",
   "delete": "Verwijderen",
   "deleteNote": "Notitie verwijderen",
   "deleteNoteConfirm": "Wil je deze notitie echt verwijderen?",

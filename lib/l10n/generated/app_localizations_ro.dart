@@ -24,6 +24,12 @@ class AppLocalizationsRo extends AppLocalizations {
   String get searchHint => 'Caută în notițe...';
 
   @override
+  String get findPrevious => 'Rezultatul anterior';
+
+  @override
+  String get findNext => 'Rezultatul următor';
+
+  @override
   String get delete => 'Șterge';
 
   @override

@@ -6,6 +6,7 @@ import '../models/note.dart';
 import '../providers/note_tabs_controller.dart';
 import '../providers/notes_provider.dart';
 import '../providers/settings_provider.dart';
+import '../widgets/find_bar.dart';
 import '../widgets/note_card.dart';
 import '../widgets/color_picker.dart';
 import '../widgets/folder_picker.dart';
@@ -31,6 +32,7 @@ class HomeScreen extends StatefulWidget {
 
 class _HomeScreenState extends State<HomeScreen> {
   final TextEditingController _searchController = TextEditingController();
+  final FocusNode _searchFocus = FocusNode();
   bool _isSearching = false;
   bool _isSyncing = false;
   // Welche Notizen sind als Desktop-Widget angeheftet (Windows/Linux). Wird für
@@ -79,11 +81,22 @@ class _HomeScreenState extends State<HomeScreen> {
     GoogleDriveService.instance.signedInNotifier
         .removeListener(_onSignInChanged);
     _searchController.dispose();
+    _searchFocus.dispose();
     super.dispose();
   }
 
   void _startSearch() {
     setState(() => _isSearching = true);
+  }
+
+  // Strg+F: Suche öffnen bzw. zurück in den Suchbegriff springen.
+  void _findNotes() {
+    if (!_isSearching) _startSearch();
+    _searchController.selection = TextSelection(
+        baseOffset: 0, extentOffset: _searchController.text.length);
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      if (mounted) _searchFocus.requestFocus();
+    });
   }
 
   void _stopSearch() {
@@ -840,7 +853,15 @@ class _HomeScreenState extends State<HomeScreen> {
   }
 
   @override
-  Widget build(BuildContext context) {
+  Widget build(BuildContext context) => FindShortcuts(
+        // Der Auswahlmodus hat keine Suche.
+        onFind: _selectionMode ? null : _findNotes,
+        isOpen: _isSearching && !_selectionMode,
+        onClose: _stopSearch,
+        child: _buildPage(context),
+      );
+
+  Widget _buildPage(BuildContext context) {
     final l10n = AppLocalizations.of(context)!;
     final settings = context.watch<SettingsProvider>();
     final selectedFolder = context.watch<NotesProvider>().selectedFolder;
@@ -885,6 +906,7 @@ class _HomeScreenState extends State<HomeScreen> {
         title: _isSearching
             ? TextField(
                 controller: _searchController,
+                focusNode: _searchFocus,
                 autofocus: true,
                 decoration: InputDecoration(hintText: l10n.searchHint, border: InputBorder.none),
                 onChanged: (value) => context.read<NotesProvider>().search(value),

@@ -5,6 +5,8 @@
   "settings": "Einstellungen",
   "search": "Suchen",
   "searchHint": "Notizen durchsuchen...",
+  "findPrevious": "Vorheriger Treffer",
+  "findNext": "Nächster Treffer",
   "delete": "Löschen",
   "deleteNote": "Notiz löschen",
   "deleteNoteConfirm": "Möchtest du diese Notiz wirklich löschen?",

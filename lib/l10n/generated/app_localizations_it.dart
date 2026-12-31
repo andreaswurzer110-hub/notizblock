@@ -24,6 +24,12 @@ class AppLocalizationsIt extends AppLocalizations {
   String get searchHint => 'Cerca tra le note...';
 
   @override
+  String get findPrevious => 'Risultato precedente';
+
+  @override
+  String get findNext => 'Risultato successivo';
+
+  @override
   String get delete => 'Elimina';
 
   @override

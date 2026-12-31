@@ -24,6 +24,12 @@ class AppLocalizationsDa extends AppLocalizations {
   String get searchHint => 'Søg i noter...';
 
   @override
+  String get findPrevious => 'Forrige resultat';
+
+  @override
+  String get findNext => 'Næste resultat';
+
+  @override
   String get delete => 'Slet';
 
   @override

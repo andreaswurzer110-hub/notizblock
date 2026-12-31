@@ -5,6 +5,8 @@
   "settings": "Налаштування",
   "search": "Пошук",
   "searchHint": "Пошук нотаток...",
+  "findPrevious": "Попередній збіг",
+  "findNext": "Наступний збіг",
   "delete": "Видалити",
   "deleteNote": "Видалити нотатку",
   "deleteNoteConfirm": "Справді видалити цю нотатку?",

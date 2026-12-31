@@ -5,6 +5,8 @@
   "settings": "Nastavenia",
   "search": "Hľadať",
   "searchHint": "Hľadať v poznámkach...",
+  "findPrevious": "Predchádzajúci výskyt",
+  "findNext": "Ďalší výskyt",
   "delete": "Odstrániť",
   "deleteNote": "Odstrániť poznámku",
   "deleteNoteConfirm": "Naozaj chcete odstrániť túto poznámku?",

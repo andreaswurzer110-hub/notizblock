@@ -5,6 +5,8 @@
   "settings": "Indstillinger",
   "search": "Søg",
   "searchHint": "Søg i noter...",
+  "findPrevious": "Forrige resultat",
+  "findNext": "Næste resultat",
   "delete": "Slet",
   "deleteNote": "Slet note",
   "deleteNoteConfirm": "Vil du virkelig slette denne note?",

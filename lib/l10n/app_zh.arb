@@ -5,6 +5,8 @@
   "settings": "设置",
   "search": "搜索",
   "searchHint": "搜索笔记…",
+  "findPrevious": "上一个匹配项",
+  "findNext": "下一个匹配项",
   "delete": "删除",
   "deleteNote": "删除笔记",
   "deleteNoteConfirm": "确定要删除这条笔记吗？",

@@ -24,6 +24,12 @@ class AppLocalizationsNl extends AppLocalizations {
   String get searchHint => 'Notities zoeken...';
 
   @override
+  String get findPrevious => 'Vorige resultaat';
+
+  @override
+  String get findNext => 'Volgende resultaat';
+
+  @override
   String get delete => 'Verwijderen';
 
   @override

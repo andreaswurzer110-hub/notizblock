@@ -24,6 +24,12 @@ class AppLocalizationsDe extends AppLocalizations {
   String get searchHint => 'Notizen durchsuchen...';
 
   @override
+  String get findPrevious => 'Vorheriger Treffer';
+
+  @override
+  String get findNext => 'Nächster Treffer';
+
+  @override
   String get delete => 'Löschen';
 
   @override

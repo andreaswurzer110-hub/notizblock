@@ -175,6 +175,18 @@ abstract class AppLocalizations {
   /// **'Notizen durchsuchen...'**
   String get searchHint;
 
+  /// No description provided for @findPrevious.
+  ///
+  /// In de, this message translates to:
+  /// **'Vorheriger Treffer'**
+  String get findPrevious;
+
+  /// No description provided for @findNext.
+  ///
+  /// In de, this message translates to:
+  /// **'Nächster Treffer'**
+  String get findNext;
+
   /// No description provided for @delete.
   ///
   /// In de, this message translates to:

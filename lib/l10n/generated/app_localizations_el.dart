@@ -24,6 +24,12 @@ class AppLocalizationsEl extends AppLocalizations {
   String get searchHint => 'Αναζήτηση σημειώσεων...';
 
   @override
+  String get findPrevious => 'Προηγούμενο αποτέλεσμα';
+
+  @override
+  String get findNext => 'Επόμενο αποτέλεσμα';
+
+  @override
   String get delete => 'Διαγραφή';
 
   @override

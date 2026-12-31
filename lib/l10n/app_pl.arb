@@ -5,6 +5,8 @@
   "settings": "Ustawienia",
   "search": "Szukaj",
   "searchHint": "Szukaj notatek...",
+  "findPrevious": "Poprzedni wynik",
+  "findNext": "Następny wynik",
   "delete": "Usuń",
   "deleteNote": "Usuń notatkę",
   "deleteNoteConfirm": "Czy na pewno usunąć tę notatkę?",

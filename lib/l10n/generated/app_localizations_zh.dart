@@ -24,6 +24,12 @@ class AppLocalizationsZh extends AppLocalizations {
   String get searchHint => '搜索笔记…';
 
   @override
+  String get findPrevious => '上一个匹配项';
+
+  @override
+  String get findNext => '下一个匹配项';
+
+  @override
   String get delete => '删除';
 
   @override

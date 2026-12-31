@@ -5,6 +5,8 @@
   "settings": "Settings",
   "search": "Search",
   "searchHint": "Search notes...",
+  "findPrevious": "Previous match",
+  "findNext": "Next match",
   "delete": "Delete",
   "deleteNote": "Delete Note",
   "deleteNoteConfirm": "Do you really want to delete this note?",

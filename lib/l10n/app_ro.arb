@@ -5,6 +5,8 @@
   "settings": "Setări",
   "search": "Căutare",
   "searchHint": "Caută în notițe...",
+  "findPrevious": "Rezultatul anterior",
+  "findNext": "Rezultatul următor",
   "delete": "Șterge",
   "deleteNote": "Șterge notița",
   "deleteNoteConfirm": "Sigur vrei să ștergi această notiță?",

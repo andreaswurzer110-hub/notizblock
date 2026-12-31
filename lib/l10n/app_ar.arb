@@ -5,6 +5,8 @@
   "settings": "الإعدادات",
   "search": "بحث",
   "searchHint": "البحث في الملاحظات...",
+  "findPrevious": "النتيجة السابقة",
+  "findNext": "النتيجة التالية",
   "delete": "حذف",
   "deleteNote": "حذف الملاحظة",
   "deleteNoteConfirm": "هل تريد حقًا حذف هذه الملاحظة؟",

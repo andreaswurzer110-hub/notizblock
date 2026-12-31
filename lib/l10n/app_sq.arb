@@ -5,6 +5,8 @@
   "settings": "Cilësimet",
   "search": "Kërko",
   "searchHint": "Kërko në shënime...",
+  "findPrevious": "Rezultati i mëparshëm",
+  "findNext": "Rezultati tjetër",
   "delete": "Fshi",
   "deleteNote": "Fshi shënimin",
   "deleteNoteConfirm": "Do ta fshish vërtet këtë shënim?",

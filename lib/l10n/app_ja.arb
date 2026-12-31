@@ -5,6 +5,8 @@
   "settings": "設定",
   "search": "検索",
   "searchHint": "メモを検索…",
+  "findPrevious": "前の一致",
+  "findNext": "次の一致",
   "delete": "削除",
   "deleteNote": "メモを削除",
   "deleteNoteConfirm": "このメモを削除しますか？",

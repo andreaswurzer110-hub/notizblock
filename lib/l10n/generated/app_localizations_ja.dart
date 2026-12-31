@@ -24,6 +24,12 @@ class AppLocalizationsJa extends AppLocalizations {
   String get searchHint => 'メモを検索…';
 
   @override
+  String get findPrevious => '前の一致';
+
+  @override
+  String get findNext => '次の一致';
+
+  @override
   String get delete => '削除';
 
   @override

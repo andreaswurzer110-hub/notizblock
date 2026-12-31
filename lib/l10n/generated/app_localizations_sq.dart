@@ -24,6 +24,12 @@ class AppLocalizationsSq extends AppLocalizations {
   String get searchHint => 'Kërko në shënime...';
 
   @override
+  String get findPrevious => 'Rezultati i mëparshëm';
+
+  @override
+  String get findNext => 'Rezultati tjetër';
+
+  @override
   String get delete => 'Fshi';
 
   @override

@@ -24,6 +24,12 @@ class AppLocalizationsPt extends AppLocalizations {
   String get searchHint => 'Pesquisar notas...';
 
   @override
+  String get findPrevious => 'Resultado anterior';
+
+  @override
+  String get findNext => 'Próximo resultado';
+
+  @override
   String get delete => 'Excluir';
 
   @override

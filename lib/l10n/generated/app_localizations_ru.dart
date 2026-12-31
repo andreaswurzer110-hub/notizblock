@@ -24,6 +24,12 @@ class AppLocalizationsRu extends AppLocalizations {
   String get searchHint => 'Поиск заметок...';
 
   @override
+  String get findPrevious => 'Предыдущее совпадение';
+
+  @override
+  String get findNext => 'Следующее совпадение';
+
+  @override
   String get delete => 'Удалить';
 
   @override

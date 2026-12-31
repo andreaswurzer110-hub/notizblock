@@ -24,6 +24,12 @@ class AppLocalizationsCs extends AppLocalizations {
   String get searchHint => 'Hledat v poznámkách...';
 
   @override
+  String get findPrevious => 'Předchozí výskyt';
+
+  @override
+  String get findNext => 'Další výskyt';
+
+  @override
   String get delete => 'Smazat';
 
   @override

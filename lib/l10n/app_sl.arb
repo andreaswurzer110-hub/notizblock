@@ -5,6 +5,8 @@
   "settings": "Nastavitve",
   "search": "Iskanje",
   "searchHint": "Išči po zapiskih...",
+  "findPrevious": "Prejšnji zadetek",
+  "findNext": "Naslednji zadetek",
   "delete": "Izbriši",
   "deleteNote": "Izbriši zapisek",
   "deleteNoteConfirm": "Ali res želite izbrisati ta zapisek?",

@@ -5,6 +5,8 @@
   "settings": "Podešavanja",
   "search": "Pretraga",
   "searchHint": "Pretraži beleške...",
+  "findPrevious": "Prethodni rezultat",
+  "findNext": "Sledeći rezultat",
   "delete": "Izbriši",
   "deleteNote": "Izbriši belešku",
   "deleteNoteConfirm": "Da li zaista želite da izbrišete ovu belešku?",

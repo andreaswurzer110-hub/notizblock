@@ -5,6 +5,8 @@
   "settings": "Ajustes",
   "search": "Buscar",
   "searchHint": "Buscar notas...",
+  "findPrevious": "Resultado anterior",
+  "findNext": "Resultado siguiente",
   "delete": "Eliminar",
   "deleteNote": "Eliminar nota",
   "deleteNoteConfirm": "¿Seguro que quieres eliminar esta nota?",

@@ -16,6 +16,7 @@ import '../widgets/color_picker.dart';
 import '../widgets/conflict_banner.dart';
 import '../widgets/editor_tab.dart';
 import '../widgets/fill_down_column.dart';
+import '../widgets/find_bar.dart';
 import '../widgets/note_context_menu.dart';
 import '../widgets/folder_picker.dart';
 import '../widgets/format_bar.dart';
@@ -112,6 +113,9 @@ class _NoteEditorScreenState extends State<NoteEditorScreen>
   // wird nur bei einem Wechsel, nicht bei jedem Zeichen.
   bool _undoShown = false;
   bool _redoShown = false;
+  // Suche in der Notiz (Strg+F, seit 1.47.0).
+  bool _findOpen = false;
+  final GlobalKey<FindBarState> _findBar = GlobalKey();
   // Stand der Notiz, den der Editor zuletzt aus der Datenbank übernommen oder
   // selbst gespeichert hat. Nur was davon abweicht, ist eine Fremdänderung.
   Note? _seenNote;
@@ -484,6 +488,15 @@ class _NoteEditorScreenState extends State<NoteEditorScreen>
     );
     _restoringSnapshot = false;
     setState(() => _hasChanges = true);
+  }
+
+  // Strg+F: Suchleiste öffnen bzw. zurück in den Suchbegriff springen.
+  void _openFind() {
+    if (_findOpen) {
+      _findBar.currentState?.start();
+    } else {
+      setState(() => _findOpen = true);
+    }
   }
 
   Color _parseColor(String hexColor) {
@@ -1116,7 +1129,13 @@ class _NoteEditorScreenState extends State<NoteEditorScreen>
         if (didPop || _tab != null) return;
         await _handleBack();
       },
-      child: Scaffold(
+      child: FindShortcuts(
+        onFind: _openFind,
+        isOpen: _findOpen,
+        onNext: () => _findBar.currentState?.next(),
+        onPrevious: () => _findBar.currentState?.previous(),
+        onClose: () => _findBar.currentState?.close(),
+        child: Scaffold(
         backgroundColor: scaffoldColor,
         appBar: _tab != null ? null : AppBar(
           backgroundColor: appBarColor,
@@ -1167,6 +1186,7 @@ class _NoteEditorScreenState extends State<NoteEditorScreen>
               ),
           ],
         ),
+      ),
       ),
     );
   }
@@ -1255,7 +1275,22 @@ class _NoteEditorScreenState extends State<NoteEditorScreen>
                     actions: headerActions,
                     foreground: noteTextColor,
                   ),
-            LayoutBuilder(builder: (context, viewport) {
+            Column(children: [
+            if (_findOpen)
+              FindBar(
+                key: _findBar,
+                fields: [
+                  FindField(_titleController, _titleFocus),
+                  FindField(_contentController, _contentFocus),
+                ],
+                noteColor: noteColor,
+                foreground: noteTextColor,
+                onClosed: () => setState(() => _findOpen = false),
+              ),
+            // Schlüssel: Mit und ohne Suchleiste dieselbe Bildlauffläche.
+            Expanded(
+            key: const ValueKey('noteScroll'),
+            child: LayoutBuilder(builder: (context, viewport) {
             final pagePadding = inTab
                 ? const EdgeInsets.fromLTRB(16, 4, 16, 16)
                 : const EdgeInsets.all(16);
@@ -1347,6 +1382,8 @@ class _NoteEditorScreenState extends State<NoteEditorScreen>
             ),
           );
           }),
+          ),
+          ]),
           ),
         ),
         );

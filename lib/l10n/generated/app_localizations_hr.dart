@@ -24,6 +24,12 @@ class AppLocalizationsHr extends AppLocalizations {
   String get searchHint => 'Pretraži bilješke...';
 
   @override
+  String get findPrevious => 'Prethodni rezultat';
+
+  @override
+  String get findNext => 'Sljedeći rezultat';
+
+  @override
   String get delete => 'Izbriši';
 
   @override

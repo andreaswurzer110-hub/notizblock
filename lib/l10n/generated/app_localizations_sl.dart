@@ -24,6 +24,12 @@ class AppLocalizationsSl extends AppLocalizations {
   String get searchHint => 'Išči po zapiskih...';
 
   @override
+  String get findPrevious => 'Prejšnji zadetek';
+
+  @override
+  String get findNext => 'Naslednji zadetek';
+
+  @override
   String get delete => 'Izbriši';
 
   @override

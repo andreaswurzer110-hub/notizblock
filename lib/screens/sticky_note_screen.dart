@@ -21,6 +21,7 @@ import '../widgets/autopool_table.dart';
 import '../widgets/shopping_list_view.dart';
 import '../widgets/color_picker.dart';
 import '../widgets/conflict_banner.dart';
+import '../widgets/find_bar.dart';
 import '../widgets/format_bar.dart';
 import '../widgets/formatted_text_controller.dart';
 import '../widgets/note_context_menu.dart';
@@ -74,6 +75,9 @@ class _StickyNoteScreenState extends State<StickyNoteScreen>
   // Ereignisse unter Linux nicht zuverlässig kommen.
   bool _windowActive = false;
   final FocusNode _contentFocus = FocusNode();
+  // Suche in der Notiz (Strg+F, seit 1.47.0), nur bei Textnotizen.
+  bool _findOpen = false;
+  final GlobalKey<FindBarState> _findBar = GlobalKey();
   // Autopool-Tabelle (nur bei type=='autopool'). Über den Key liest/setzt das
   // Fenster den Tabellenstand (z.B. externe Sync-Änderungen einspielen).
   final GlobalKey<AutopoolTableState> _autopoolKey =
@@ -1161,7 +1165,14 @@ class _StickyNoteScreenState extends State<StickyNoteScreen>
 
     // Der Titel steht in der Fenster-Titelleiste (window_manager.setTitle),
     // daher hier nur Toolbar + Notiz-Inhalt – keine doppelte Überschrift.
-    return Scaffold(
+    final isText = !_note!.isAutopool && !_note!.isShopping;
+    return FindShortcuts(
+      onFind: isText ? _openFind : null,
+      isOpen: _findOpen && isText,
+      onNext: () => _findBar.currentState?.next(),
+      onPrevious: () => _findBar.currentState?.previous(),
+      onClose: () => _findBar.currentState?.close(),
+      child: Scaffold(
       backgroundColor: backgroundColor,
       body: Column(
         children: [
@@ -1172,7 +1183,18 @@ class _StickyNoteScreenState extends State<StickyNoteScreen>
             onShowVersions: _showVersions,
             compact: true,
           ),
+          if (_findOpen && isText)
+            FindBar(
+              key: _findBar,
+              fields: [FindField(_contentController, _contentFocus)],
+              noteColor: backgroundColor,
+              foreground: _textColor,
+              margin: const EdgeInsets.fromLTRB(8, 4, 8, 4),
+              onClosed: () => setState(() => _findOpen = false),
+            ),
+          // Schlüssel: Mit und ohne Suchleiste dasselbe Textfeld.
           Expanded(
+            key: const ValueKey('noteBody'),
             child: _note!.isAutopool
                 ? SingleChildScrollView(
                     padding: const EdgeInsets.fromLTRB(8, 4, 8, 12),
@@ -1275,7 +1297,17 @@ class _StickyNoteScreenState extends State<StickyNoteScreen>
             ),
         ],
       ),
+      ),
     );
+  }
+
+  // Strg+F: Suchleiste öffnen bzw. zurück in den Suchbegriff springen.
+  void _openFind() {
+    if (_findOpen) {
+      _findBar.currentState?.start();
+    } else {
+      setState(() => _findOpen = true);
+    }
   }
 
   // Obere Leiste: Rückgängig/Wiederholen (links) – Zeit, Sync, Einstellungen,

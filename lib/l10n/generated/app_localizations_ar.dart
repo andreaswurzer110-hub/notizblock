@@ -24,6 +24,12 @@ class AppLocalizationsAr extends AppLocalizations {
   String get searchHint => 'البحث في الملاحظات...';
 
   @override
+  String get findPrevious => 'النتيجة السابقة';
+
+  @override
+  String get findNext => 'النتيجة التالية';
+
+  @override
   String get delete => 'حذف';
 
   @override

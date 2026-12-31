@@ -5,6 +5,8 @@
   "settings": "Beállítások",
   "search": "Keresés",
   "searchHint": "Keresés a jegyzetekben...",
+  "findPrevious": "Előző találat",
+  "findNext": "Következő találat",
   "delete": "Törlés",
   "deleteNote": "Jegyzet törlése",
   "deleteNoteConfirm": "Biztosan törlöd ezt a jegyzetet?",

@@ -485,7 +485,9 @@ class TextFormat {
 
   /// Text mit Formatierung als [TextSpan]-Kinder (für Anzeige ohne Editor).
   /// [composing] wird zusätzlich unterstrichen (Eingabe der Tastatur),
-  /// [misspelled] (sortiert, ohne Überlappung) bekommt eine rote Wellenlinie.
+  /// [misspelled] (sortiert, ohne Überlappung) bekommt eine rote Wellenlinie,
+  /// [found] (ebenso) den Hintergrund eines Suchtreffers, [currentFound] ist
+  /// der gerade angesprungene davon.
   static List<InlineSpan> spans(
     String text,
     List<CharStyle> styles,
@@ -493,6 +495,9 @@ class TextFormat {
     Color? baseColor,
     TextRange composing = TextRange.empty,
     List<TextRange> misspelled = const [],
+    List<TextRange> found = const [],
+    int currentFound = -1,
+    FindColors findColors = FindColors.warm,
   }) {
     final children = <InlineSpan>[];
     bool inComposing(int i) =>
@@ -511,16 +516,27 @@ class TextFormat {
       return m < misspelled.length && misspelled[m].start <= i;
     }
 
+    // Suchtreffer an der Stelle i (Nummer in [found]) oder -1.
+    var f = 0;
+    int foundAt(int i) {
+      while (f < found.length && found[f].end <= i) {
+        f++;
+      }
+      return f < found.length && found[f].start <= i ? f : -1;
+    }
+
     var i = 0;
     while (i < text.length) {
       final st = styleAt(i);
       final comp = inComposing(i);
       final mis = inMisspelled(i);
+      final hit = foundAt(i);
       var j = i + 1;
       while (j < text.length &&
           styleAt(j) == st &&
           inComposing(j) == comp &&
-          inMisspelled(j) == mis) {
+          inMisspelled(j) == mis &&
+          foundAt(j) == hit) {
         j++;
       }
       var ts = st.toTextStyle(baseFontSize, baseColor: baseColor);
@@ -536,9 +552,40 @@ class TextFormat {
           decorationColor: misspelledColor,
         );
       }
+      if (hit >= 0) {
+        // Eigene Textfarbe: Weiß auf dunkler Notiz oder eine gewählte
+        // Schriftfarbe wäre auf dem Treffer nicht lesbar.
+        final current = hit == currentFound;
+        ts = (ts ?? const TextStyle()).copyWith(
+          backgroundColor: current ? findColors.current : findColors.match,
+          color: current ? findColors.currentText : const Color(0xDD000000),
+        );
+      }
       children.add(TextSpan(text: text.substring(i, j), style: ts));
       i = j;
     }
     return children;
+  }
+}
+
+/// Farben der Suchtreffer: orange, auf gelben/orangen/roten Notizen blau –
+/// sonst gingen sie im Hintergrund unter.
+class FindColors {
+  const FindColors._(this.match, this.current, this.currentText);
+
+  final Color match;
+  final Color current;
+  final Color currentText;
+
+  static const FindColors warm =
+      FindColors._(Color(0xFFFFCC80), Color(0xFFFF6D00), Color(0xFF000000));
+  static const FindColors cool =
+      FindColors._(Color(0xFF90CAF9), Color(0xFF1565C0), Color(0xFFFFFFFF));
+
+  static FindColors on(Color background) {
+    final dr = background.r - warm.match.r;
+    final dg = background.g - warm.match.g;
+    final db = background.b - warm.match.b;
+    return dr * dr + dg * dg + db * db < 0.15 ? cool : warm;
   }
 }

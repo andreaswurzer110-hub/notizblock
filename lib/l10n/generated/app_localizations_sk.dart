@@ -24,6 +24,12 @@ class AppLocalizationsSk extends AppLocalizations {
   String get searchHint => 'Hľadať v poznámkach...';
 
   @override
+  String get findPrevious => 'Predchádzajúci výskyt';
+
+  @override
+  String get findNext => 'Ďalší výskyt';
+
+  @override
   String get delete => 'Odstrániť';
 
   @override

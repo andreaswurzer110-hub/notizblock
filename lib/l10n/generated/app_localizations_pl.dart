@@ -24,6 +24,12 @@ class AppLocalizationsPl extends AppLocalizations {
   String get searchHint => 'Szukaj notatek...';
 
   @override
+  String get findPrevious => 'Poprzedni wynik';
+
+  @override
+  String get findNext => 'Następny wynik';
+
+  @override
   String get delete => 'Usuń';
 
   @override
