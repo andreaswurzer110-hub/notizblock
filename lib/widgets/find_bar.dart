@@ -95,7 +95,7 @@ class _FindShortcutsState extends State<FindShortcuts> {
   Widget build(BuildContext context) => widget.child;
 }
 
-/// Handy: „Suchen“ steht dort im ⋮-Menü der Notiz (keine Tasten für Strg+F).
+/// Handy: Bildschirmtastatur statt Strg+F, gesucht wird über das ⋮-Menü.
 /// `defaultTargetPlatform` statt `Platform`, damit Widget-Tests es setzen
 /// können.
 bool get findOnTouch =>

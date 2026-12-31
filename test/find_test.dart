@@ -483,6 +483,7 @@ void main() {
       await tester.tap(find.byIcon(Icons.more_vert));
       await settle(tester);
       expect(find.text('Suchen'), findsOneWidget);
+      expect(find.textContaining('+F'), findsNothing);
       await tester.tap(find.text('Suchen'));
       await settle(tester);
       expect(bar, findsOneWidget);
@@ -546,13 +547,15 @@ void main() {
       await finish(tester);
     }, variant: android);
 
-    testWidgets('am PC kein eigener Menüpunkt', (tester) async {
+    testWidgets('am PC steht Strg+F neben dem Menüpunkt', (tester) async {
       final note = Note(title: 'Obst', content: 'Birne');
       await start(tester, NoteEditorScreen(note: note), notes: [note]);
       await tester.tap(find.byIcon(Icons.more_vert));
       await settle(tester);
-      expect(find.text('Farbe'), findsOneWidget);
-      expect(find.text('Suchen'), findsNothing);
+      expect(find.text('Strg+F'), findsOneWidget);
+      await tester.tap(find.text('Suchen'));
+      await settle(tester);
+      expect(tester.widget<TextField>(query).focusNode!.hasFocus, isTrue);
       await finish(tester);
     }, variant: windows);
   });

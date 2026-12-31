@@ -245,7 +245,7 @@ erscheinen bei der Einkaufsliste“. Gilt in Editor, Tab-Modus und Notizzettel
 - Tests: `test/shopping_list_view_test.dart`, `test/shopping_sort_test.dart`, große Schrift
   in `test/text_scale_test.dart`.
 
-## Suchen mit Strg+F, am Handy im ⋮-Menü (seit 1.47.0)
+## Suchen mit Strg+F oder ⋮ → „Suchen“ (seit 1.47.0)
 
 - **Übersicht:** Strg+F öffnet die Suche über alle Notizen (wie die Lupe), Esc
   beendet sie.
@@ -262,10 +262,26 @@ erscheinen bei der Einkaufsliste“. Gilt in Editor, Tab-Modus und Notizzettel
   `CallbackShortcuts` – eine frisch geöffnete Notiz hat keinen Fokus, Strg+F käme
   sonst erst nach einem Klick in den Text an. Deshalb prüft es selbst, ob seine
   Seite vorne ist (Dialog darüber, versteckter Tab).
-- **Android:** dieselbe Leiste über ⋮ → „Suchen“ in der Textnotiz (nur dort,
-  am PC steht der Punkt nicht im Menü). Die Eingabetaste der Tastatur springt
+- **⋮ → „Suchen“** öffnet dieselbe Leiste, am PC (seit 1.48.0) mit „Strg+F“
+  daneben. **Android:** Die Eingabetaste der Tastatur springt
   weiter, Zurück schließt zuerst die Leiste. Wer nur gelesen hat, bekommt danach
   keine Tastatur; wer gerade geschrieben hat, findet den Treffer markiert.
+
+## Menü einer Notiz (seit 1.48.0)
+
+Alle Menüs zu einer Notiz kommen aus `lib/widgets/note_menu.dart` und sind gleich
+geordnet: ⋮ in den drei Editoren und im Notizzettel, langes Drücken und
+Rechtsklick in der Übersicht.
+
+1. Suchen (nur Textnotizen)
+2. Anheften, Widget, Farbe, In Ordner verschieben, „Weitere Optionen ›“
+3. Archivieren, Löschen
+
+Untermenü „Weitere Optionen“: Drucken, Frühere Versionen, Archiv &
+Wiederherstellen (im Notizzettel „Hauptmenü öffnen“), Einstellungen, darunter
+„Erstellt“ und „Geändert“. Neue Einträge zuerst ins Untermenü, damit das
+Hauptmenü kurz bleibt. `onTap` läuft erst nach dem Schließen, also mit dem Context
+des Bildschirms. Tests: `test/note_menu_test.dart` (Bilder: `MENU_BILDER`).
 
 ## Tab-Modus (Windows/Linux, seit 1.38.0)
 

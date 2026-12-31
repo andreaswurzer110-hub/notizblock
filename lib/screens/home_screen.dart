@@ -11,6 +11,7 @@ import '../widgets/note_card.dart';
 import '../widgets/color_picker.dart';
 import '../widgets/folder_picker.dart';
 import '../widgets/print_menu.dart';
+import '../widgets/note_menu.dart';
 import '../widgets/sheet_body.dart';
 import '../widgets/version_history.dart';
 import '../services/sticky_note_service.dart';
@@ -549,283 +550,111 @@ class _HomeScreenState extends State<HomeScreen> {
   // Rechtsklick-Kontextmenü (Desktop)
   Future<void> _showContextMenu(Note note, Offset position) async {
     final l10n = AppLocalizations.of(context)!;
-    final overlay =
-        Overlay.of(context).context.findRenderObject() as RenderBox;
     final isWidget = await StickyNoteService.instance.isWidget(note.id);
     if (!mounted) return;
-
-    final selected = await showMenu<String>(
-      context: context,
-      position: RelativeRect.fromRect(
-        position & const Size(40, 40),
-        Offset.zero & overlay.size,
+    await showNotePopupMenu(
+      context,
+      _noteMenu(
+        note,
+        window: _isDesktop
+            ? NoteMenuItem(
+                icon: isWidget ? Icons.widgets : Icons.widgets_outlined,
+                title: isWidget ? l10n.unpinWidget : l10n.pinAsWidget,
+                onTap: () => _toggleWidget(note),
+              )
+            : null,
       ),
-      items: [
-        if (_isDesktop)
-          PopupMenuItem(
-            value: 'widget',
-            child: ListTile(
-              dense: true,
-              contentPadding: EdgeInsets.zero,
-              leading: Icon(isWidget ? Icons.widgets : Icons.widgets_outlined),
-              title: Text(isWidget ? l10n.unpinWidget : l10n.pinAsWidget),
-            ),
-          ),
-        PopupMenuItem(
-          value: 'pin',
-          child: ListTile(
-            dense: true,
-            contentPadding: EdgeInsets.zero,
-            leading: Icon(
-                note.isPinned ? Icons.push_pin_outlined : Icons.push_pin),
-            title: Text(note.isPinned ? l10n.unpin : l10n.pin),
-          ),
-        ),
-        PopupMenuItem(
-          value: 'color',
-          child: ListTile(
-            dense: true,
-            contentPadding: EdgeInsets.zero,
-            leading: const Icon(Icons.palette_outlined),
-            title: Text(l10n.color),
-          ),
-        ),
-        PopupMenuItem(
-          value: 'folder',
-          child: ListTile(
-            dense: true,
-            contentPadding: EdgeInsets.zero,
-            leading: const Icon(Icons.drive_file_move_outlined),
-            title: Text(l10n.moveToFolder),
-          ),
-        ),
-        PopupMenuItem(
-          value: 'print',
-          child: ListTile(
-            dense: true,
-            contentPadding: EdgeInsets.zero,
-            leading: const Icon(Icons.print_outlined),
-            title: Text(l10n.printExport),
-          ),
-        ),
-        PopupMenuItem(
-          value: 'history',
-          child: ListTile(
-            dense: true,
-            contentPadding: EdgeInsets.zero,
-            leading: const Icon(Icons.history),
-            title: Text(l10n.versionHistory),
-          ),
-        ),
-        PopupMenuItem(
-          value: 'select',
-          child: ListTile(
-            dense: true,
-            contentPadding: EdgeInsets.zero,
-            leading: const Icon(Icons.checklist),
-            title: Text(l10n.selectNotes),
-          ),
-        ),
-        PopupMenuItem(
-          value: 'archive',
-          child: ListTile(
-            dense: true,
-            contentPadding: EdgeInsets.zero,
-            leading: const Icon(Icons.archive_outlined),
-            title: Text(l10n.archive),
-          ),
-        ),
-        PopupMenuItem(
-          value: 'archiveRestore',
-          child: ListTile(
-            dense: true,
-            contentPadding: EdgeInsets.zero,
-            leading: const Icon(Icons.unarchive_outlined),
-            title: Text(l10n.archiveAndRestore),
-          ),
-        ),
-        PopupMenuItem(
-          value: 'delete',
-          child: ListTile(
-            dense: true,
-            contentPadding: EdgeInsets.zero,
-            leading: const Icon(Icons.delete_outlined, color: Colors.red),
-            title: Text(l10n.delete,
-                style: const TextStyle(color: Colors.red)),
-          ),
-        ),
-      ],
+      position,
     );
-
-    if (!mounted || selected == null) return;
-    switch (selected) {
-      case 'widget':
-        _toggleWidget(note);
-        break;
-      case 'pin':
-        context.read<NotesProvider>().togglePin(note.id);
-        break;
-      case 'color':
-        final newColor =
-            await showColorPickerSheet(context, currentColor: note.color);
-        if (newColor != null && mounted) {
-          context.read<NotesProvider>().changeColor(note.id, newColor);
-        }
-        break;
-      case 'folder':
-        showMoveToFolderSheet(context,
-            noteId: note.id, currentFolder: note.folder);
-        break;
-      case 'print':
-        showPrintMenu(context, note);
-        break;
-      case 'history':
-        showVersionHistory(context, note);
-        break;
-      case 'select':
-        _startSelection(note);
-        break;
-      case 'archive':
-        context.read<NotesProvider>().archiveNote(note.id);
-        break;
-      case 'archiveRestore':
-        _openArchive();
-        break;
-      case 'delete':
-        _confirmDelete(note);
-        break;
-    }
   }
 
+  // Langes Drücken: Menü als Blatt von unten.
   void _showNoteOptions(Note note) {
     final l10n = AppLocalizations.of(context)!;
-
-    // WICHTIG: Der Builder-Context des Sheets ist NACH Navigator.pop nicht mehr
-    // gemountet. Zum Schließen daher `sheetContext`, für Folgeaktionen aber den
-    // Screen-Context (`context` dieses States). Sonst bricht z.B. der
-    // context.mounted-Check in showFolderPicker ab und die Verschiebung passiert
-    // nicht – das war der Android-„erst nach ein paar Versuchen"-Bug (Desktop war
-    // nie betroffen, weil das Rechtsklick-Menü schon den Screen-Context nutzt).
-    showModalBottomSheet(
-      context: context,
-      isScrollControlled: true,
-      shape: const RoundedRectangleBorder(
-        borderRadius: BorderRadius.vertical(top: Radius.circular(24)),
+    showNoteMenu(
+      context,
+      title: note.title.isNotEmpty ? note.title : l10n.emptyNote,
+      _noteMenu(
+        note,
+        window: _isDesktop
+            ? NoteMenuItem(
+                icon: Icons.open_in_new,
+                title: l10n.openAsStickyNote,
+                subtitle: l10n.openAsStickyNoteSubtitle,
+                onTap: () => _openAsStickyNote(note),
+              )
+            : null,
       ),
-      builder: (sheetContext) {
-        return SheetBody(
-          child: Padding(
-            padding: const EdgeInsets.symmetric(vertical: 16),
-            child: Column(
-              mainAxisSize: MainAxisSize.min,
-              children: [
-                Padding(
-                  padding: const EdgeInsets.symmetric(horizontal: 24),
-                  child: Text(
-                    note.title.isNotEmpty ? note.title : l10n.emptyNote,
-                    style: Theme.of(sheetContext).textTheme.titleMedium?.copyWith(fontWeight: FontWeight.bold),
-                    maxLines: 1,
-                    overflow: TextOverflow.ellipsis,
-                  ),
-                ),
-                const SizedBox(height: 16),
-                const Divider(height: 1),
+    );
+  }
 
-                // Sticky Note (Desktop)
-                if (_isDesktop)
-                  ListTile(
-                    leading: const Icon(Icons.open_in_new),
-                    title: Text(l10n.openAsStickyNote),
-                    subtitle: Text(l10n.openAsStickyNoteSubtitle),
-                    onTap: () {
-                      Navigator.pop(sheetContext);
-                      _openAsStickyNote(note);
-                    },
-                  ),
-
-                ListTile(
-                  leading: Icon(note.isPinned ? Icons.push_pin_outlined : Icons.push_pin),
-                  title: Text(note.isPinned ? l10n.unpin : l10n.pin),
-                  onTap: () {
-                    Navigator.pop(sheetContext);
-                    context.read<NotesProvider>().togglePin(note.id);
-                  },
-                ),
-                ListTile(
-                  leading: const Icon(Icons.palette_outlined),
-                  title: Text(l10n.color),
-                  onTap: () async {
-                    Navigator.pop(sheetContext);
-                    final newColor = await showColorPickerSheet(context, currentColor: note.color);
-                    if (newColor != null && mounted) {
-                      context.read<NotesProvider>().changeColor(note.id, newColor);
-                    }
-                  },
-                ),
-                ListTile(
-                  leading: const Icon(Icons.drive_file_move_outlined),
-                  title: Text(l10n.moveToFolder),
-                  onTap: () {
-                    Navigator.pop(sheetContext);
-                    showMoveToFolderSheet(context,
-                        noteId: note.id, currentFolder: note.folder);
-                  },
-                ),
-                ListTile(
-                  leading: const Icon(Icons.print_outlined),
-                  title: Text(l10n.printExport),
-                  onTap: () {
-                    Navigator.pop(sheetContext);
-                    showPrintMenu(context, note);
-                  },
-                ),
-                ListTile(
-                  leading: const Icon(Icons.history),
-                  title: Text(l10n.versionHistory),
-                  onTap: () {
-                    Navigator.pop(sheetContext);
-                    showVersionHistory(context, note);
-                  },
-                ),
-                // Mehrere Notizen gemeinsam bearbeiten – diese Notiz ist schon
-                // ausgewählt.
-                ListTile(
-                  leading: const Icon(Icons.checklist),
-                  title: Text(l10n.selectNotes),
-                  onTap: () {
-                    Navigator.pop(sheetContext);
-                    _startSelection(note);
-                  },
-                ),
-                ListTile(
-                  leading: const Icon(Icons.archive_outlined),
-                  title: Text(l10n.archive),
-                  onTap: () {
-                    Navigator.pop(sheetContext);
-                    context.read<NotesProvider>().archiveNote(note.id);
-                  },
-                ),
-                ListTile(
-                  leading: const Icon(Icons.unarchive_outlined),
-                  title: Text(l10n.archiveAndRestore),
-                  onTap: () {
-                    Navigator.pop(sheetContext);
-                    _openArchive();
-                  },
-                ),
-                ListTile(
-                  leading: const Icon(Icons.delete_outlined, color: Colors.red),
-                  title: Text(l10n.delete, style: const TextStyle(color: Colors.red)),
-                  onTap: () {
-                    Navigator.pop(sheetContext);
-                    _confirmDelete(note);
-                  },
-                ),
-              ],
-            ),
-          ),
-        );
-      },
+  /// Einträge zu einer Notiz in der Übersicht, gleich geordnet wie im ⋮-Menü
+  /// des Editors. [window] = Eintrag zum Notizzettel (nur Desktop).
+  NoteMenu _noteMenu(Note note, {NoteMenuItem? window}) {
+    final l10n = AppLocalizations.of(context)!;
+    final provider = context.read<NotesProvider>();
+    return NoteMenu(
+      edit: [
+        NoteMenuItem(
+          icon: note.isPinned ? Icons.push_pin : Icons.push_pin_outlined,
+          title: note.isPinned ? l10n.unpin : l10n.pin,
+          onTap: () => provider.togglePin(note.id),
+        ),
+        if (window != null) window,
+        NoteMenuItem(
+          leading: noteColorDot(
+              Color(int.parse('FF${note.color.replaceFirst('#', '')}', radix: 16))),
+          title: l10n.color,
+          onTap: () async {
+            final newColor =
+                await showColorPickerSheet(context, currentColor: note.color);
+            if (newColor != null) provider.changeColor(note.id, newColor);
+          },
+        ),
+        NoteMenuItem(
+          icon: Icons.drive_file_move_outlined,
+          title: l10n.moveToFolder,
+          onTap: () => showMoveToFolderSheet(context,
+              noteId: note.id, currentFolder: note.folder),
+        ),
+        // Mehrere Notizen gemeinsam bearbeiten – diese Notiz ist schon
+        // ausgewählt.
+        NoteMenuItem(
+          icon: Icons.checklist,
+          title: l10n.selectNotes,
+          onTap: () => _startSelection(note),
+        ),
+      ],
+      more: [
+        NoteMenuItem(
+          icon: Icons.print_outlined,
+          title: l10n.printExport,
+          onTap: () => showPrintMenu(context, note),
+        ),
+        NoteMenuItem(
+          icon: Icons.history,
+          title: l10n.versionHistory,
+          onTap: () => showVersionHistory(context, note),
+        ),
+        NoteMenuItem(
+          icon: Icons.unarchive_outlined,
+          title: l10n.archiveAndRestore,
+          onTap: _openArchive,
+        ),
+      ],
+      remove: [
+        NoteMenuItem(
+          icon: Icons.archive_outlined,
+          title: l10n.archive,
+          onTap: () => provider.archiveNote(note.id),
+        ),
+        NoteMenuItem(
+          icon: Icons.delete_outlined,
+          title: l10n.delete,
+          danger: true,
+          onTap: () => _confirmDelete(note),
+        ),
+      ],
     );
   }
 

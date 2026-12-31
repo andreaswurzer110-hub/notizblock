@@ -23,7 +23,7 @@ import '../widgets/format_bar.dart';
 import '../widgets/formatted_text_controller.dart';
 import '../widgets/print_menu.dart';
 import '../widgets/selection_scroll_guard.dart';
-import '../widgets/sheet_body.dart';
+import '../widgets/note_menu.dart';
 import '../widgets/version_history.dart';
 import 'home_screen.dart';
 import 'settings_screen.dart';
@@ -788,203 +788,93 @@ class _NoteEditorScreenState extends State<NoteEditorScreen>
 
   Future<void> _showMoreOptions() async {
     final l10n = AppLocalizations.of(context)!;
-    // Widget-Status (nur Desktop) vorab ermitteln, um „anheften/lösen" korrekt
-    // zu beschriften. showModalBottomSheet baut synchron -> vorher awaiten.
-    final noteId = _currentNote?.id ?? widget.note?.id;
+    // Widget-Status (nur Desktop) vorab ermitteln, um „anheften/lösen“ korrekt
+    // zu beschriften.
+    final note = _currentNote ?? widget.note;
     var isWidgetPinned = false;
-    if (_isDesktop && !isNewNote && noteId != null) {
-      isWidgetPinned = await StickyNoteService.instance.isWidget(noteId);
+    if (_isDesktop && !isNewNote && note != null) {
+      isWidgetPinned = await StickyNoteService.instance.isWidget(note.id);
     }
     if (!mounted) return;
 
-    showModalBottomSheet(
-      context: context,
-      // Scrollbar + volle Höhe erlauben, sonst ist das Menü auf dem Desktop
-      // (kleines Fenster) unten abgeschnitten – siehe SheetBody.
-      isScrollControlled: true,
-      shape: const RoundedRectangleBorder(
-        borderRadius: BorderRadius.vertical(top: Radius.circular(24)),
-      ),
-      builder: (context) {
-        return SheetBody(
-          child: Padding(
-            padding: const EdgeInsets.symmetric(vertical: 16),
-            child: Column(
-              mainAxisSize: MainAxisSize.min,
-              children: [
-                // Suchen: am PC mit Strg+F, am Handy hier.
-                if (findOnTouch)
-                  ListTile(
-                    leading: const Icon(Icons.search),
-                    title: Text(l10n.search),
-                    onTap: () {
-                      Navigator.pop(context);
-                      _openFind();
-                    },
-                  ),
-
-                // Anheften (aus der oberen Leiste hierher verschoben)
-                ListTile(
-                  leading: Icon(
-                    _isPinned ? Icons.push_pin : Icons.push_pin_outlined,
-                  ),
-                  title: Text(_isPinned ? l10n.unpin : l10n.pin),
-                  onTap: () {
-                    Navigator.pop(context);
-                    _togglePin();
-                  },
-                ),
-
-                // Als Widget anheften/lösen (nur Desktop, nur bestehende Notiz)
-                if (_isDesktop && !isNewNote)
-                  ListTile(
-                    leading: Icon(
-                      isWidgetPinned ? Icons.widgets : Icons.widgets_outlined,
-                    ),
-                    title: Text(
-                        isWidgetPinned ? l10n.unpinWidget : l10n.pinAsWidget),
-                    onTap: () {
-                      Navigator.pop(context);
-                      _toggleWidget();
-                    },
-                  ),
-
-                // Farbe
-                ListTile(
-                  leading: Container(
-                    width: 24,
-                    height: 24,
-                    decoration: BoxDecoration(
-                      color: _parseColor(_selectedColor),
-                      shape: BoxShape.circle,
-                      border: Border.all(color: Colors.grey.shade300),
-                    ),
-                  ),
-                  title: Text(l10n.color),
-                  onTap: () {
-                    Navigator.pop(context);
-                    _showColorPicker();
-                  },
-                ),
-
-                // In Ordner verschieben
-                ListTile(
-                  leading: const Icon(Icons.drive_file_move_outlined),
-                  title: Text(l10n.moveToFolder),
-                  onTap: () {
-                    Navigator.pop(context);
-                    _moveToFolder();
-                  },
-                ),
-
-                // Drucken/Exportieren (PDF, Text, Word, Systemdruck)
-                ListTile(
-                  leading: const Icon(Icons.print_outlined),
-                  title: Text(l10n.printExport),
-                  onTap: () {
-                    Navigator.pop(context);
-                    _printNote();
-                  },
-                ),
-
-                // Frühere Versionen aus dem Drive-Verlauf (nur bestehende Notiz)
-                if (!isNewNote)
-                  ListTile(
-                    leading: const Icon(Icons.history),
-                    title: Text(l10n.versionHistory),
-                    onTap: () {
-                      Navigator.pop(context);
-                      _showVersions();
-                    },
-                  ),
-
-                // Einstellungen direkt aus dem Editor öffnen
-                ListTile(
-                  leading: const Icon(Icons.settings_outlined),
-                  title: Text(l10n.settings),
-                  onTap: () {
-                    Navigator.pop(context);
-                    Navigator.of(context).push(
-                      MaterialPageRoute(
-                        builder: (_) => const SettingsScreen(),
-                      ),
-                    );
-                  },
-                ),
-
-                // Archivieren (nur bestehende Notiz)
-                if (!isNewNote)
-                  ListTile(
-                    leading: const Icon(Icons.archive_outlined),
-                    title: Text(l10n.archive),
-                    onTap: () {
-                      Navigator.pop(context);
-                      _archiveNote();
-                    },
-                  ),
-
-                // Archiv & Wiederherstellen (Liste der archivierten/gelöschten)
-                ListTile(
-                  leading: const Icon(Icons.unarchive_outlined),
-                  title: Text(l10n.archiveAndRestore),
-                  onTap: () {
-                    Navigator.pop(context);
-                    Navigator.of(context).push(
-                      MaterialPageRoute(
-                        builder: (_) => const ArchiveScreen(),
-                      ),
-                    );
-                  },
-                ),
-
-                // Löschen
-                if (!isNewNote)
-                  ListTile(
-                    leading: const Icon(Icons.delete_outlined, color: Colors.red),
-                    title: Text(
-                      l10n.delete,
-                      style: const TextStyle(color: Colors.red),
-                    ),
-                    onTap: () {
-                      Navigator.pop(context);
-                      _confirmDelete();
-                    },
-                  ),
-
-                // Info
-                if (!isNewNote && widget.note != null) ...[
-                  const Divider(),
-                  Padding(
-                    padding: const EdgeInsets.symmetric(
-                      horizontal: 16,
-                      vertical: 8,
-                    ),
-                    child: Column(
-                      crossAxisAlignment: CrossAxisAlignment.start,
-                      children: [
-                        Text(
-                          l10n.createdAt(_formatDateTime(widget.note!.createdAt)),
-                          style: Theme.of(context).textTheme.bodySmall?.copyWith(
-                                color: Colors.grey,
-                              ),
-                        ),
-                        const SizedBox(height: 4),
-                        Text(
-                          l10n.modifiedAt(
-                              _formatDateTime(widget.note!.modifiedAt)),
-                          style: Theme.of(context).textTheme.bodySmall?.copyWith(
-                                color: Colors.grey,
-                              ),
-                        ),
-                      ],
-                    ),
-                  ),
-                ],
-              ],
+    await showNoteMenu(
+      context,
+      info: isNewNote ? null : note,
+      NoteMenu(
+        find: NoteMenuItem(
+          icon: Icons.search,
+          title: l10n.search,
+          // Nicht jeder kennt Strg+F – am PC steht es deshalb daneben.
+          shortcut: findOnTouch ? null : findShortcutLabel(context),
+          onTap: _openFind,
+        ),
+        edit: [
+          NoteMenuItem(
+            icon: _isPinned ? Icons.push_pin : Icons.push_pin_outlined,
+            title: _isPinned ? l10n.unpin : l10n.pin,
+            onTap: _togglePin,
+          ),
+          if (_isDesktop && !isNewNote)
+            NoteMenuItem(
+              icon: isWidgetPinned ? Icons.widgets : Icons.widgets_outlined,
+              title: isWidgetPinned ? l10n.unpinWidget : l10n.pinAsWidget,
+              onTap: _toggleWidget,
+            ),
+          NoteMenuItem(
+            leading: noteColorDot(_parseColor(_selectedColor)),
+            title: l10n.color,
+            onTap: _showColorPicker,
+          ),
+          NoteMenuItem(
+            icon: Icons.drive_file_move_outlined,
+            title: l10n.moveToFolder,
+            onTap: _moveToFolder,
+          ),
+        ],
+        more: [
+          NoteMenuItem(
+            icon: Icons.print_outlined,
+            title: l10n.printExport,
+            onTap: _printNote,
+          ),
+          // Frühere Versionen aus dem Drive-Verlauf
+          if (!isNewNote)
+            NoteMenuItem(
+              icon: Icons.history,
+              title: l10n.versionHistory,
+              onTap: _showVersions,
+            ),
+          NoteMenuItem(
+            icon: Icons.unarchive_outlined,
+            title: l10n.archiveAndRestore,
+            onTap: () => Navigator.of(context).push(
+              MaterialPageRoute(builder: (_) => const ArchiveScreen()),
             ),
           ),
-        );
-      },
+          NoteMenuItem(
+            icon: Icons.settings_outlined,
+            title: l10n.settings,
+            onTap: () => Navigator.of(context).push(
+              MaterialPageRoute(builder: (_) => const SettingsScreen()),
+            ),
+          ),
+        ],
+        remove: [
+          if (!isNewNote) ...[
+            NoteMenuItem(
+              icon: Icons.archive_outlined,
+              title: l10n.archive,
+              onTap: _archiveNote,
+            ),
+            NoteMenuItem(
+              icon: Icons.delete_outlined,
+              title: l10n.delete,
+              danger: true,
+              onTap: _confirmDelete,
+            ),
+          ],
+        ],
+      ),
     );
   }
 
@@ -999,9 +889,6 @@ class _NoteEditorScreenState extends State<NoteEditorScreen>
     return _currentNote?.modifiedAt ?? widget.note?.modifiedAt ?? DateTime.now();
   }
 
-  String _formatDateTime(DateTime date) {
-    return DateDisplay.long(context, date);
-  }
 
   @override
   Widget build(BuildContext context) {

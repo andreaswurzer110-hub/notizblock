@@ -26,6 +26,7 @@ import '../widgets/format_bar.dart';
 import '../widgets/formatted_text_controller.dart';
 import '../widgets/note_context_menu.dart';
 import '../widgets/print_menu.dart';
+import '../widgets/note_menu.dart';
 import '../widgets/sheet_body.dart';
 import '../widgets/version_history.dart';
 import '../utils/date_display.dart';
@@ -705,145 +706,77 @@ class _StickyNoteScreenState extends State<StickyNoteScreen>
     final note = _note!;
     final l10n = AppLocalizations.of(context)!;
 
-    await showModalBottomSheet(
-      context: context,
-      isScrollControlled: true,
-      shape: const RoundedRectangleBorder(
-        borderRadius: BorderRadius.vertical(top: Radius.circular(24)),
-      ),
-      builder: (sheetContext) => SheetBody(
-        child: Padding(
-          padding: const EdgeInsets.symmetric(vertical: 16),
-          child: Column(
-            mainAxisSize: MainAxisSize.min,
-            children: [
-              Padding(
-                padding: const EdgeInsets.symmetric(horizontal: 24),
-                child: Text(
-                  _windowTitle(note),
-                  style: Theme.of(sheetContext)
-                      .textTheme
-                      .titleMedium
-                      ?.copyWith(fontWeight: FontWeight.bold),
-                  maxLines: 1,
-                  overflow: TextOverflow.ellipsis,
-                ),
+    await showNoteMenu(
+      context,
+      title: _windowTitle(note),
+      info: note,
+      NoteMenu(
+        find: note.isAutopool || note.isShopping
+            ? null
+            : NoteMenuItem(
+                icon: Icons.search,
+                title: l10n.search,
+                shortcut: findShortcutLabel(context),
+                onTap: _openFind,
               ),
-              const SizedBox(height: 16),
-              const Divider(height: 1),
-              ListTile(
-                leading: Icon(
-                    note.isPinned ? Icons.push_pin_outlined : Icons.push_pin),
-                title: Text(note.isPinned ? l10n.unpin : l10n.pin),
-                onTap: () {
-                  Navigator.pop(sheetContext);
-                  _togglePin();
-                },
-              ),
-              ListTile(
-                leading: const Icon(Icons.widgets),
-                title: Text(l10n.unpinWidget),
-                subtitle: Text(l10n.stickyClosesWindow),
-                onTap: () {
-                  Navigator.pop(sheetContext);
-                  _unpinWidget();
-                },
-              ),
-              ListTile(
-                leading: const Icon(Icons.palette_outlined),
-                title: Text(l10n.color),
-                onTap: () {
-                  Navigator.pop(sheetContext);
-                  _pickColor();
-                },
-              ),
-              ListTile(
-                leading: const Icon(Icons.drive_file_move_outlined),
-                title: Text(l10n.moveToFolder),
-                onTap: () {
-                  Navigator.pop(sheetContext);
-                  _moveToFolder();
-                },
-              ),
-              ListTile(
-                leading: const Icon(Icons.print_outlined),
-                title: Text(l10n.printExport),
-                onTap: () {
-                  Navigator.pop(sheetContext);
-                  showPrintMenu(context, _note ?? note);
-                },
-              ),
-              ListTile(
-                leading: const Icon(Icons.history),
-                title: Text(l10n.versionHistory),
-                onTap: () {
-                  Navigator.pop(sheetContext);
-                  _showVersions();
-                },
-              ),
-              ListTile(
-                leading: const Icon(Icons.settings_outlined),
-                title: Text(l10n.settings),
-                onTap: () {
-                  Navigator.pop(sheetContext);
-                  _openSettings();
-                },
-              ),
-              ListTile(
-                leading: const Icon(Icons.home_outlined),
-                title: Text(l10n.openMainMenu),
-                onTap: () {
-                  Navigator.pop(sheetContext);
-                  _openMainApp();
-                },
-              ),
-              ListTile(
-                leading: const Icon(Icons.archive_outlined),
-                title: Text(l10n.archive),
-                onTap: () {
-                  Navigator.pop(sheetContext);
-                  _archiveNote();
-                },
-              ),
-              ListTile(
-                leading: const Icon(Icons.delete_outlined, color: Colors.red),
-                title: Text(l10n.delete,
-                    style: const TextStyle(color: Colors.red)),
-                onTap: () {
-                  Navigator.pop(sheetContext);
-                  _confirmDelete();
-                },
-              ),
-              const Divider(),
-              Padding(
-                padding:
-                    const EdgeInsets.symmetric(horizontal: 16, vertical: 8),
-                child: Column(
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  children: [
-                    Text(
-                      l10n.createdAt(
-                          DateDisplay.long(sheetContext, note.createdAt)),
-                      style: Theme.of(sheetContext)
-                          .textTheme
-                          .bodySmall
-                          ?.copyWith(color: Colors.grey),
-                    ),
-                    const SizedBox(height: 4),
-                    Text(
-                      l10n.modifiedAt(
-                          DateDisplay.long(sheetContext, note.modifiedAt)),
-                      style: Theme.of(sheetContext)
-                          .textTheme
-                          .bodySmall
-                          ?.copyWith(color: Colors.grey),
-                    ),
-                  ],
-                ),
-              ),
-            ],
+        edit: [
+          NoteMenuItem(
+            icon: note.isPinned ? Icons.push_pin : Icons.push_pin_outlined,
+            title: note.isPinned ? l10n.unpin : l10n.pin,
+            onTap: _togglePin,
           ),
-        ),
+          NoteMenuItem(
+            icon: Icons.widgets,
+            title: l10n.unpinWidget,
+            subtitle: l10n.stickyClosesWindow,
+            onTap: _unpinWidget,
+          ),
+          NoteMenuItem(
+            leading: noteColorDot(_parseColor(note.color)),
+            title: l10n.color,
+            onTap: _pickColor,
+          ),
+          NoteMenuItem(
+            icon: Icons.drive_file_move_outlined,
+            title: l10n.moveToFolder,
+            onTap: _moveToFolder,
+          ),
+        ],
+        more: [
+          NoteMenuItem(
+            icon: Icons.print_outlined,
+            title: l10n.printExport,
+            onTap: () => showPrintMenu(context, _note ?? note),
+          ),
+          NoteMenuItem(
+            icon: Icons.history,
+            title: l10n.versionHistory,
+            onTap: _showVersions,
+          ),
+          NoteMenuItem(
+            icon: Icons.home_outlined,
+            title: l10n.openMainMenu,
+            onTap: _openMainApp,
+          ),
+          NoteMenuItem(
+            icon: Icons.settings_outlined,
+            title: l10n.settings,
+            onTap: _openSettings,
+          ),
+        ],
+        remove: [
+          NoteMenuItem(
+            icon: Icons.archive_outlined,
+            title: l10n.archive,
+            onTap: _archiveNote,
+          ),
+          NoteMenuItem(
+            icon: Icons.delete_outlined,
+            title: l10n.delete,
+            danger: true,
+            onTap: _confirmDelete,
+          ),
+        ],
       ),
     );
   }

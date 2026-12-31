@@ -327,6 +327,28 @@ void main() {
         final more = tester.getRect(find.byIcon(Icons.more_vert));
         expect(more.left, greaterThanOrEqualTo(-0.5), reason: what);
         expect(more.right, lessThanOrEqualTo(320.5), reason: what);
+
+        // ⋮-Menü und sein Untermenü im schmalen Zettel (1.48.0).
+        Future<void> settle() async {
+          for (var i = 0; i < 6; i++) {
+            await tester.runAsync(
+                () => Future.delayed(const Duration(milliseconds: 20)));
+            await tester.pump(const Duration(milliseconds: 100));
+          }
+        }
+
+        await tester.tap(find.byIcon(Icons.more_vert));
+        await settle();
+        expect(find.text(l10n.search), findsOneWidget, reason: what);
+        expect(tester.takeException(), isNull, reason: what);
+        final submenu = find.text(l10n.moreOptions);
+        await tester.ensureVisible(submenu);
+        await settle();
+        await tester.tap(submenu);
+        await settle();
+        expect(find.text(l10n.printExport), findsOneWidget, reason: what);
+        expect(find.text(l10n.delete), findsNothing, reason: what);
+        expect(tester.takeException(), isNull, reason: what);
         await tester.pumpWidget(const SizedBox());
         await tester.pump(const Duration(seconds: 5));
       });

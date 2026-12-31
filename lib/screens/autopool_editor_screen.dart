@@ -14,7 +14,7 @@ import '../widgets/color_picker.dart';
 import '../widgets/conflict_banner.dart';
 import '../widgets/folder_picker.dart';
 import '../widgets/print_menu.dart';
-import '../widgets/sheet_body.dart';
+import '../widgets/note_menu.dart';
 import '../widgets/version_history.dart';
 import 'archive_screen.dart';
 import 'home_screen.dart';
@@ -404,140 +404,92 @@ class _AutopoolEditorScreenState extends State<AutopoolEditorScreen> {
 
   Future<void> _showMoreOptions() async {
     final l10n = AppLocalizations.of(context)!;
-    final noteId = _currentNote?.id ?? widget.note?.id;
+    // Widget-Status (nur Desktop) vorab ermitteln, um „anheften/lösen“ korrekt
+    // zu beschriften.
+    final note = _currentNote ?? widget.note;
     var isWidgetPinned = false;
-    if (_isDesktop && !isNewNote && noteId != null) {
-      isWidgetPinned = await StickyNoteService.instance.isWidget(noteId);
+    if (_isDesktop && !isNewNote && note != null) {
+      isWidgetPinned = await StickyNoteService.instance.isWidget(note.id);
     }
     if (!mounted) return;
 
-    showModalBottomSheet(
-      context: context,
-      // Scrollbar + volle Höhe erlauben (Desktop-Fenster kann klein sein).
-      isScrollControlled: true,
-      shape: const RoundedRectangleBorder(
-        borderRadius: BorderRadius.vertical(top: Radius.circular(24)),
-      ),
-      builder: (context) {
-        return SheetBody(
-          child: Padding(
-            padding: const EdgeInsets.symmetric(vertical: 16),
-            child: Column(
-              mainAxisSize: MainAxisSize.min,
-              children: [
-                ListTile(
-                  leading: Icon(
-                      _isPinned ? Icons.push_pin : Icons.push_pin_outlined),
-                  title: Text(_isPinned ? l10n.unpin : l10n.pin),
-                  onTap: () {
-                    Navigator.pop(context);
-                    setState(() {
-                      _isPinned = !_isPinned;
-                      _hasChanges = true;
-                    });
-                    _onChanged();
-                  },
-                ),
-                if (_isDesktop && !isNewNote)
-                  ListTile(
-                    leading: Icon(
-                        isWidgetPinned ? Icons.widgets : Icons.widgets_outlined),
-                    title: Text(
-                        isWidgetPinned ? l10n.unpinWidget : l10n.pinAsWidget),
-                    onTap: () {
-                      Navigator.pop(context);
-                      _toggleWidget();
-                    },
-                  ),
-                ListTile(
-                  leading: Container(
-                    width: 24,
-                    height: 24,
-                    decoration: BoxDecoration(
-                      color: _parseColor(_selectedColor),
-                      shape: BoxShape.circle,
-                      border: Border.all(color: Colors.grey.shade300),
-                    ),
-                  ),
-                  title: Text(l10n.color),
-                  onTap: () {
-                    Navigator.pop(context);
-                    _showColorPicker();
-                  },
-                ),
-                ListTile(
-                  leading: const Icon(Icons.drive_file_move_outlined),
-                  title: Text(l10n.moveToFolder),
-                  onTap: () {
-                    Navigator.pop(context);
-                    _moveToFolder();
-                  },
-                ),
-                // Drucken/Exportieren (PDF, Text, Word, Systemdruck)
-                ListTile(
-                  leading: const Icon(Icons.print_outlined),
-                  title: Text(l10n.printExport),
-                  onTap: () {
-                    Navigator.pop(context);
-                    _printNote();
-                  },
-                ),
-                // Frühere Versionen aus dem Drive-Verlauf
-                if (!isNewNote)
-                  ListTile(
-                    leading: const Icon(Icons.history),
-                    title: Text(l10n.versionHistory),
-                    onTap: () {
-                      Navigator.pop(context);
-                      _showVersions();
-                    },
-                  ),
-                // Einstellungen direkt aus dem Editor öffnen (wie im Text-Editor).
-                ListTile(
-                  leading: const Icon(Icons.settings_outlined),
-                  title: Text(l10n.settings),
-                  onTap: () {
-                    Navigator.pop(context);
-                    Navigator.of(context).push(
-                      MaterialPageRoute(builder: (_) => const SettingsScreen()),
-                    );
-                  },
-                ),
-                if (!isNewNote)
-                  ListTile(
-                    leading: const Icon(Icons.archive_outlined),
-                    title: Text(l10n.archive),
-                    onTap: () {
-                      Navigator.pop(context);
-                      _archiveNote();
-                    },
-                  ),
-                ListTile(
-                  leading: const Icon(Icons.unarchive_outlined),
-                  title: Text(l10n.archiveAndRestore),
-                  onTap: () {
-                    Navigator.pop(context);
-                    Navigator.of(context).push(
-                      MaterialPageRoute(builder: (_) => const ArchiveScreen()),
-                    );
-                  },
-                ),
-                if (!isNewNote)
-                  ListTile(
-                    leading:
-                        const Icon(Icons.delete_outlined, color: Colors.red),
-                    title: Text(l10n.delete,
-                        style: const TextStyle(color: Colors.red)),
-                    onTap: () {
-                      Navigator.pop(context);
-                      _confirmDelete();
-                    },
-                  ),
-              ],
+    await showNoteMenu(
+      context,
+      info: isNewNote ? null : note,
+      NoteMenu(
+        edit: [
+          NoteMenuItem(
+            icon: _isPinned ? Icons.push_pin : Icons.push_pin_outlined,
+            title: _isPinned ? l10n.unpin : l10n.pin,
+            onTap: () {
+              setState(() {
+                _isPinned = !_isPinned;
+                _hasChanges = true;
+              });
+              _onChanged();
+            },
+          ),
+          if (_isDesktop && !isNewNote)
+            NoteMenuItem(
+              icon: isWidgetPinned ? Icons.widgets : Icons.widgets_outlined,
+              title: isWidgetPinned ? l10n.unpinWidget : l10n.pinAsWidget,
+              onTap: _toggleWidget,
+            ),
+          NoteMenuItem(
+            leading: noteColorDot(_parseColor(_selectedColor)),
+            title: l10n.color,
+            onTap: _showColorPicker,
+          ),
+          NoteMenuItem(
+            icon: Icons.drive_file_move_outlined,
+            title: l10n.moveToFolder,
+            onTap: _moveToFolder,
+          ),
+        ],
+        more: [
+          NoteMenuItem(
+            icon: Icons.print_outlined,
+            title: l10n.printExport,
+            onTap: _printNote,
+          ),
+          // Frühere Versionen aus dem Drive-Verlauf
+          if (!isNewNote)
+            NoteMenuItem(
+              icon: Icons.history,
+              title: l10n.versionHistory,
+              onTap: _showVersions,
+            ),
+          NoteMenuItem(
+            icon: Icons.unarchive_outlined,
+            title: l10n.archiveAndRestore,
+            onTap: () => Navigator.of(context).push(
+              MaterialPageRoute(builder: (_) => const ArchiveScreen()),
             ),
           ),
-        );
-      },
+          NoteMenuItem(
+            icon: Icons.settings_outlined,
+            title: l10n.settings,
+            onTap: () => Navigator.of(context).push(
+              MaterialPageRoute(builder: (_) => const SettingsScreen()),
+            ),
+          ),
+        ],
+        remove: [
+          if (!isNewNote) ...[
+            NoteMenuItem(
+              icon: Icons.archive_outlined,
+              title: l10n.archive,
+              onTap: _archiveNote,
+            ),
+            NoteMenuItem(
+              icon: Icons.delete_outlined,
+              title: l10n.delete,
+              danger: true,
+              onTap: _confirmDelete,
+            ),
+          ],
+        ],
+      ),
     );
   }
 
