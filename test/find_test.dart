@@ -476,6 +476,87 @@ void main() {
     await finish(tester);
   }, variant: windows);
 
+  group('Handy', () {
+    final android = TargetPlatformVariant.only(TargetPlatform.android);
+
+    Future<void> openFromMenu(WidgetTester tester) async {
+      await tester.tap(find.byIcon(Icons.more_vert));
+      await settle(tester);
+      expect(find.text('Suchen'), findsOneWidget);
+      await tester.tap(find.text('Suchen'));
+      await settle(tester);
+      expect(bar, findsOneWidget);
+      expect(tester.widget<TextField>(query).focusNode!.hasFocus, isTrue);
+      expect(tester.testTextInput.isVisible, isTrue);
+    }
+
+    for (final (name, scaler) in [
+      ('normal', TextScaler.noScaling),
+      ('1,5-fach', const TextScaler.linear(maxTextScale)),
+      ('Android 14 bei 200 %', const _Android14()),
+    ]) {
+      testWidgets('⋮ → Suchen, Zurück schließt die Leiste ($name)',
+          (tester) async {
+        final note = Note(title: 'Obst', content: long);
+        await start(tester, NoteEditorScreen(note: note),
+            notes: [note], size: const Size(360, 780), scaler: scaler);
+        await openFromMenu(tester);
+        await search(tester, 'birne');
+        expect(find.text('1/3'), findsOneWidget);
+        await tester.tap(find.byTooltip('Nächster Treffer'));
+        await settle(tester);
+        // Eingabetaste der Bildschirmtastatur: weiter, Tastatur bleibt.
+        await tester.testTextInput.receiveAction(TextInputAction.search);
+        await settle(tester);
+        expect(find.text('3/3'), findsOneWidget);
+        expect(tester.testTextInput.isVisible, isTrue);
+        expectVisible(tester, long.lastIndexOf('Birne'));
+        expect(tester.takeException(), isNull);
+        expect(tester.getRect(bar).right, lessThanOrEqualTo(360));
+        expect(tester.getSize(query).width, greaterThan(90));
+        await picture(tester,
+            'handy_${name.replaceAll(RegExp('[^A-Za-z0-9]'), '')}');
+
+        await tester.binding.handlePopRoute();
+        await settle(tester);
+        expect(bar, findsNothing);
+        // Nur gelesen: Tastatur zu, Notiz weiter offen.
+        expect(tester.testTextInput.isVisible, isFalse);
+        expect(content(tester).focusNode!.hasFocus, isFalse);
+        expect(find.byType(NoteEditorScreen), findsOneWidget);
+        await finish(tester);
+      }, variant: android);
+    }
+
+    testWidgets('beim Schreiben gesucht: danach steht der Treffer markiert',
+        (tester) async {
+      final note = Note(title: 'Obst', content: 'Apfel Birne');
+      await start(tester, NoteEditorScreen(note: note),
+          notes: [note], size: const Size(360, 780));
+      content(tester).focusNode!.requestFocus();
+      await tester.pump();
+      await openFromMenu(tester);
+      await search(tester, 'birne');
+      await tester.tap(find.descendant(
+          of: bar, matching: find.byIcon(Icons.close)));
+      await settle(tester);
+      expect(content(tester).focusNode!.hasFocus, isTrue);
+      expect(content(tester).controller!.selection,
+          const TextSelection(baseOffset: 6, extentOffset: 11));
+      await finish(tester);
+    }, variant: android);
+
+    testWidgets('am PC kein eigener Menüpunkt', (tester) async {
+      final note = Note(title: 'Obst', content: 'Birne');
+      await start(tester, NoteEditorScreen(note: note), notes: [note]);
+      await tester.tap(find.byIcon(Icons.more_vert));
+      await settle(tester);
+      expect(find.text('Farbe'), findsOneWidget);
+      expect(find.text('Suchen'), findsNothing);
+      await finish(tester);
+    }, variant: windows);
+  });
+
   for (final (name, scaler) in [
     ('normal', TextScaler.noScaling),
     ('1,5-fach', const TextScaler.linear(maxTextScale)),

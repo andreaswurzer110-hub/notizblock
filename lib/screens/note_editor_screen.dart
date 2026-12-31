@@ -812,6 +812,17 @@ class _NoteEditorScreenState extends State<NoteEditorScreen>
             child: Column(
               mainAxisSize: MainAxisSize.min,
               children: [
+                // Suchen: am PC mit Strg+F, am Handy hier.
+                if (findOnTouch)
+                  ListTile(
+                    leading: const Icon(Icons.search),
+                    title: Text(l10n.search),
+                    onTap: () {
+                      Navigator.pop(context);
+                      _openFind();
+                    },
+                  ),
+
                 // Anheften (aus der oberen Leiste hierher verschoben)
                 ListTile(
                   leading: Icon(
@@ -1127,6 +1138,12 @@ class _NoteEditorScreenState extends State<NoteEditorScreen>
       onPopInvokedWithResult: (didPop, result) async {
         // Im Tab-Modus schließt nur der Tab selbst (×, Strg+W) den Editor.
         if (didPop || _tab != null) return;
+        // Zurück-Geste bei offener Suche schließt zuerst die Suchleiste.
+        final find = _findBar.currentState;
+        if (_findOpen && find != null) {
+          find.close();
+          return;
+        }
         await _handleBack();
       },
       child: FindShortcuts(

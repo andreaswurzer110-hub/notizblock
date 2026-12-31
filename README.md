@@ -245,7 +245,7 @@ erscheinen bei der Einkaufsliste“. Gilt in Editor, Tab-Modus und Notizzettel
 - Tests: `test/shopping_list_view_test.dart`, `test/shopping_sort_test.dart`, große Schrift
   in `test/text_scale_test.dart`.
 
-## Suchen mit Strg+F (Windows/Linux, seit 1.47.0)
+## Suchen mit Strg+F, am Handy im ⋮-Menü (seit 1.47.0)
 
 - **Übersicht:** Strg+F öffnet die Suche über alle Notizen (wie die Lupe), Esc
   beendet sie.
@@ -262,7 +262,10 @@ erscheinen bei der Einkaufsliste“. Gilt in Editor, Tab-Modus und Notizzettel
   `CallbackShortcuts` – eine frisch geöffnete Notiz hat keinen Fokus, Strg+F käme
   sonst erst nach einem Klick in den Text an. Deshalb prüft es selbst, ob seine
   Seite vorne ist (Dialog darüber, versteckter Tab).
-- Ohne Tastatur gibt es keinen Weg zur Leiste, darum bleibt Android außen vor.
+- **Android:** dieselbe Leiste über ⋮ → „Suchen“ in der Textnotiz (nur dort,
+  am PC steht der Punkt nicht im Menü). Die Eingabetaste der Tastatur springt
+  weiter, Zurück schließt zuerst die Leiste. Wer nur gelesen hat, bekommt danach
+  keine Tastatur; wer gerade geschrieben hat, findet den Treffer markiert.
 
 ## Tab-Modus (Windows/Linux, seit 1.38.0)
 

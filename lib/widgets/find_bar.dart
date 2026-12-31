@@ -1,5 +1,6 @@
 import 'dart:math' as math;
 
+import 'package:flutter/foundation.dart' show defaultTargetPlatform;
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:notizblock/l10n/generated/app_localizations.dart';
@@ -93,6 +94,13 @@ class _FindShortcutsState extends State<FindShortcuts> {
   @override
   Widget build(BuildContext context) => widget.child;
 }
+
+/// Handy: „Suchen“ steht dort im ⋮-Menü der Notiz (keine Tasten für Strg+F).
+/// `defaultTargetPlatform` statt `Platform`, damit Widget-Tests es setzen
+/// können.
+bool get findOnTouch =>
+    defaultTargetPlatform == TargetPlatform.android ||
+    defaultTargetPlatform == TargetPlatform.iOS;
 
 /// Ein durchsuchtes Textfeld (Überschrift oder Notiztext).
 class FindField {
@@ -260,11 +268,15 @@ class FindBarState extends State<FindBar> {
     final range = match?.$1.controller.findMatches[match.$2];
     // Wer schon wieder im Text schreibt, behält seine Schreibmarke.
     final writing = widget.fields.any((f) => f.focusNode.hasFocus);
+    // Am Handy nur gelesen und gesucht: Die Tastatur soll zugehen, nicht im
+    // Text wieder aufgehen.
+    final reading = findOnTouch && !writing && _origin == null;
+    if (reading) _queryFocus.unfocus();
     for (final field in widget.fields) {
       field.controller.setFind('');
     }
     widget.onClosed();
-    if (writing) return;
+    if (writing || reading) return;
     if (match != null) {
       match.$1.controller.selection =
           TextSelection(baseOffset: range!.start, extentOffset: range.end);
