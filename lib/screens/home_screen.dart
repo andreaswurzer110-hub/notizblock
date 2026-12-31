@@ -637,17 +637,18 @@ class _HomeScreenState extends State<HomeScreen> {
           onTap: () => showVersionHistory(context, note),
         ),
         NoteMenuItem(
+          icon: Icons.archive_outlined,
+          title: l10n.archive,
+          onTap: () => provider.archiveNote(note.id),
+        ),
+        NoteMenuItem(
           icon: Icons.unarchive_outlined,
           title: l10n.archiveAndRestore,
           onTap: _openArchive,
         ),
       ],
-      remove: [
-        NoteMenuItem(
-          icon: Icons.archive_outlined,
-          title: l10n.archive,
-          onTap: () => provider.archiveNote(note.id),
-        ),
+      // Einstellungen stehen hier schon als Zahnrad in der oberen Leiste.
+      last: [
         NoteMenuItem(
           icon: Icons.delete_outlined,
           title: l10n.delete,

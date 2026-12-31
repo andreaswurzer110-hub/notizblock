@@ -40,23 +40,22 @@ class NoteMenuItem {
 ///
 /// 1. Suchen ([find], nur Textnotizen)
 /// 2. was man an der Notiz einstellt ([edit]) und „Weitere Optionen ›“
-/// 3. Archivieren und Löschen ([remove])
+/// 3. Einstellungen und Löschen ([last])
 ///
-/// [more] ist das Untermenü: seltener Gebrauchtes und alles, was nicht diese
-/// eine Notiz betrifft. Neue Einträge zuerst dort unterbringen, damit das
+/// [more] ist das Untermenü: seltener Gebrauchtes, auch Archivieren. Neue Einträge zuerst dort unterbringen, damit das
 /// Hauptmenü kurz bleibt.
 class NoteMenu {
   const NoteMenu({
     this.find,
     required this.edit,
     required this.more,
-    this.remove = const [],
+    this.last = const [],
   });
 
   final NoteMenuItem? find;
   final List<NoteMenuItem> edit;
   final List<NoteMenuItem> more;
-  final List<NoteMenuItem> remove;
+  final List<NoteMenuItem> last;
 }
 
 /// „Strg+F“ in der Sprache der App („Ctrl+F“ …).
@@ -156,9 +155,9 @@ class _NoteMenuSheetState extends State<_NoteMenuSheet> {
         trailing: const Icon(Icons.chevron_right),
         onTap: () => setState(() => _more = true),
       ),
-      if (menu.remove.isNotEmpty) ...[
+      if (menu.last.isNotEmpty) ...[
         const Divider(height: 1),
-        for (final item in menu.remove) _tile(item),
+        for (final item in menu.last) _tile(item),
       ],
     ];
   }
@@ -230,7 +229,7 @@ Future<void> showNotePopupMenu(
   var chosen = await _popup(context, position, [
     if (menu.find != null) [menu.find!],
     [...menu.edit, more],
-    if (menu.remove.isNotEmpty) menu.remove,
+    if (menu.last.isNotEmpty) menu.last,
   ], submenu: more);
   if (chosen == more && context.mounted) {
     chosen = await _popup(context, position, [menu.more]);

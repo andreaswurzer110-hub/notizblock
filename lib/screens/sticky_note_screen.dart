@@ -754,21 +754,21 @@ class _StickyNoteScreenState extends State<StickyNoteScreen>
             onTap: _showVersions,
           ),
           NoteMenuItem(
+            icon: Icons.archive_outlined,
+            title: l10n.archive,
+            onTap: _archiveNote,
+          ),
+          NoteMenuItem(
             icon: Icons.home_outlined,
             title: l10n.openMainMenu,
             onTap: _openMainApp,
           ),
+        ],
+        last: [
           NoteMenuItem(
             icon: Icons.settings_outlined,
             title: l10n.settings,
             onTap: _openSettings,
-          ),
-        ],
-        remove: [
-          NoteMenuItem(
-            icon: Icons.archive_outlined,
-            title: l10n.archive,
-            onTap: _archiveNote,
           ),
           NoteMenuItem(
             icon: Icons.delete_outlined,

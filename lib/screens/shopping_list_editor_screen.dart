@@ -392,6 +392,12 @@ class _ShoppingListEditorScreenState extends State<ShoppingListEditorScreen> {
               title: l10n.versionHistory,
               onTap: _showVersions,
             ),
+          if (!isNewNote)
+            NoteMenuItem(
+              icon: Icons.archive_outlined,
+              title: l10n.archive,
+              onTap: _archiveNote,
+            ),
           NoteMenuItem(
             icon: Icons.unarchive_outlined,
             title: l10n.archiveAndRestore,
@@ -399,6 +405,8 @@ class _ShoppingListEditorScreenState extends State<ShoppingListEditorScreen> {
               MaterialPageRoute(builder: (_) => const ArchiveScreen()),
             ),
           ),
+        ],
+        last: [
           NoteMenuItem(
             icon: Icons.settings_outlined,
             title: l10n.settings,
@@ -406,21 +414,13 @@ class _ShoppingListEditorScreenState extends State<ShoppingListEditorScreen> {
               MaterialPageRoute(builder: (_) => const SettingsScreen()),
             ),
           ),
-        ],
-        remove: [
-          if (!isNewNote) ...[
-            NoteMenuItem(
-              icon: Icons.archive_outlined,
-              title: l10n.archive,
-              onTap: _archiveNote,
-            ),
+          if (!isNewNote)
             NoteMenuItem(
               icon: Icons.delete_outlined,
               title: l10n.delete,
               danger: true,
               onTap: _confirmDelete,
             ),
-          ],
         ],
       ),
     );

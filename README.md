@@ -275,11 +275,11 @@ Rechtsklick in der Übersicht.
 
 1. Suchen (nur Textnotizen)
 2. Anheften, Widget, Farbe, In Ordner verschieben, „Weitere Optionen ›“
-3. Archivieren, Löschen
+3. Einstellungen (nicht in der Übersicht, dort steht das Zahnrad oben), Löschen
 
-Untermenü „Weitere Optionen“: Drucken, Frühere Versionen, Archiv &
-Wiederherstellen (im Notizzettel „Hauptmenü öffnen“), Einstellungen, darunter
-„Erstellt“ und „Geändert“. Neue Einträge zuerst ins Untermenü, damit das
+Untermenü „Weitere Optionen“: Drucken, Frühere Versionen, Archivieren, Archiv &
+Wiederherstellen (im Notizzettel „Hauptmenü öffnen“), darunter „Erstellt“ und
+„Geändert“ (Andi, 1.48.1: Archivieren und Einstellungen getauscht). Neue Einträge zuerst ins Untermenü, damit das
 Hauptmenü kurz bleibt. `onTap` läuft erst nach dem Schließen, also mit dem Context
 des Bildschirms. Tests: `test/note_menu_test.dart` (Bilder: `MENU_BILDER`).
 

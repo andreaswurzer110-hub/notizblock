@@ -187,8 +187,8 @@ void main() {
     'Weitere Optionen',
     'Drucken',
     'Frühere Versionen',
+    'Archivieren',
     'Archiv & Wiederherstellen',
-    'Einstellungen',
   ];
 
   testWidgets('Textnotiz: Reihenfolge, Untermenü und zurück', (tester) async {
@@ -196,7 +196,7 @@ void main() {
     await start(tester, NoteEditorScreen(note: note), notes: [note]);
     await open(tester);
     expect(entries(tester),
-        ['Suchen', ...edit, 'Weitere Optionen', 'Archivieren', 'Löschen']);
+        ['Suchen', ...edit, 'Weitere Optionen', 'Einstellungen', 'Löschen']);
     await picture(tester, 'editor');
 
     await choose(tester, 'Weitere Optionen');
@@ -207,7 +207,6 @@ void main() {
     await settle(tester);
     expect(entries(tester).first, 'Suchen');
 
-    await choose(tester, 'Weitere Optionen');
     await choose(tester, 'Einstellungen');
     expect(find.byType(SettingsScreen), findsOneWidget);
     expect(find.byType(BottomSheet), findsNothing);
@@ -223,9 +222,11 @@ void main() {
       'Farbe',
       'In Ordner verschieben',
       'Weitere Optionen',
+      'Einstellungen',
     ]);
     await choose(tester, 'Weitere Optionen');
-    expect(entries(tester), [...more]..remove('Frühere Versionen'));
+    expect(entries(tester),
+        ['Weitere Optionen', 'Drucken', 'Archiv & Wiederherstellen']);
     expect(find.textContaining('Erstellt:'), findsNothing);
     await finish(tester);
   }, variant: windows);
@@ -241,7 +242,7 @@ void main() {
           notes: [note]);
       await open(tester);
       expect(entries(tester),
-          [...edit, 'Weitere Optionen', 'Archivieren', 'Löschen']);
+          [...edit, 'Weitere Optionen', 'Einstellungen', 'Löschen']);
       await choose(tester, 'Weitere Optionen');
       expect(entries(tester), more);
       // Einträge arbeiten nach dem Schließen weiter.
@@ -263,7 +264,7 @@ void main() {
       'Farbe',
       'In Ordner verschieben',
       'Weitere Optionen',
-      'Archivieren',
+      'Einstellungen',
       'Löschen',
     ]);
     await picture(tester, 'zettel');
@@ -272,8 +273,8 @@ void main() {
       'Weitere Optionen',
       'Drucken',
       'Frühere Versionen',
+      'Archivieren',
       'Hauptmenü öffnen',
-      'Einstellungen',
     ]);
     await picture(tester, 'zettel_mehr');
     await tester.tap(find.text('Weitere Optionen'));
@@ -302,14 +303,12 @@ void main() {
       ...edit,
       'Auswählen',
       'Weitere Optionen',
-      'Archivieren',
       'Löschen',
     ]);
     await picture(tester, 'rechtsklick');
     await tester.tap(find.text('Weitere Optionen'));
     await settle(tester);
-    expect(entries(tester),
-        ['Drucken', 'Frühere Versionen', 'Archiv & Wiederherstellen']);
+    expect(entries(tester), more.sublist(1));
     await picture(tester, 'rechtsklick_mehr');
     await tester.tap(find.text('Drucken'));
     await settle(tester);
@@ -331,11 +330,12 @@ void main() {
       'In Ordner verschieben',
       'Auswählen',
       'Weitere Optionen',
-      'Archivieren',
       'Löschen',
     ]);
-    await choose(tester, 'Löschen');
-    expect(find.byType(AlertDialog), findsOneWidget);
+    await choose(tester, 'Weitere Optionen');
+    await choose(tester, 'Archivieren');
+    expect(provider.getNoteById(note.id)?.isArchived ?? true, isTrue);
+    expect(find.byType(NoteCard), findsNothing);
     await finish(tester);
   }, variant: windows);
 
